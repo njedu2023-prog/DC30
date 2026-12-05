@@ -7,6 +7,7 @@ from research import forward_loss_book as bk
 from scripts import compare_source_rankers as m, build_source_rank_panel as panel
 from research.vwap_residual_rank import OUTPUT, SOURCE
 from research.forward_loss_metrics import report_book
+from research import forward_calibration as adapt
 BOOK=Path('reports/forward/vwap-residual-v1')
 def gh(*args,payload=None):
     args=['gh','api',*args];data=None
@@ -14,6 +15,8 @@ def gh(*args,payload=None):
     return json.loads(subprocess.check_output(args,input=data))
 def publish(files):
     if not files:return
+    for p in files:
+        if p.name=='freeze.json':bk.validate_stamp(p.parent.name,dt.datetime.now(bk.BJ))
     repo='njedu2023-prog/DC30';rev=os.environ['GITHUB_SHA']
     bk.need(os.getenv('GITHUB_REPOSITORY')==repo and os.getenv('GITHUB_REF')=='refs/heads/main','wrong workflow identity')
     api='/repos/'+repo+'/git/'
@@ -79,7 +82,7 @@ def run(repo,ar,book,now):
     if not fpath.exists():
         rec=json.loads(archive.get(bk.PREFIX+'/pools/'+d+'.json'));calendar=bk.official(json.loads(archive.get(bk.PREFIX+'/calendar/'+d+'.json')),d)
         if d<=today and now.strftime('%Y%m%d%H%M')<min(calendar[1],bk.expected(d)[0])+'0915':
-            f=make_freeze(d,rec,main,archive,now);new.append(bk.publish_once(fpath,bk.packed(f)))
+            f=make_freeze(d,rec,main,archive,now);f["adaptive_model"]=adapt.fit(adapt.observations(book,d));adapt.apply(f["rows"],f["adaptive_model"]);stamp=dt.datetime.now(bk.BJ);bk.validate_stamp(d,stamp);f["created_at"]=stamp.isoformat(timespec="seconds");new.append(bk.publish_once(fpath,bk.packed(f)))
     for path in sorted(book.glob('*/freeze.json')):
         f=bk.read(path);receipts=path.parent/'settlements'
         if any(all(r['net_return'] is not None for r in bk.read(p)['rows']) for p in receipts.glob('*.json')):continue
@@ -92,7 +95,7 @@ if __name__=='__main__':
     p=argparse.ArgumentParser();p.add_argument('--source',type=Path,required=True);p.add_argument('--archive',type=Path,required=True);p.add_argument('--publish',action='store_true');a=p.parse_args()
     files=run(a.source,a.archive,BOOK,dt.datetime.now(bk.BJ))
     print('New research records',*[str(f) for f in files])
-    result=decision(BOOK,bk.fmt(dt.datetime.now(bk.BJ).date()));print(result)
+    today=bk.fmt(dt.datetime.now(bk.BJ).date());result={'fixed':decision(BOOK,today),'adaptive':adapt.assess(BOOK,today)};print(result)
     if os.getenv('GITHUB_STEP_SUMMARY'):
         with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:f.write('DC30 forward comparison\n\n'+json.dumps(result)+'\n') 
     if a.publish:publish(files)
