@@ -1,0 +1,3821 @@
+{
+  "method": "Retrospective research only. Frozen full rankings, only U sell clock varies. Rates are fractions; positive drawdowns are loss magnitudes.",
+  "source": {
+    "asof": "20261204",
+    "requested": 2755,
+    "returned": 2755,
+    "by_source": {
+      "vendor_stk_mins": 2732,
+      "upstream_D_vintage": 23
+    },
+    "zero_or_gaps": 0,
+    "flagged": 0
+  },
+  "models": {
+    "primary": {
+      "signal_window": [
+        "20220104",
+        "20261204"
+      ],
+      "scored_days": 1192,
+      "matured_common_days": 1190,
+      "excluded_days": [
+        "20261203",
+        "20261204"
+      ],
+      "annual_common_days": {
+        "2022": 242,
+        "2023": 242,
+        "2024": 242,
+        "2025": 243,
+        "2026": 221
+      },
+      "full_sample_winners": {
+        "top2": {
+          "clock": "13:01",
+          "mean_net": -0.0032164631235637917,
+          "days": 1190
+        },
+        "rank1": {
+          "clock": "13:44",
+          "mean_net": -0.002215501158958958,
+          "days": 1190
+        },
+        "rank2": {
+          "clock": "13:01",
+          "mean_net": -0.004201575645322463,
+          "days": 1190
+        }
+      },
+      "annual_hindsight_winners": {
+        "2022": {
+          "top2": {
+            "clock": "10:59",
+            "mean_net": -0.005592473900847081,
+            "days": 242
+          },
+          "rank1": {
+            "clock": "10:59",
+            "mean_net": -0.000973398145218919,
+            "days": 242
+          },
+          "rank2": {
+            "clock": "13:00",
+            "mean_net": -0.008770546696698675,
+            "days": 242
+          }
+        },
+        "2023": {
+          "top2": {
+            "clock": "09:30",
+            "mean_net": -0.0038127215435784815,
+            "days": 242
+          },
+          "rank1": {
+            "clock": "09:30",
+            "mean_net": -0.0023312026607252277,
+            "days": 242
+          },
+          "rank2": {
+            "clock": "10:51",
+            "mean_net": -0.00424058024836062,
+            "days": 242
+          }
+        },
+        "2024": {
+          "top2": {
+            "clock": "14:33",
+            "mean_net": -0.0015510527336195451,
+            "days": 242
+          },
+          "rank1": {
+            "clock": "13:57",
+            "mean_net": -0.002053484044681326,
+            "days": 242
+          },
+          "rank2": {
+            "clock": "14:33",
+            "mean_net": -0.0004112245334869419,
+            "days": 242
+          }
+        },
+        "2025": {
+          "top2": {
+            "clock": "13:01",
+            "mean_net": -0.00108878988360036,
+            "days": 243
+          },
+          "rank1": {
+            "clock": "11:22",
+            "mean_net": 0.0004410167340179542,
+            "days": 243
+          },
+          "rank2": {
+            "clock": "13:56",
+            "mean_net": -0.001260583948139263,
+            "days": 243
+          }
+        },
+        "2026": {
+          "top2": {
+            "clock": "09:58",
+            "mean_net": -0.0014467616224394526,
+            "days": 221
+          },
+          "rank1": {
+            "clock": "09:30",
+            "mean_net": 0.0014597936220275708,
+            "days": 221
+          },
+          "rank2": {
+            "clock": "13:00",
+            "mean_net": -0.0032392394160538794,
+            "days": 221
+          }
+        }
+      },
+      "best_full_interior": {
+        "top2": {
+          "clock": "13:01",
+          "mean_net": -0.0032164631235637917,
+          "days": 1190
+        },
+        "rank1": {
+          "clock": "13:44",
+          "mean_net": -0.002215501158958958,
+          "days": 1190
+        },
+        "rank2": {
+          "clock": "13:01",
+          "mean_net": -0.004201575645322463,
+          "days": 1190
+        }
+      },
+      "fixed_holdout": {
+        "test_start_D": "20250102",
+        "test_end_D": "20261204",
+        "training_start_D": "20220104",
+        "training_last_used_D": "20241227",
+        "last_known_used_in_train": "20241231",
+        "train_eligible_days": 724,
+        "excluded_at_split": 2,
+        "winners_selected_in_train": {
+          "top2": {
+            "clock": "13:01",
+            "mean_net": -0.0043972828165576,
+            "days": 724
+          },
+          "rank1": {
+            "clock": "13:57",
+            "mean_net": -0.00317963247791922,
+            "days": 724
+          },
+          "rank2": {
+            "clock": "13:00",
+            "mean_net": -0.00507201930173185,
+            "days": 724
+          }
+        },
+        "test_policies": {
+          "top2": {
+            "selected": {
+              "days": 464,
+              "mean_net": -0.0014230696814069301,
+              "median_net": -0.004805078483559707,
+              "positive_fraction": 0.4418103448275862,
+              "worst_net": -0.33540518171705597
+            },
+            "baseline_10": {
+              "days": 464,
+              "mean_net": -0.0026410724192832053,
+              "median_net": -0.005710446058384634,
+              "positive_fraction": 0.4482758620689655,
+              "worst_net": -0.341755732098089
+            },
+            "paired_delta": {
+              "days": 464,
+              "mean_net": 0.001218002737876275,
+              "median_net": -0.0009626005500888712,
+              "positive_fraction": 0.46336206896551724,
+              "worst_net": -0.04391985638200002
+            },
+            "delta_ci95": {
+              "low": -0.0002786899358614027,
+              "high": 0.0027816926382709037,
+              "valid_repeats": 5000
+            },
+            "selected_mean_ci95": {
+              "low": -0.005512406731488462,
+              "high": 0.0025153724756461606,
+              "valid_repeats": 5000
+            },
+            "beats_baseline_days": 215,
+            "ties_baseline_days": 4
+          },
+          "rank1": {
+            "selected": {
+              "days": 464,
+              "mean_net": -0.0009544866117364465,
+              "median_net": -0.007952815764885764,
+              "positive_fraction": 0.41810344827586204,
+              "worst_net": -0.6417549019607842
+            },
+            "baseline_10": {
+              "days": 464,
+              "mean_net": -0.0004863998652482806,
+              "median_net": -0.008084401709401664,
+              "positive_fraction": 0.41810344827586204,
+              "worst_net": -0.6417549019607842
+            },
+            "paired_delta": {
+              "days": 464,
+              "mean_net": -0.00046808674648816554,
+              "median_net": -0.001863614918125256,
+              "positive_fraction": 0.39870689655172414,
+              "worst_net": -0.16983122362869196
+            },
+            "delta_ci95": {
+              "low": -0.002677080677766461,
+              "high": 0.0018575044575507539,
+              "valid_repeats": 5000
+            },
+            "selected_mean_ci95": {
+              "low": -0.007339356755353522,
+              "high": 0.00503036631012803,
+              "valid_repeats": 5000
+            },
+            "beats_baseline_days": 185,
+            "ties_baseline_days": 30
+          },
+          "rank2": {
+            "selected": {
+              "days": 464,
+              "mean_net": -0.00332218673310047,
+              "median_net": -0.008533471534495903,
+              "positive_fraction": 0.42887931034482757,
+              "worst_net": -0.21090176600441496
+            },
+            "baseline_10": {
+              "days": 464,
+              "mean_net": -0.0047957449733181294,
+              "median_net": -0.01153296703296702,
+              "positive_fraction": 0.4202586206896552,
+              "worst_net": -0.20669945013746555
+            },
+            "paired_delta": {
+              "days": 464,
+              "mean_net": 0.001473558240217659,
+              "median_net": -0.00016835016835020644,
+              "positive_fraction": 0.40948275862068967,
+              "worst_net": -0.06434872859366891
+            },
+            "delta_ci95": {
+              "low": -0.0005905026979723788,
+              "high": 0.0035108742407932137,
+              "valid_repeats": 5000
+            },
+            "selected_mean_ci95": {
+              "low": -0.008794043737555183,
+              "high": 0.00180464025256712,
+              "valid_repeats": 5000
+            },
+            "beats_baseline_days": 190,
+            "ties_baseline_days": 42
+          },
+          "separate_rank_times": {
+            "selected": {
+              "days": 464,
+              "mean_net": -0.002138336672418459,
+              "median_net": -0.006025831057453852,
+              "positive_fraction": 0.4504310344827586,
+              "worst_net": -0.3337117016154471
+            },
+            "baseline_10": {
+              "days": 464,
+              "mean_net": -0.0026410724192832053,
+              "median_net": -0.005710446058384634,
+              "positive_fraction": 0.4482758620689655,
+              "worst_net": -0.341755732098089
+            },
+            "paired_delta": {
+              "days": 464,
+              "mean_net": 0.0005027357468647469,
+              "median_net": -0.0021649999853964597,
+              "positive_fraction": 0.43103448275862066,
+              "worst_net": -0.08294322522657488
+            },
+            "delta_ci95": {
+              "low": -0.0009435325145570448,
+              "high": 0.001981423901781169,
+              "valid_repeats": 5000
+            },
+            "selected_mean_ci95": {
+              "low": -0.0064144759625691375,
+              "high": 0.0018648529376946888,
+              "valid_repeats": 5000
+            },
+            "beats_baseline_days": 200,
+            "ties_baseline_days": 6
+          }
+        },
+        "year_specific_same_locked_policies": {
+          "2025": {
+            "top2": {
+              "selected": {
+                "days": 243,
+                "mean_net": -0.00108878988360036,
+                "median_net": -0.004929528403001119,
+                "positive_fraction": 0.43621399176954734,
+                "worst_net": -0.33540518171705597
+              },
+              "baseline_10": {
+                "days": 243,
+                "mean_net": -0.0034613286842825036,
+                "median_net": -0.007924878836833564,
+                "positive_fraction": 0.411522633744856,
+                "worst_net": -0.341755732098089
+              },
+              "paired_delta": {
+                "days": 243,
+                "mean_net": 0.0023725388006821443,
+                "median_net": 0.0,
+                "positive_fraction": 0.49794238683127573,
+                "worst_net": -0.04391985638200002
+              },
+              "delta_ci95": {
+                "low": 0.00014035017550075615,
+                "high": 0.004745639412238421,
+                "valid_repeats": 5000
+              },
+              "selected_mean_ci95": {
+                "low": -0.006085882583788168,
+                "high": 0.003859459444568105,
+                "valid_repeats": 5000
+              },
+              "beats_baseline_days": 121,
+              "ties_baseline_days": 2
+            },
+            "rank1": {
+              "selected": {
+                "days": 243,
+                "mean_net": -0.0013868983912099493,
+                "median_net": -0.0076466331025802315,
+                "positive_fraction": 0.3950617283950617,
+                "worst_net": -0.6417549019607842
+              },
+              "baseline_10": {
+                "days": 243,
+                "mean_net": -0.0011991163242278486,
+                "median_net": -0.008943621551564414,
+                "positive_fraction": 0.3868312757201646,
+                "worst_net": -0.6417549019607842
+              },
+              "paired_delta": {
+                "days": 243,
+                "mean_net": -0.00018778206698210034,
+                "median_net": -0.0008736167734419986,
+                "positive_fraction": 0.411522633744856,
+                "worst_net": -0.16983122362869196
+              },
+              "delta_ci95": {
+                "low": -0.004035424139250312,
+                "high": 0.0037357766882758605,
+                "valid_repeats": 5000
+              },
+              "selected_mean_ci95": {
+                "low": -0.01061435314365761,
+                "high": 0.006267609191240006,
+                "valid_repeats": 5000
+              },
+              "beats_baseline_days": 100,
+              "ties_baseline_days": 15
+            },
+            "rank2": {
+              "selected": {
+                "days": 243,
+                "mean_net": -0.0033976244165049795,
+                "median_net": -0.00995454545454549,
+                "positive_fraction": 0.4074074074074074,
+                "worst_net": -0.20669945013746555
+              },
+              "baseline_10": {
+                "days": 243,
+                "mean_net": -0.005723541044337154,
+                "median_net": -0.011423076923076921,
+                "positive_fraction": 0.42386831275720166,
+                "worst_net": -0.20669945013746555
+              },
+              "paired_delta": {
+                "days": 243,
+                "mean_net": 0.0023259166278321746,
+                "median_net": 0.0,
+                "positive_fraction": 0.4279835390946502,
+                "worst_net": -0.06434872859366891
+              },
+              "delta_ci95": {
+                "low": -0.00038955412792434166,
+                "high": 0.005245352389569441,
+                "valid_repeats": 5000
+              },
+              "selected_mean_ci95": {
+                "low": -0.00940666467704506,
+                "high": 0.0035875108450626435,
+                "valid_repeats": 5000
+              },
+              "beats_baseline_days": 104,
+              "ties_baseline_days": 21
+            },
+            "separate_rank_times": {
+              "selected": {
+                "days": 243,
+                "mean_net": -0.002392261403857467,
+                "median_net": -0.008046093974863219,
+                "positive_fraction": 0.4444444444444444,
+                "worst_net": -0.3337117016154471
+              },
+              "baseline_10": {
+                "days": 243,
+                "mean_net": -0.0034613286842825036,
+                "median_net": -0.007924878836833564,
+                "positive_fraction": 0.411522633744856,
+                "worst_net": -0.341755732098089
+              },
+              "paired_delta": {
+                "days": 243,
+                "mean_net": 0.0010690672804250377,
+                "median_net": -0.0010741138560687036,
+                "positive_fraction": 0.4609053497942387,
+                "worst_net": -0.08294322522657488
+              },
+              "delta_ci95": {
+                "low": -0.001248140671489782,
+                "high": 0.0034437122982443674,
+                "valid_repeats": 5000
+              },
+              "selected_mean_ci95": {
+                "low": -0.007363735383728923,
+                "high": 0.002492201227634672,
+                "valid_repeats": 5000
+              },
+              "beats_baseline_days": 112,
+              "ties_baseline_days": 3
+            }
+          },
+          "2026": {
+            "top2": {
+              "selected": {
+                "days": 221,
+                "mean_net": -0.001790626201167097,
+                "median_net": -0.004786117365343342,
+                "positive_fraction": 0.4479638009049774,
+                "worst_net": -0.1585
+              },
+              "baseline_10": {
+                "days": 221,
+                "mean_net": -0.0017391616844649736,
+                "median_net": -0.00028784874511028277,
+                "positive_fraction": 0.48868778280542985,
+                "worst_net": -0.1585
+              },
+              "paired_delta": {
+                "days": 221,
+                "mean_net": -5.146451670212339e-05,
+                "median_net": -0.002534854245880902,
+                "positive_fraction": 0.4253393665158371,
+                "worst_net": -0.04282246102244747
+              },
+              "delta_ci95": {
+                "low": -0.0017461634813305956,
+                "high": 0.0017850938732900052,
+                "valid_repeats": 5000
+              },
+              "selected_mean_ci95": {
+                "low": -0.008299639397637934,
+                "high": 0.004256042074306472,
+                "valid_repeats": 5000
+              },
+              "beats_baseline_days": 94,
+              "ties_baseline_days": 2
+            },
+            "rank1": {
+              "selected": {
+                "days": 221,
+                "mean_net": -0.00047902931575426655,
+                "median_net": -0.008386010362694204,
+                "positive_fraction": 0.4434389140271493,
+                "worst_net": -0.317
+              },
+              "baseline_10": {
+                "days": 221,
+                "mean_net": 0.0002972657434939626,
+                "median_net": -0.006999999999999946,
+                "positive_fraction": 0.45248868778280543,
+                "worst_net": -0.317
+              },
+              "paired_delta": {
+                "days": 221,
+                "mean_net": -0.0007762950592482283,
+                "median_net": -0.0037453183520599342,
+                "positive_fraction": 0.38461538461538464,
+                "worst_net": -0.09122075826835174
+              },
+              "delta_ci95": {
+                "low": -0.0034242509119628123,
+                "high": 0.001641929054031499,
+                "valid_repeats": 5000
+              },
+              "selected_mean_ci95": {
+                "low": -0.00893905767877494,
+                "high": 0.008578207950412446,
+                "valid_repeats": 5000
+              },
+              "beats_baseline_days": 85,
+              "ties_baseline_days": 15
+            },
+            "rank2": {
+              "selected": {
+                "days": 221,
+                "mean_net": -0.0032392394160538794,
+                "median_net": -0.0045,
+                "positive_fraction": 0.45248868778280543,
+                "worst_net": -0.21090176600441496
+              },
+              "baseline_10": {
+                "days": 221,
+                "mean_net": -0.0037755891124239055,
+                "median_net": -0.011799270072992692,
+                "positive_fraction": 0.416289592760181,
+                "worst_net": -0.20501508462104484
+              },
+              "paired_delta": {
+                "days": 221,
+                "mean_net": 0.000536349696370024,
+                "median_net": -0.0018340857787811915,
+                "positive_fraction": 0.3891402714932127,
+                "worst_net": -0.05812854442344051
+              },
+              "delta_ci95": {
+                "low": -0.0023320352045277087,
+                "high": 0.0034865782569125452,
+                "valid_repeats": 5000
+              },
+              "selected_mean_ci95": {
+                "low": -0.011792611447790822,
+                "high": 0.0048962841638912555,
+                "valid_repeats": 5000
+              },
+              "beats_baseline_days": 86,
+              "ties_baseline_days": 21
+            },
+            "separate_rank_times": {
+              "selected": {
+                "days": 221,
+                "mean_net": -0.001859134365904076,
+                "median_net": -0.005113900582095647,
+                "positive_fraction": 0.45701357466063347,
+                "worst_net": -0.1585
+              },
+              "baseline_10": {
+                "days": 221,
+                "mean_net": -0.0017391616844649736,
+                "median_net": -0.00028784874511028277,
+                "positive_fraction": 0.48868778280542985,
+                "worst_net": -0.1585
+              },
+              "paired_delta": {
+                "days": 221,
+                "mean_net": -0.0001199726814391019,
+                "median_net": -0.00325130540047347,
+                "positive_fraction": 0.39819004524886875,
+                "worst_net": -0.05080683033823163
+              },
+              "delta_ci95": {
+                "low": -0.0019375603852675644,
+                "high": 0.0016947775511455337,
+                "valid_repeats": 5000
+              },
+              "selected_mean_ci95": {
+                "low": -0.008441294348823057,
+                "high": 0.004392960332187391,
+                "valid_repeats": 5000
+              },
+              "beats_baseline_days": 88,
+              "ties_baseline_days": 3
+            }
+          }
+        }
+      },
+      "expanding_yearly": {
+        "2023": {
+          "training_days": 240,
+          "last_train_D": "20221228",
+          "last_train_known": "20221230",
+          "choices": {
+            "top2": {
+              "clock": "10:59",
+              "mean_net": -0.005947226498522202,
+              "days": 240
+            },
+            "rank1": {
+              "clock": "10:59",
+              "mean_net": -0.0014437993587186383,
+              "days": 240
+            },
+            "rank2": {
+              "clock": "13:00",
+              "mean_net": -0.008957803620018991,
+              "days": 240
+            }
+          },
+          "test": {
+            "top2": {
+              "selected": {
+                "days": 242,
+                "mean_net": -0.0046699670012359164,
+                "median_net": -0.00613247510165787,
+                "positive_fraction": 0.4214876033057851,
+                "worst_net": -0.12322922776148582
+              },
+              "baseline_10": {
+                "days": 242,
+                "mean_net": -0.005120608639610113,
+                "median_net": -0.006471109785837199,
+                "positive_fraction": 0.41735537190082644,
+                "worst_net": -0.11315428478331707
+              },
+              "paired_delta": {
+                "days": 242,
+                "mean_net": 0.000450641638374197,
+                "median_net": -0.0008988667913005788,
+                "positive_fraction": 0.45867768595041325,
+                "worst_net": -0.03742116303130789
+              },
+              "delta_ci95": {
+                "low": -0.0010408674948317353,
+                "high": 0.0018465134786287936,
+                "valid_repeats": 5000
+              },
+              "selected_mean_ci95": {
+                "low": -0.008620440196912703,
+                "high": -0.0005594247167589251,
+                "valid_repeats": 5000
+              },
+              "beats_baseline_days": 111,
+              "ties_baseline_days": 1
+            },
+            "rank1": {
+              "selected": {
+                "days": 242,
+                "mean_net": -0.004341146092954503,
+                "median_net": -0.006558664043682767,
+                "positive_fraction": 0.44214876033057854,
+                "worst_net": -0.12923118279569884
+              },
+              "baseline_10": {
+                "days": 242,
+                "mean_net": -0.0038234411010181052,
+                "median_net": -0.007623618366758895,
+                "positive_fraction": 0.40082644628099173,
+                "worst_net": -0.11453584229390684
+              },
+              "paired_delta": {
+                "days": 242,
+                "mean_net": -0.0005177049919363975,
+                "median_net": -0.002067540609860311,
+                "positive_fraction": 0.41735537190082644,
+                "worst_net": -0.06938483547925611
+              },
+              "delta_ci95": {
+                "low": -0.0029170453129844258,
+                "high": 0.0019493377919977603,
+                "valid_repeats": 5000
+              },
+              "selected_mean_ci95": {
+                "low": -0.009582035150641852,
+                "high": 0.001159070352395846,
+                "valid_repeats": 5000
+              },
+              "beats_baseline_days": 101,
+              "ties_baseline_days": 10
+            },
+            "rank2": {
+              "selected": {
+                "days": 242,
+                "mean_net": -0.004535551860033443,
+                "median_net": -0.008357571180930053,
+                "positive_fraction": 0.3760330578512397,
+                "worst_net": -0.1563876207199298
+              },
+              "baseline_10": {
+                "days": 242,
+                "mean_net": -0.006417776178202122,
+                "median_net": -0.013100285592832214,
+                "positive_fraction": 0.36363636363636365,
+                "worst_net": -0.1563876207199298
+              },
+              "paired_delta": {
+                "days": 242,
+                "mean_net": 0.0018822243181686777,
+                "median_net": -0.0007030679327976741,
+                "positive_fraction": 0.43388429752066116,
+                "worst_net": -0.051497005988023974
+              },
+              "delta_ci95": {
+                "low": -0.0004509117524792503,
+                "high": 0.004367962302733233,
+                "valid_repeats": 5000
+              },
+              "selected_mean_ci95": {
+                "low": -0.01063079762501402,
+                "high": 0.0015412625626275447,
+                "valid_repeats": 5000
+              },
+              "beats_baseline_days": 105,
+              "ties_baseline_days": 13
+            },
+            "separate_rank_times": {
+              "selected": {
+                "days": 242,
+                "mean_net": -0.004438348976493973,
+                "median_net": -0.006731137736135646,
+                "positive_fraction": 0.4380165289256198,
+                "worst_net": -0.12050195503421307
+              },
+              "baseline_10": {
+                "days": 242,
+                "mean_net": -0.005120608639610113,
+                "median_net": -0.006471109785837199,
+                "positive_fraction": 0.41735537190082644,
+                "worst_net": -0.11315428478331707
+              },
+              "paired_delta": {
+                "days": 242,
+                "mean_net": 0.0006822596631161399,
+                "median_net": -0.0008382996355614514,
+                "positive_fraction": 0.45454545454545453,
+                "worst_net": -0.03845564578992861
+              },
+              "delta_ci95": {
+                "low": -0.0008951438900498171,
+                "high": 0.0022083163209268095,
+                "valid_repeats": 5000
+              },
+              "selected_mean_ci95": {
+                "low": -0.008595406160508181,
+                "high": -5.750522974494486e-05,
+                "valid_repeats": 5000
+              },
+              "beats_baseline_days": 110,
+              "ties_baseline_days": 0
+            }
+          }
+        },
+        "2024": {
+          "training_days": 482,
+          "last_train_D": "20231227",
+          "last_train_known": "20231229",
+          "choices": {
+            "top2": {
+              "clock": "10:59",
+              "mean_net": -0.0050805530484319935,
+              "days": 482
+            },
+            "rank1": {
+              "clock": "10:59",
+              "mean_net": -0.0025919266865334018,
+              "days": 482
+            },
+            "rank2": {
+              "clock": "13:00",
+              "mean_net": -0.00659885149397114,
+              "days": 482
+            }
+          },
+          "test": {
+            "top2": {
+              "selected": {
+                "days": 242,
+                "mean_net": -0.003383860936285723,
+                "median_net": -0.008011065099654265,
+                "positive_fraction": 0.45041322314049587,
+                "worst_net": -0.17391798941798947
+              },
+              "baseline_10": {
+                "days": 242,
+                "mean_net": -0.005135527153531536,
+                "median_net": -0.011970562417926708,
+                "positive_fraction": 0.4049586776859504,
+                "worst_net": -0.17546119929453263
+              },
+              "paired_delta": {
+                "days": 242,
+                "mean_net": 0.0017516662172458138,
+                "median_net": 0.00028093585156721557,
+                "positive_fraction": 0.5082644628099173,
+                "worst_net": -0.03870919853773481
+              },
+              "delta_ci95": {
+                "low": -0.0005205417936784602,
+                "high": 0.004049638267051282,
+                "valid_repeats": 5000
+              },
+              "selected_mean_ci95": {
+                "low": -0.011072461021100639,
+                "high": 0.0036397294683019558,
+                "valid_repeats": 5000
+              },
+              "beats_baseline_days": 123,
+              "ties_baseline_days": 2
+            },
+            "rank1": {
+              "selected": {
+                "days": 242,
+                "mean_net": -0.00491252916373323,
+                "median_net": -0.0060892840455329346,
+                "positive_fraction": 0.4256198347107438,
+                "worst_net": -0.23331355932203396
+              },
+              "baseline_10": {
+                "days": 242,
+                "mean_net": -0.006395724215419648,
+                "median_net": -0.010450032873109746,
+                "positive_fraction": 0.4049586776859504,
+                "worst_net": -0.23331355932203396
+              },
+              "paired_delta": {
+                "days": 242,
+                "mean_net": 0.0014831950516864183,
+                "median_net": 0.0,
+                "positive_fraction": 0.40082644628099173,
+                "worst_net": -0.056338028169013905
+              },
+              "delta_ci95": {
+                "low": -0.0015777672287941133,
+                "high": 0.004585131824784746,
+                "valid_repeats": 5000
+              },
+              "selected_mean_ci95": {
+                "low": -0.014905373570024198,
+                "high": 0.005510336686501365,
+                "valid_repeats": 5000
+              },
+              "beats_baseline_days": 97,
+              "ties_baseline_days": 28
+            },
+            "rank2": {
+              "selected": {
+                "days": 242,
+                "mean_net": -0.0015987505077220325,
+                "median_net": -0.007641965445388085,
+                "positive_fraction": 0.4628099173553719,
+                "worst_net": -0.3359285714285715
+              },
+              "baseline_10": {
+                "days": 242,
+                "mean_net": -0.0038753300916434252,
+                "median_net": -0.009661367662533112,
+                "positive_fraction": 0.4132231404958678,
+                "worst_net": -0.3359285714285715
+              },
+              "paired_delta": {
+                "days": 242,
+                "mean_net": 0.002276579583921394,
+                "median_net": 0.0,
+                "positive_fraction": 0.47520661157024796,
+                "worst_net": -0.09473684210526323
+              },
+              "delta_ci95": {
+                "low": -0.0012328829179315008,
+                "high": 0.0055387924425194645,
+                "valid_repeats": 5000
+              },
+              "selected_mean_ci95": {
+                "low": -0.009551612227508735,
+                "high": 0.00594599719847467,
+                "valid_repeats": 5000
+              },
+              "beats_baseline_days": 115,
+              "ties_baseline_days": 16
+            },
+            "separate_rank_times": {
+              "selected": {
+                "days": 242,
+                "mean_net": -0.0032556398357276306,
+                "median_net": -0.0075874637865191675,
+                "positive_fraction": 0.4380165289256198,
+                "worst_net": -0.1769221166498624
+              },
+              "baseline_10": {
+                "days": 242,
+                "mean_net": -0.005135527153531536,
+                "median_net": -0.011970562417926708,
+                "positive_fraction": 0.4049586776859504,
+                "worst_net": -0.17546119929453263
+              },
+              "paired_delta": {
+                "days": 242,
+                "mean_net": 0.001879887317803906,
+                "median_net": 0.0003850321257513334,
+                "positive_fraction": 0.512396694214876,
+                "worst_net": -0.05134456419378469
+              },
+              "delta_ci95": {
+                "low": -0.0007175759228995257,
+                "high": 0.0044307574294401965,
+                "valid_repeats": 5000
+              },
+              "selected_mean_ci95": {
+                "low": -0.011314009337955521,
+                "high": 0.00416220843646969,
+                "valid_repeats": 5000
+              },
+              "beats_baseline_days": 124,
+              "ties_baseline_days": 2
+            }
+          }
+        },
+        "2025": {
+          "training_days": 724,
+          "last_train_D": "20241227",
+          "last_train_known": "20241231",
+          "choices": {
+            "top2": {
+              "clock": "13:01",
+              "mean_net": -0.0043972828165576,
+              "days": 724
+            },
+            "rank1": {
+              "clock": "13:57",
+              "mean_net": -0.00317963247791922,
+              "days": 724
+            },
+            "rank2": {
+              "clock": "13:00",
+              "mean_net": -0.00507201930173185,
+              "days": 724
+            }
+          },
+          "test": {
+            "top2": {
+              "selected": {
+                "days": 243,
+                "mean_net": -0.00108878988360036,
+                "median_net": -0.004929528403001119,
+                "positive_fraction": 0.43621399176954734,
+                "worst_net": -0.33540518171705597
+              },
+              "baseline_10": {
+                "days": 243,
+                "mean_net": -0.0034613286842825036,
+                "median_net": -0.007924878836833564,
+                "positive_fraction": 0.411522633744856,
+                "worst_net": -0.341755732098089
+              },
+              "paired_delta": {
+                "days": 243,
+                "mean_net": 0.0023725388006821443,
+                "median_net": 0.0,
+                "positive_fraction": 0.49794238683127573,
+                "worst_net": -0.04391985638200002
+              },
+              "delta_ci95": {
+                "low": 0.00014035017550075615,
+                "high": 0.004745639412238421,
+                "valid_repeats": 5000
+              },
+              "selected_mean_ci95": {
+                "low": -0.006085882583788168,
+                "high": 0.003859459444568105,
+                "valid_repeats": 5000
+              },
+              "beats_baseline_days": 121,
+              "ties_baseline_days": 2
+            },
+            "rank1": {
+              "selected": {
+                "days": 243,
+                "mean_net": -0.0013868983912099493,
+                "median_net": -0.0076466331025802315,
+                "positive_fraction": 0.3950617283950617,
+                "worst_net": -0.6417549019607842
+              },
+              "baseline_10": {
+                "days": 243,
+                "mean_net": -0.0011991163242278486,
+                "median_net": -0.008943621551564414,
+                "positive_fraction": 0.3868312757201646,
+                "worst_net": -0.6417549019607842
+              },
+              "paired_delta": {
+                "days": 243,
+                "mean_net": -0.00018778206698210034,
+                "median_net": -0.0008736167734419986,
+                "positive_fraction": 0.411522633744856,
+                "worst_net": -0.16983122362869196
+              },
+              "delta_ci95": {
+                "low": -0.004035424139250312,
+                "high": 0.0037357766882758605,
+                "valid_repeats": 5000
+              },
+              "selected_mean_ci95": {
+                "low": -0.01061435314365761,
+                "high": 0.006267609191240006,
+                "valid_repeats": 5000
+              },
+              "beats_baseline_days": 100,
+              "ties_baseline_days": 15
+            },
+            "rank2": {
+              "selected": {
+                "days": 243,
+                "mean_net": -0.0033976244165049795,
+                "median_net": -0.00995454545454549,
+                "positive_fraction": 0.4074074074074074,
+                "worst_net": -0.20669945013746555
+              },
+              "baseline_10": {
+                "days": 243,
+                "mean_net": -0.005723541044337154,
+                "median_net": -0.011423076923076921,
+                "positive_fraction": 0.42386831275720166,
+                "worst_net": -0.20669945013746555
+              },
+              "paired_delta": {
+                "days": 243,
+                "mean_net": 0.0023259166278321746,
+                "median_net": 0.0,
+                "positive_fraction": 0.4279835390946502,
+                "worst_net": -0.06434872859366891
+              },
+              "delta_ci95": {
+                "low": -0.00038955412792434166,
+                "high": 0.005245352389569441,
+                "valid_repeats": 5000
+              },
+              "selected_mean_ci95": {
+                "low": -0.00940666467704506,
+                "high": 0.0035875108450626435,
+                "valid_repeats": 5000
+              },
+              "beats_baseline_days": 104,
+              "ties_baseline_days": 21
+            },
+            "separate_rank_times": {
+              "selected": {
+                "days": 243,
+                "mean_net": -0.002392261403857467,
+                "median_net": -0.008046093974863219,
+                "positive_fraction": 0.4444444444444444,
+                "worst_net": -0.3337117016154471
+              },
+              "baseline_10": {
+                "days": 243,
+                "mean_net": -0.0034613286842825036,
+                "median_net": -0.007924878836833564,
+                "positive_fraction": 0.411522633744856,
+                "worst_net": -0.341755732098089
+              },
+              "paired_delta": {
+                "days": 243,
+                "mean_net": 0.0010690672804250377,
+                "median_net": -0.0010741138560687036,
+                "positive_fraction": 0.4609053497942387,
+                "worst_net": -0.08294322522657488
+              },
+              "delta_ci95": {
+                "low": -0.001248140671489782,
+                "high": 0.0034437122982443674,
+                "valid_repeats": 5000
+              },
+              "selected_mean_ci95": {
+                "low": -0.007363735383728923,
+                "high": 0.002492201227634672,
+                "valid_repeats": 5000
+              },
+              "beats_baseline_days": 112,
+              "ties_baseline_days": 3
+            }
+          }
+        },
+        "2026": {
+          "training_days": 966,
+          "last_train_D": "20251226",
+          "last_train_known": "20251230",
+          "choices": {
+            "top2": {
+              "clock": "13:01",
+              "mean_net": -0.003491824185760637,
+              "days": 966
+            },
+            "rank1": {
+              "clock": "13:09",
+              "mean_net": -0.002521648369072771,
+              "days": 966
+            },
+            "rank2": {
+              "clock": "13:01",
+              "mean_net": -0.0043496283939715025,
+              "days": 966
+            }
+          },
+          "test": {
+            "top2": {
+              "selected": {
+                "days": 221,
+                "mean_net": -0.001790626201167097,
+                "median_net": -0.004786117365343342,
+                "positive_fraction": 0.4479638009049774,
+                "worst_net": -0.1585
+              },
+              "baseline_10": {
+                "days": 221,
+                "mean_net": -0.0017391616844649736,
+                "median_net": -0.00028784874511028277,
+                "positive_fraction": 0.48868778280542985,
+                "worst_net": -0.1585
+              },
+              "paired_delta": {
+                "days": 221,
+                "mean_net": -5.146451670212339e-05,
+                "median_net": -0.002534854245880902,
+                "positive_fraction": 0.4253393665158371,
+                "worst_net": -0.04282246102244747
+              },
+              "delta_ci95": {
+                "low": -0.0017461634813305956,
+                "high": 0.0017850938732900052,
+                "valid_repeats": 5000
+              },
+              "selected_mean_ci95": {
+                "low": -0.008299639397637934,
+                "high": 0.004256042074306472,
+                "valid_repeats": 5000
+              },
+              "beats_baseline_days": 94,
+              "ties_baseline_days": 2
+            },
+            "rank1": {
+              "selected": {
+                "days": 221,
+                "mean_net": -0.0010417244761227026,
+                "median_net": -0.008667787039526805,
+                "positive_fraction": 0.45248868778280543,
+                "worst_net": -0.317
+              },
+              "baseline_10": {
+                "days": 221,
+                "mean_net": 0.0002972657434939626,
+                "median_net": -0.006999999999999946,
+                "positive_fraction": 0.45248868778280543,
+                "worst_net": -0.317
+              },
+              "paired_delta": {
+                "days": 221,
+                "mean_net": -0.0013389902196166638,
+                "median_net": -0.003418803418803403,
+                "positive_fraction": 0.3393665158371041,
+                "worst_net": -0.07649905888679764
+              },
+              "delta_ci95": {
+                "low": -0.0037966165159529657,
+                "high": 0.0009404812524879085,
+                "valid_repeats": 5000
+              },
+              "selected_mean_ci95": {
+                "low": -0.009138445338678742,
+                "high": 0.007828015338369906,
+                "valid_repeats": 5000
+              },
+              "beats_baseline_days": 75,
+              "ties_baseline_days": 17
+            },
+            "rank2": {
+              "selected": {
+                "days": 221,
+                "mean_net": -0.003251804664390167,
+                "median_net": -0.00815384615384612,
+                "positive_fraction": 0.4434389140271493,
+                "worst_net": -0.21090176600441496
+              },
+              "baseline_10": {
+                "days": 221,
+                "mean_net": -0.0037755891124239055,
+                "median_net": -0.011799270072992692,
+                "positive_fraction": 0.416289592760181,
+                "worst_net": -0.20501508462104484
+              },
+              "paired_delta": {
+                "days": 221,
+                "mean_net": 0.0005237844480337379,
+                "median_net": -0.0009852216748766907,
+                "positive_fraction": 0.4072398190045249,
+                "worst_net": -0.04842428900845519
+              },
+              "delta_ci95": {
+                "low": -0.0025878918909079756,
+                "high": 0.0037149815025067506,
+                "valid_repeats": 5000
+              },
+              "selected_mean_ci95": {
+                "low": -0.011958319155710107,
+                "high": 0.005235470158634143,
+                "valid_repeats": 5000
+              },
+              "beats_baseline_days": 90,
+              "ties_baseline_days": 18
+            },
+            "separate_rank_times": {
+              "selected": {
+                "days": 221,
+                "mean_net": -0.0021467645702564356,
+                "median_net": -0.004675239135086821,
+                "positive_fraction": 0.4434389140271493,
+                "worst_net": -0.1585
+              },
+              "baseline_10": {
+                "days": 221,
+                "mean_net": -0.0017391616844649736,
+                "median_net": -0.00028784874511028277,
+                "positive_fraction": 0.48868778280542985,
+                "worst_net": -0.1585
+              },
+              "paired_delta": {
+                "days": 221,
+                "mean_net": -0.0004076028857914629,
+                "median_net": -0.0027262671611686384,
+                "positive_fraction": 0.42081447963800905,
+                "worst_net": -0.04493101899941982
+              },
+              "delta_ci95": {
+                "low": -0.0021628720476196024,
+                "high": 0.0014204125609136578,
+                "valid_repeats": 5000
+              },
+              "selected_mean_ci95": {
+                "low": -0.008739447952160802,
+                "high": 0.004014555063177049,
+                "valid_repeats": 5000
+              },
+              "beats_baseline_days": 93,
+              "ties_baseline_days": 2
+            }
+          }
+        }
+      },
+      "expanding_oos": {
+        "top2": {
+          "selected": {
+            "days": 948,
+            "mean_net": -0.0027524585369757934,
+            "median_net": -0.005752140251621928,
+            "positive_fraction": 0.4388185654008439,
+            "worst_net": -0.33540518171705597
+          },
+          "baseline_10": {
+            "days": 948,
+            "mean_net": -0.003910804287434269,
+            "median_net": -0.00791912176183043,
+            "positive_fraction": 0.4293248945147679,
+            "worst_net": -0.341755732098089
+          },
+          "paired_delta": {
+            "days": 948,
+            "mean_net": 0.001158345750458475,
+            "median_net": -0.0005413599386193679,
+            "positive_fraction": 0.47362869198312235,
+            "worst_net": -0.04391985638200002
+          },
+          "delta_ci95": {
+            "low": 0.00015647409756149388,
+            "high": 0.002215864352728627,
+            "valid_repeats": 5000
+          },
+          "selected_mean_ci95": {
+            "low": -0.005686683644407576,
+            "high": 0.0001062927047722033,
+            "valid_repeats": 5000
+          },
+          "beats_baseline_days": 449,
+          "ties_baseline_days": 7
+        },
+        "rank1": {
+          "selected": {
+            "days": 948,
+            "mean_net": -0.002960576825322328,
+            "median_net": -0.007210622710622667,
+            "positive_fraction": 0.4282700421940928,
+            "worst_net": -0.6417549019607842
+          },
+          "baseline_10": {
+            "days": 948,
+            "mean_net": -0.0028467590127142814,
+            "median_net": -0.008483627109095723,
+            "positive_fraction": 0.410337552742616,
+            "worst_net": -0.6417549019607842
+          },
+          "paired_delta": {
+            "days": 948,
+            "mean_net": -0.00011381781260804648,
+            "median_net": -0.001809586181490741,
+            "positive_fraction": 0.39345991561181437,
+            "worst_net": -0.16983122362869196
+          },
+          "delta_ci95": {
+            "low": -0.0015833916266204929,
+            "high": 0.0013566656760785065,
+            "valid_repeats": 5000
+          },
+          "selected_mean_ci95": {
+            "low": -0.006958483244176026,
+            "high": 0.001240003896929651,
+            "valid_repeats": 5000
+          },
+          "beats_baseline_days": 373,
+          "ties_baseline_days": 70
+        },
+        "rank2": {
+          "selected": {
+            "days": 948,
+            "mean_net": -0.0031949079504617743,
+            "median_net": -0.008366772870675273,
+            "positive_fraction": 0.4219409282700422,
+            "worst_net": -0.3359285714285715
+          },
+          "baseline_10": {
+            "days": 948,
+            "mean_net": -0.0049748495621542545,
+            "median_net": -0.011635220445983082,
+            "positive_fraction": 0.4040084388185654,
+            "worst_net": -0.3359285714285715
+          },
+          "paired_delta": {
+            "days": 948,
+            "mean_net": 0.001779941611692481,
+            "median_net": 0.0,
+            "positive_fraction": 0.43670886075949367,
+            "worst_net": -0.09473684210526323
+          },
+          "delta_ci95": {
+            "low": 0.0002956665800813241,
+            "high": 0.003351732569342755,
+            "valid_repeats": 5000
+          },
+          "selected_mean_ci95": {
+            "low": -0.006908171258791195,
+            "high": 0.000643269692153244,
+            "valid_repeats": 5000
+          },
+          "beats_baseline_days": 414,
+          "ties_baseline_days": 68
+        },
+        "separate_rank_times": {
+          "selected": {
+            "days": 948,
+            "mean_net": -0.003077742387892052,
+            "median_net": -0.006835323901157621,
+            "positive_fraction": 0.4409282700421941,
+            "worst_net": -0.3337117016154471
+          },
+          "baseline_10": {
+            "days": 948,
+            "mean_net": -0.003910804287434269,
+            "median_net": -0.00791912176183043,
+            "positive_fraction": 0.4293248945147679,
+            "worst_net": -0.341755732098089
+          },
+          "paired_delta": {
+            "days": 948,
+            "mean_net": 0.0008330618995422173,
+            "median_net": -0.0009620372406913841,
+            "positive_fraction": 0.4630801687763713,
+            "worst_net": -0.08294322522657488
+          },
+          "delta_ci95": {
+            "low": -0.00022706079279331736,
+            "high": 0.001939129978361085,
+            "valid_repeats": 5000
+          },
+          "selected_mean_ci95": {
+            "low": -0.00604566090603811,
+            "high": -0.00011139108195073123,
+            "valid_repeats": 5000
+          },
+          "beats_baseline_days": 439,
+          "ties_baseline_days": 7
+        }
+      },
+      "top2_grid_simultaneous_ci": {
+        "benchmark": "10:00",
+        "family": "combined top2, all fixed clocks vs 10:00",
+        "width_fraction": 0.0017627620820894363,
+        "observed_best": "13:01",
+        "best_delta": 0.0016411679913478207,
+        "best_delta_band": [
+          -0.00012159409074161565,
+          0.003403930073437257
+        ],
+        "clocks_whose_lower_band_exceeds_zero": [],
+        "valid_repeats": 5000,
+        "method": "全样本探索性时点比较。对所有候选共同做每日成对的循环分块自助抽样，中心化后取各时点绝对偏差的最大值，以95%分位构造同时区间。仅校正本次前二共用的固定时点网格。"
+      },
+      "grid_size": 239,
+      "execution_counts": {
+        "seats": 2384,
+        "mature_buys": 2354,
+        "nonfill": 26,
+        "unmatured": 4
+      },
+      "unknown_mature_seats": 0,
+      "baseline_mismatches": 0,
+      "baseline": {
+        "top2": {
+          "mean_net": -0.004857631114911612,
+          "median_net": -0.008664670013090646,
+          "win_all_nominal": 0.42436974789915966,
+          "delta_10": 0.0,
+          "pairwise_10_days": 1190,
+          "pairwise_delta_10": 0.0,
+          "annual": {
+            "2022": -0.008566688273789803,
+            "2023": -0.005120608639610113,
+            "2024": -0.005135527153531536,
+            "2025": -0.0034613286842825036,
+            "2026": -0.0017391616844649736
+          },
+          "closed_trades": 2354,
+          "mean_closed_trade": -0.004911283795025334,
+          "positive_closed_trades": 0.4124893797790994
+        },
+        "rank1": {
+          "mean_net": -0.003280656691423982,
+          "median_net": -0.007978269633929998,
+          "win_all_nominal": 0.41596638655462187,
+          "delta_10": 0.0,
+          "pairwise_10_days": 1190,
+          "pairwise_delta_10": 0.0,
+          "annual": {
+            "2022": -0.00498038809397273,
+            "2023": -0.0038234411010181052,
+            "2024": -0.006395724215419648,
+            "2025": -0.0011991163242278486,
+            "2026": 0.0002972657434939626
+          },
+          "closed_trades": 1176,
+          "mean_closed_trade": -0.003319712128226649,
+          "positive_closed_trades": 0.42091836734693877
+        },
+        "rank2": {
+          "mean_net": -0.006434605538399241,
+          "median_net": -0.011826105624731627,
+          "win_all_nominal": 0.4,
+          "delta_10": 0.0,
+          "pairwise_10_days": 1190,
+          "pairwise_delta_10": 0.0,
+          "annual": {
+            "2022": -0.012152988453606873,
+            "2023": -0.006417776178202122,
+            "2024": -0.0038753300916434252,
+            "2025": -0.005723541044337154,
+            "2026": -0.0037755891124239055
+          },
+          "closed_trades": 1178,
+          "mean_closed_trade": -0.006500153302797196,
+          "positive_closed_trades": 0.40407470288624786
+        }
+      },
+      "baseline_account": {
+        "overall": {
+          "first": "20220104",
+          "last": "20261204",
+          "bars": 1192,
+          "start_nav": 1.0,
+          "end_nav": 0.031199993501404358,
+          "known_marks": 1192,
+          "return": -0.9688000064985957,
+          "max_drawdown": 0.9705348805969594,
+          "drawdown_peak": "20220104",
+          "drawdown_trough": "20261027",
+          "complete_marks": true
+        },
+        "counts": {
+          "pending_entry_seats": 2,
+          "funded_buys": 2356,
+          "funded_exits": 2354,
+          "nonfill_kept_cash": 26,
+          "deferred_exits": 13,
+          "confirmed_suspension_carry_marks": 2
+        },
+        "years": {
+          "2022": {
+            "first": "20220104",
+            "last": "20221230",
+            "bars": 242,
+            "start_nav": 1.0,
+            "end_nav": 0.296802071806372,
+            "known_marks": 242,
+            "return": -0.703197928193628,
+            "max_drawdown": 0.7220871813387302,
+            "drawdown_peak": "20220104",
+            "drawdown_trough": "20221025",
+            "complete_marks": true
+          },
+          "2023": {
+            "first": "20230103",
+            "last": "20231229",
+            "bars": 242,
+            "start_nav": 0.296802071806372,
+            "end_nav": 0.161708970312876,
+            "known_marks": 242,
+            "return": -0.45516225904793606,
+            "max_drawdown": 0.5030463780221559,
+            "drawdown_peak": "20230116",
+            "drawdown_trough": "20231215",
+            "complete_marks": true
+          },
+          "2024": {
+            "first": "20240102",
+            "last": "20241231",
+            "bars": 242,
+            "start_nav": 0.161708970312876,
+            "end_nav": 0.09279089189863947,
+            "known_marks": 242,
+            "return": -0.42618587132731844,
+            "max_drawdown": 0.4931869934030564,
+            "drawdown_peak": "20240116",
+            "drawdown_trough": "20240920",
+            "complete_marks": true
+          },
+          "2025": {
+            "first": "20250102",
+            "last": "20251231",
+            "bars": 243,
+            "start_nav": 0.09279089189863947,
+            "end_nav": 0.03944043030905033,
+            "known_marks": 243,
+            "return": -0.5749536457507785,
+            "max_drawdown": 0.6094058481577703,
+            "drawdown_peak": "20250207",
+            "drawdown_trough": "20251231",
+            "complete_marks": true
+          },
+          "2026": {
+            "first": "20260105",
+            "last": "20261204",
+            "bars": 223,
+            "start_nav": 0.03944043030905033,
+            "end_nav": 0.031199993501404358,
+            "known_marks": 223,
+            "return": -0.20893374496867634,
+            "max_drawdown": 0.33088608563845623,
+            "drawdown_peak": "20260617",
+            "drawdown_trough": "20261027",
+            "complete_marks": true
+          }
+        },
+        "holdout_fresh_cash": {
+          "first": "20250102",
+          "last": "20261204",
+          "bars": 466,
+          "start_nav": 1.0,
+          "end_nav": 0.364513101803035,
+          "known_marks": 466,
+          "return": -0.635486898196965,
+          "max_drawdown": 0.6631754510878672,
+          "drawdown_peak": "20250109",
+          "drawdown_trough": "20261204",
+          "complete_marks": true
+        },
+        "first_gap": null,
+        "blocked": null
+      },
+      "net_winner_account": {
+        "overall": {
+          "first": "20220104",
+          "last": "20261204",
+          "bars": 1192,
+          "start_nav": 1.0,
+          "end_nav": 0.0731111632149978,
+          "known_marks": 1192,
+          "return": -0.9268888367850022,
+          "max_drawdown": 0.931030586300093,
+          "drawdown_peak": "20220104",
+          "drawdown_trough": "20261027",
+          "complete_marks": true
+        },
+        "counts": {
+          "pending_entry_seats": 2,
+          "funded_buys": 2355,
+          "funded_exits": 2353,
+          "deferred_exits": 23,
+          "nonfill_kept_cash": 25,
+          "no_funded_seat": 2,
+          "confirmed_suspension_carry_marks": 2
+        },
+        "years": {
+          "2022": {
+            "first": "20220104",
+            "last": "20221230",
+            "bars": 242,
+            "start_nav": 1.0,
+            "end_nav": 0.40160801257842105,
+            "known_marks": 242,
+            "return": -0.598391987421579,
+            "max_drawdown": 0.6441441435186985,
+            "drawdown_peak": "20220104",
+            "drawdown_trough": "20220928",
+            "complete_marks": true
+          },
+          "2023": {
+            "first": "20230103",
+            "last": "20231229",
+            "bars": 242,
+            "start_nav": 0.40160801257842105,
+            "end_nav": 0.22226128957628413,
+            "known_marks": 242,
+            "return": -0.44657157572800243,
+            "max_drawdown": 0.5018967827592284,
+            "drawdown_peak": "20230116",
+            "drawdown_trough": "20231219",
+            "complete_marks": true
+          },
+          "2024": {
+            "first": "20240102",
+            "last": "20241231",
+            "bars": 242,
+            "start_nav": 0.22226128957628413,
+            "end_nav": 0.17025191300479042,
+            "known_marks": 242,
+            "return": -0.23400105646216518,
+            "max_drawdown": 0.5134768897409898,
+            "drawdown_peak": "20240112",
+            "drawdown_trough": "20240918",
+            "complete_marks": true
+          },
+          "2025": {
+            "first": "20250102",
+            "last": "20251231",
+            "bars": 243,
+            "start_nav": 0.17025191300479042,
+            "end_nav": 0.0985053858281134,
+            "known_marks": 243,
+            "return": -0.421413926636221,
+            "max_drawdown": 0.505923835631058,
+            "drawdown_peak": "20250227",
+            "drawdown_trough": "20251225",
+            "complete_marks": true
+          },
+          "2026": {
+            "first": "20260105",
+            "last": "20261204",
+            "bars": 223,
+            "start_nav": 0.0985053858281134,
+            "end_nav": 0.0731111632149978,
+            "known_marks": 223,
+            "return": -0.257795270782728,
+            "max_drawdown": 0.41275581720073307,
+            "drawdown_peak": "20260511",
+            "drawdown_trough": "20261027",
+            "complete_marks": true
+          }
+        },
+        "holdout_fresh_cash": {
+          "first": "20250102",
+          "last": "20261204",
+          "bars": 466,
+          "start_nav": 1.0,
+          "end_nav": 0.4577939233620375,
+          "known_marks": 466,
+          "return": -0.5422060766379625,
+          "max_drawdown": 0.6038158904252914,
+          "drawdown_peak": "20250227",
+          "drawdown_trough": "20261204",
+          "complete_marks": true
+        },
+        "first_gap": null,
+        "blocked": null
+      },
+      "preselected_account": {
+        "overall": {
+          "first": "20220104",
+          "last": "20261204",
+          "bars": 1192,
+          "start_nav": 1.0,
+          "end_nav": 0.0731111632149978,
+          "known_marks": 1192,
+          "return": -0.9268888367850022,
+          "max_drawdown": 0.931030586300093,
+          "drawdown_peak": "20220104",
+          "drawdown_trough": "20261027",
+          "complete_marks": true
+        },
+        "counts": {
+          "pending_entry_seats": 2,
+          "funded_buys": 2355,
+          "funded_exits": 2353,
+          "deferred_exits": 23,
+          "nonfill_kept_cash": 25,
+          "no_funded_seat": 2,
+          "confirmed_suspension_carry_marks": 2
+        },
+        "years": {
+          "2022": {
+            "first": "20220104",
+            "last": "20221230",
+            "bars": 242,
+            "start_nav": 1.0,
+            "end_nav": 0.40160801257842105,
+            "known_marks": 242,
+            "return": -0.598391987421579,
+            "max_drawdown": 0.6441441435186985,
+            "drawdown_peak": "20220104",
+            "drawdown_trough": "20220928",
+            "complete_marks": true
+          },
+          "2023": {
+            "first": "20230103",
+            "last": "20231229",
+            "bars": 242,
+            "start_nav": 0.40160801257842105,
+            "end_nav": 0.22226128957628413,
+            "known_marks": 242,
+            "return": -0.44657157572800243,
+            "max_drawdown": 0.5018967827592284,
+            "drawdown_peak": "20230116",
+            "drawdown_trough": "20231219",
+            "complete_marks": true
+          },
+          "2024": {
+            "first": "20240102",
+            "last": "20241231",
+            "bars": 242,
+            "start_nav": 0.22226128957628413,
+            "end_nav": 0.17025191300479042,
+            "known_marks": 242,
+            "return": -0.23400105646216518,
+            "max_drawdown": 0.5134768897409898,
+            "drawdown_peak": "20240112",
+            "drawdown_trough": "20240918",
+            "complete_marks": true
+          },
+          "2025": {
+            "first": "20250102",
+            "last": "20251231",
+            "bars": 243,
+            "start_nav": 0.17025191300479042,
+            "end_nav": 0.0985053858281134,
+            "known_marks": 243,
+            "return": -0.421413926636221,
+            "max_drawdown": 0.505923835631058,
+            "drawdown_peak": "20250227",
+            "drawdown_trough": "20251225",
+            "complete_marks": true
+          },
+          "2026": {
+            "first": "20260105",
+            "last": "20261204",
+            "bars": 223,
+            "start_nav": 0.0985053858281134,
+            "end_nav": 0.0731111632149978,
+            "known_marks": 223,
+            "return": -0.257795270782728,
+            "max_drawdown": 0.41275581720073307,
+            "drawdown_peak": "20260511",
+            "drawdown_trough": "20261027",
+            "complete_marks": true
+          }
+        },
+        "holdout_fresh_cash": {
+          "first": "20250102",
+          "last": "20261204",
+          "bars": 466,
+          "start_nav": 1.0,
+          "end_nav": 0.4577939233620375,
+          "known_marks": 466,
+          "return": -0.5422060766379625,
+          "max_drawdown": 0.6038158904252914,
+          "drawdown_peak": "20250227",
+          "drawdown_trough": "20261204",
+          "complete_marks": true
+        },
+        "first_gap": null,
+        "blocked": null
+      },
+      "account_hindsight_time": "13:00",
+      "account_hindsight": {
+        "overall": {
+          "first": "20220104",
+          "last": "20261204",
+          "bars": 1192,
+          "start_nav": 1.0,
+          "end_nav": 0.07638121541208354,
+          "known_marks": 1192,
+          "return": -0.9236187845879165,
+          "max_drawdown": 0.9303054827346128,
+          "drawdown_peak": "20220104",
+          "drawdown_trough": "20261027",
+          "complete_marks": true
+        },
+        "counts": {
+          "pending_entry_seats": 2,
+          "funded_buys": 2355,
+          "funded_exits": 2353,
+          "deferred_exits": 22,
+          "nonfill_kept_cash": 25,
+          "no_funded_seat": 2,
+          "confirmed_suspension_carry_marks": 2
+        },
+        "years": {
+          "2022": {
+            "first": "20220104",
+            "last": "20221230",
+            "bars": 242,
+            "start_nav": 1.0,
+            "end_nav": 0.40496572775167894,
+            "known_marks": 242,
+            "return": -0.5950342722483211,
+            "max_drawdown": 0.6419163967187078,
+            "drawdown_peak": "20220104",
+            "drawdown_trough": "20220928",
+            "complete_marks": true
+          },
+          "2023": {
+            "first": "20230103",
+            "last": "20231229",
+            "bars": 242,
+            "start_nav": 0.40496572775167894,
+            "end_nav": 0.23276991441457093,
+            "known_marks": 242,
+            "return": -0.4252108302920311,
+            "max_drawdown": 0.48447676964720987,
+            "drawdown_peak": "20230116",
+            "drawdown_trough": "20231219",
+            "complete_marks": true
+          },
+          "2024": {
+            "first": "20240102",
+            "last": "20241231",
+            "bars": 242,
+            "start_nav": 0.23276991441457093,
+            "end_nav": 0.17464550198559936,
+            "known_marks": 242,
+            "return": -0.24970758173433905,
+            "max_drawdown": 0.49159685217251037,
+            "drawdown_peak": "20240112",
+            "drawdown_trough": "20240918",
+            "complete_marks": true
+          },
+          "2025": {
+            "first": "20250102",
+            "last": "20251231",
+            "bars": 243,
+            "start_nav": 0.17464550198559936,
+            "end_nav": 0.09258080147253309,
+            "known_marks": 243,
+            "return": -0.46989300943939016,
+            "max_drawdown": 0.5522876526333562,
+            "drawdown_peak": "20250227",
+            "drawdown_trough": "20251225",
+            "complete_marks": true
+          },
+          "2026": {
+            "first": "20260105",
+            "last": "20261204",
+            "bars": 223,
+            "start_nav": 0.09258080147253309,
+            "end_nav": 0.07638121541208354,
+            "known_marks": 223,
+            "return": -0.174977811844237,
+            "max_drawdown": 0.4140598268845965,
+            "drawdown_peak": "20260617",
+            "drawdown_trough": "20261027",
+            "complete_marks": true
+          }
+        },
+        "holdout_fresh_cash": {
+          "first": "20250102",
+          "last": "20261204",
+          "bars": 466,
+          "start_nav": 1.0,
+          "end_nav": 0.4526091151663977,
+          "known_marks": 466,
+          "return": -0.5473908848336023,
+          "max_drawdown": 0.6093476712158663,
+          "drawdown_peak": "20250227",
+          "drawdown_trough": "20261204",
+          "complete_marks": true
+        },
+        "first_gap": null,
+        "blocked": null
+      },
+      "all_clocks_complete_nav": 239,
+      "net_winner_exit_counts": {
+        "closed": 2354,
+        "later_day": 23,
+        "same_day_later_time": 20
+      }
+    },
+    "complete": {
+      "signal_window": [
+        "20220104",
+        "20261204"
+      ],
+      "scored_days": 1192,
+      "matured_common_days": 1190,
+      "excluded_days": [
+        "20261203",
+        "20261204"
+      ],
+      "annual_common_days": {
+        "2022": 242,
+        "2023": 242,
+        "2024": 242,
+        "2025": 243,
+        "2026": 221
+      },
+      "full_sample_winners": {
+        "top2": {
+          "clock": "13:01",
+          "mean_net": -0.002997603648527521,
+          "days": 1190
+        },
+        "rank1": {
+          "clock": "13:44",
+          "mean_net": -0.0010694941587309796,
+          "days": 1190
+        },
+        "rank2": {
+          "clock": "13:01",
+          "mean_net": -0.004865872359778132,
+          "days": 1190
+        }
+      },
+      "annual_hindsight_winners": {
+        "2022": {
+          "top2": {
+            "clock": "10:59",
+            "mean_net": -0.00400661447560504,
+            "days": 242
+          },
+          "rank1": {
+            "clock": "11:02",
+            "mean_net": -0.0006402734125810719,
+            "days": 242
+          },
+          "rank2": {
+            "clock": "10:40",
+            "mean_net": -0.006986777789186364,
+            "days": 242
+          }
+        },
+        "2023": {
+          "top2": {
+            "clock": "10:36",
+            "mean_net": -0.0023711353917310637,
+            "days": 242
+          },
+          "rank1": {
+            "clock": "09:30",
+            "mean_net": -0.0009050787915149825,
+            "days": 242
+          },
+          "rank2": {
+            "clock": "10:41",
+            "mean_net": -0.001897603669333869,
+            "days": 242
+          }
+        },
+        "2024": {
+          "top2": {
+            "clock": "14:31",
+            "mean_net": -0.0016089741242238588,
+            "days": 242
+          },
+          "rank1": {
+            "clock": "13:58",
+            "mean_net": -0.002858755906337922,
+            "days": 242
+          },
+          "rank2": {
+            "clock": "14:32",
+            "mean_net": -0.00012449151633988796,
+            "days": 242
+          }
+        },
+        "2025": {
+          "top2": {
+            "clock": "13:01",
+            "mean_net": -0.0016671929518087233,
+            "days": 243
+          },
+          "rank1": {
+            "clock": "13:11",
+            "mean_net": 0.004499163891260314,
+            "days": 243
+          },
+          "rank2": {
+            "clock": "14:18",
+            "mean_net": -0.006413775907509715,
+            "days": 243
+          }
+        },
+        "2026": {
+          "top2": {
+            "clock": "09:58",
+            "mean_net": -0.0012938111282743705,
+            "days": 221
+          },
+          "rank1": {
+            "clock": "09:30",
+            "mean_net": 0.001433504299292237,
+            "days": 221
+          },
+          "rank2": {
+            "clock": "09:58",
+            "mean_net": -0.0029589205565939843,
+            "days": 221
+          }
+        }
+      },
+      "best_full_interior": {
+        "top2": {
+          "clock": "13:01",
+          "mean_net": -0.002997603648527521,
+          "days": 1190
+        },
+        "rank1": {
+          "clock": "13:44",
+          "mean_net": -0.0010694941587309796,
+          "days": 1190
+        },
+        "rank2": {
+          "clock": "13:01",
+          "mean_net": -0.004865872359778132,
+          "days": 1190
+        }
+      },
+      "fixed_holdout": {
+        "test_start_D": "20250102",
+        "test_end_D": "20261204",
+        "training_start_D": "20220104",
+        "training_last_used_D": "20241227",
+        "last_known_used_in_train": "20241231",
+        "train_eligible_days": 724,
+        "excluded_at_split": 2,
+        "winners_selected_in_train": {
+          "top2": {
+            "clock": "10:59",
+            "mean_net": -0.0034512593809618818,
+            "days": 724
+          },
+          "rank1": {
+            "clock": "13:57",
+            "mean_net": -0.002229975628038711,
+            "days": 724
+          },
+          "rank2": {
+            "clock": "10:57",
+            "mean_net": -0.00391204873520229,
+            "days": 724
+          }
+        },
+        "test_policies": {
+          "top2": {
+            "selected": {
+              "days": 464,
+              "mean_net": -0.0029263761269619753,
+              "median_net": -0.004383905232769558,
+              "positive_fraction": 0.45689655172413796,
+              "worst_net": -0.3370986618186647
+            },
+            "baseline_10": {
+              "days": 464,
+              "mean_net": -0.0027839614302669177,
+              "median_net": -0.005829022121696554,
+              "positive_fraction": 0.4482758620689655,
+              "worst_net": -0.341755732098089
+            },
+            "paired_delta": {
+              "days": 464,
+              "mean_net": -0.00014241469669505673,
+              "median_net": -0.0015334418062495914,
+              "positive_fraction": 0.4375,
+              "worst_net": -0.05578864186505611
+            },
+            "delta_ci95": {
+              "low": -0.001346529314982072,
+              "high": 0.0010640313860878475,
+              "valid_repeats": 5000
+            },
+            "selected_mean_ci95": {
+              "low": -0.006894400323969606,
+              "high": 0.001045724041330483,
+              "valid_repeats": 5000
+            },
+            "beats_baseline_days": 203,
+            "ties_baseline_days": 4
+          },
+          "rank1": {
+            "selected": {
+              "days": 464,
+              "mean_net": 0.0007404755311793507,
+              "median_net": -0.007236949439180347,
+              "positive_fraction": 0.4353448275862069,
+              "worst_net": -0.6417549019607842
+            },
+            "baseline_10": {
+              "days": 464,
+              "mean_net": 0.0005344461886999191,
+              "median_net": -0.007047313034846565,
+              "positive_fraction": 0.42887931034482757,
+              "worst_net": -0.6417549019607842
+            },
+            "paired_delta": {
+              "days": 464,
+              "mean_net": 0.00020602934247943185,
+              "median_net": -0.0011842667516770433,
+              "positive_fraction": 0.4051724137931034,
+              "worst_net": -0.16983122362869196
+            },
+            "delta_ci95": {
+              "low": -0.001960407612013196,
+              "high": 0.002606062773580952,
+              "valid_repeats": 5000
+            },
+            "selected_mean_ci95": {
+              "low": -0.005756316923518781,
+              "high": 0.007037166634638891,
+              "valid_repeats": 5000
+            },
+            "beats_baseline_days": 188,
+            "ties_baseline_days": 32
+          },
+          "rank2": {
+            "selected": {
+              "days": 464,
+              "mean_net": -0.007053959431571076,
+              "median_net": -0.015677285753605715,
+              "positive_fraction": 0.40086206896551724,
+              "worst_net": -0.20669945013746555
+            },
+            "baseline_10": {
+              "days": 464,
+              "mean_net": -0.006102369049233753,
+              "median_net": -0.013238248573234131,
+              "positive_fraction": 0.4073275862068966,
+              "worst_net": -0.20669945013746555
+            },
+            "paired_delta": {
+              "days": 464,
+              "mean_net": -0.0009515903823373229,
+              "median_net": -0.0021719514646488247,
+              "positive_fraction": 0.38146551724137934,
+              "worst_net": -0.05919117647058836
+            },
+            "delta_ci95": {
+              "low": -0.0026633627538077903,
+              "high": 0.0007642440196944849,
+              "valid_repeats": 5000
+            },
+            "selected_mean_ci95": {
+              "low": -0.012032811715364983,
+              "high": -0.0020891161214049675,
+              "valid_repeats": 5000
+            },
+            "beats_baseline_days": 177,
+            "ties_baseline_days": 31
+          },
+          "separate_rank_times": {
+            "selected": {
+              "days": 464,
+              "mean_net": -0.003156741950195863,
+              "median_net": -0.004898008052478764,
+              "positive_fraction": 0.4547413793103448,
+              "worst_net": -0.33667529179326255
+            },
+            "baseline_10": {
+              "days": 464,
+              "mean_net": -0.0027839614302669177,
+              "median_net": -0.005829022121696554,
+              "positive_fraction": 0.4482758620689655,
+              "worst_net": -0.341755732098089
+            },
+            "paired_delta": {
+              "days": 464,
+              "mean_net": -0.0003727805199289456,
+              "median_net": -0.001783284672892155,
+              "positive_fraction": 0.41379310344827586,
+              "worst_net": -0.11168328858202275
+            },
+            "delta_ci95": {
+              "low": -0.001704643781003884,
+              "high": 0.0010936434614549294,
+              "valid_repeats": 5000
+            },
+            "selected_mean_ci95": {
+              "low": -0.007223062102283424,
+              "high": 0.0009326259426855136,
+              "valid_repeats": 5000
+            },
+            "beats_baseline_days": 192,
+            "ties_baseline_days": 6
+          }
+        },
+        "year_specific_same_locked_policies": {
+          "2025": {
+            "top2": {
+              "selected": {
+                "days": 243,
+                "mean_net": -0.002931195136071109,
+                "median_net": -0.005151838526218696,
+                "positive_fraction": 0.448559670781893,
+                "worst_net": -0.3370986618186647
+              },
+              "baseline_10": {
+                "days": 243,
+                "mean_net": -0.003815312000601368,
+                "median_net": -0.007492891881780758,
+                "positive_fraction": 0.4156378600823045,
+                "worst_net": -0.341755732098089
+              },
+              "paired_delta": {
+                "days": 243,
+                "mean_net": 0.0008841168645302588,
+                "median_net": -0.00020678246484701068,
+                "positive_fraction": 0.49382716049382713,
+                "worst_net": -0.037087558245354146
+              },
+              "delta_ci95": {
+                "low": -0.0009103643747283023,
+                "high": 0.002744302511223217,
+                "valid_repeats": 5000
+              },
+              "selected_mean_ci95": {
+                "low": -0.008159031505185273,
+                "high": 0.002432040195068511,
+                "valid_repeats": 5000
+              },
+              "beats_baseline_days": 120,
+              "ties_baseline_days": 1
+            },
+            "rank1": {
+              "selected": {
+                "days": 243,
+                "mean_net": 0.0026665213065224552,
+                "median_net": -0.00610349854227404,
+                "positive_fraction": 0.4279835390946502,
+                "worst_net": -0.6417549019607842
+              },
+              "baseline_10": {
+                "days": 243,
+                "mean_net": 0.0011842246932699141,
+                "median_net": -0.007110966057441266,
+                "positive_fraction": 0.4074074074074074,
+                "worst_net": -0.6417549019607842
+              },
+              "paired_delta": {
+                "days": 243,
+                "mean_net": 0.00148229661325254,
+                "median_net": -0.00014577259475223592,
+                "positive_fraction": 0.42386831275720166,
+                "worst_net": -0.16983122362869196
+              },
+              "delta_ci95": {
+                "low": -0.0021178958004150756,
+                "high": 0.0053407008772599586,
+                "valid_repeats": 5000
+              },
+              "selected_mean_ci95": {
+                "low": -0.007090788892251813,
+                "high": 0.010730297826931797,
+                "valid_repeats": 5000
+              },
+              "beats_baseline_days": 103,
+              "ties_baseline_days": 18
+            },
+            "rank2": {
+              "selected": {
+                "days": 243,
+                "mean_net": -0.009330904243817405,
+                "median_net": -0.01596131805157591,
+                "positive_fraction": 0.37037037037037035,
+                "worst_net": -0.20669945013746555
+              },
+              "baseline_10": {
+                "days": 243,
+                "mean_net": -0.008814848694472648,
+                "median_net": -0.014585337470907785,
+                "positive_fraction": 0.40329218106995884,
+                "worst_net": -0.20669945013746555
+              },
+              "paired_delta": {
+                "days": 243,
+                "mean_net": -0.0005160555493447575,
+                "median_net": -0.0020366598778003286,
+                "positive_fraction": 0.3950617283950617,
+                "worst_net": -0.05353535353535354
+              },
+              "delta_ci95": {
+                "low": -0.00310281761192591,
+                "high": 0.0022323276703996317,
+                "valid_repeats": 5000
+              },
+              "selected_mean_ci95": {
+                "low": -0.0152155162106378,
+                "high": -0.0033435085195081876,
+                "valid_repeats": 5000
+              },
+              "beats_baseline_days": 96,
+              "ties_baseline_days": 12
+            },
+            "separate_rank_times": {
+              "selected": {
+                "days": 243,
+                "mean_net": -0.0033321914686474776,
+                "median_net": -0.007068869359472646,
+                "positive_fraction": 0.4444444444444444,
+                "worst_net": -0.33667529179326255
+              },
+              "baseline_10": {
+                "days": 243,
+                "mean_net": -0.003815312000601368,
+                "median_net": -0.007492891881780758,
+                "positive_fraction": 0.4156378600823045,
+                "worst_net": -0.341755732098089
+              },
+              "paired_delta": {
+                "days": 243,
+                "mean_net": 0.0004831205319538912,
+                "median_net": -0.0012237394957983483,
+                "positive_fraction": 0.4444444444444444,
+                "worst_net": -0.11168328858202275
+              },
+              "delta_ci95": {
+                "low": -0.0019411168846871028,
+                "high": 0.0029557190589429416,
+                "valid_repeats": 5000
+              },
+              "selected_mean_ci95": {
+                "low": -0.00890036530244883,
+                "high": 0.0019365641861089989,
+                "valid_repeats": 5000
+              },
+              "beats_baseline_days": 108,
+              "ties_baseline_days": 3
+            }
+          },
+          "2026": {
+            "top2": {
+              "selected": {
+                "days": 221,
+                "mean_net": -0.0029210773974890337,
+                "median_net": -0.0038490897464540305,
+                "positive_fraction": 0.4660633484162896,
+                "worst_net": -0.1585
+              },
+              "baseline_10": {
+                "days": 221,
+                "mean_net": -0.0016499424773652376,
+                "median_net": -0.001162532310514497,
+                "positive_fraction": 0.4841628959276018,
+                "worst_net": -0.1585
+              },
+              "paired_delta": {
+                "days": 221,
+                "mean_net": -0.0012711349201237976,
+                "median_net": -0.0033065939219059162,
+                "positive_fraction": 0.3755656108597285,
+                "worst_net": -0.05578864186505611
+              },
+              "delta_ci95": {
+                "low": -0.0028401272585722305,
+                "high": 0.0001606682979615784,
+                "valid_repeats": 5000
+              },
+              "selected_mean_ci95": {
+                "low": -0.008869187953866533,
+                "high": 0.0028551457076223543,
+                "valid_repeats": 5000
+              },
+              "beats_baseline_days": 83,
+              "ties_baseline_days": 3
+            },
+            "rank1": {
+              "selected": {
+                "days": 221,
+                "mean_net": -0.0013773033077725673,
+                "median_net": -0.008386010362694204,
+                "positive_fraction": 0.4434389140271493,
+                "worst_net": -0.317
+              },
+              "baseline_10": {
+                "days": 221,
+                "mean_net": -0.00018001614890419132,
+                "median_net": -0.006208428246013582,
+                "positive_fraction": 0.45248868778280543,
+                "worst_net": -0.317
+              },
+              "paired_delta": {
+                "days": 221,
+                "mean_net": -0.0011972871588683748,
+                "median_net": -0.00419580419580412,
+                "positive_fraction": 0.38461538461538464,
+                "worst_net": -0.09122075826835174
+              },
+              "delta_ci95": {
+                "low": -0.0038700279650978366,
+                "high": 0.0013293061662256254,
+                "valid_repeats": 5000
+              },
+              "selected_mean_ci95": {
+                "low": -0.009462121194282592,
+                "high": 0.007725912441918481,
+                "valid_repeats": 5000
+              },
+              "beats_baseline_days": 85,
+              "ties_baseline_days": 14
+            },
+            "rank2": {
+              "selected": {
+                "days": 221,
+                "mean_net": -0.004550350429870359,
+                "median_net": -0.015611111111111183,
+                "positive_fraction": 0.4343891402714932,
+                "worst_net": -0.1919172185430464
+              },
+              "baseline_10": {
+                "days": 221,
+                "mean_net": -0.0031198688058262803,
+                "median_net": -0.013006616257088818,
+                "positive_fraction": 0.4117647058823529,
+                "worst_net": -0.17337417218543044
+              },
+              "paired_delta": {
+                "days": 221,
+                "mean_net": -0.0014304816240440805,
+                "median_net": -0.002590673575129543,
+                "positive_fraction": 0.3665158371040724,
+                "worst_net": -0.05919117647058836
+              },
+              "delta_ci95": {
+                "low": -0.0038845573163517194,
+                "high": 0.0009048432766163331,
+                "valid_repeats": 5000
+              },
+              "selected_mean_ci95": {
+                "low": -0.012430618899689517,
+                "high": 0.003227508458346648,
+                "valid_repeats": 5000
+              },
+              "beats_baseline_days": 81,
+              "ties_baseline_days": 19
+            },
+            "separate_rank_times": {
+              "selected": {
+                "days": 221,
+                "mean_net": -0.002963826868821464,
+                "median_net": -0.003160767769429581,
+                "positive_fraction": 0.4660633484162896,
+                "worst_net": -0.1585
+              },
+              "baseline_10": {
+                "days": 221,
+                "mean_net": -0.0016499424773652376,
+                "median_net": -0.001162532310514497,
+                "positive_fraction": 0.4841628959276018,
+                "worst_net": -0.1585
+              },
+              "paired_delta": {
+                "days": 221,
+                "mean_net": -0.0013138843914562276,
+                "median_net": -0.0034111987015996645,
+                "positive_fraction": 0.38009049773755654,
+                "worst_net": -0.0544657440483185
+              },
+              "delta_ci95": {
+                "low": -0.0029697800123553394,
+                "high": 0.00019648149151987678,
+                "valid_repeats": 5000
+              },
+              "selected_mean_ci95": {
+                "low": -0.008845002265874534,
+                "high": 0.002968850383319911,
+                "valid_repeats": 5000
+              },
+              "beats_baseline_days": 84,
+              "ties_baseline_days": 3
+            }
+          }
+        }
+      },
+      "expanding_yearly": {
+        "2023": {
+          "training_days": 240,
+          "last_train_D": "20221228",
+          "last_train_known": "20221230",
+          "choices": {
+            "top2": {
+              "clock": "10:59",
+              "mean_net": -0.004712948883072113,
+              "days": 240
+            },
+            "rank1": {
+              "clock": "11:02",
+              "mean_net": -0.0010984288896724462,
+              "days": 240
+            },
+            "rank2": {
+              "clock": "10:40",
+              "mean_net": -0.007942480606599264,
+              "days": 240
+            }
+          },
+          "test": {
+            "top2": {
+              "selected": {
+                "days": 242,
+                "mean_net": -0.002812497946254038,
+                "median_net": -0.0051300688833902045,
+                "positive_fraction": 0.4380165289256198,
+                "worst_net": -0.12322922776148582
+              },
+              "baseline_10": {
+                "days": 242,
+                "mean_net": -0.003759765269034468,
+                "median_net": -0.006603799974972369,
+                "positive_fraction": 0.4256198347107438,
+                "worst_net": -0.11315428478331707
+              },
+              "paired_delta": {
+                "days": 242,
+                "mean_net": 0.0009472673227804296,
+                "median_net": -0.0005849572060011021,
+                "positive_fraction": 0.47520661157024796,
+                "worst_net": -0.03742116303130789
+              },
+              "delta_ci95": {
+                "low": -0.0007381454720558851,
+                "high": 0.0026386795478207732,
+                "valid_repeats": 5000
+              },
+              "selected_mean_ci95": {
+                "low": -0.006593130634490436,
+                "high": 0.0009459235028195643,
+                "valid_repeats": 5000
+              },
+              "beats_baseline_days": 115,
+              "ties_baseline_days": 0
+            },
+            "rank1": {
+              "selected": {
+                "days": 242,
+                "mean_net": -0.0036099671919969743,
+                "median_net": -0.00823274472706886,
+                "positive_fraction": 0.41735537190082644,
+                "worst_net": -0.13066487455197134
+              },
+              "baseline_10": {
+                "days": 242,
+                "mean_net": -0.002563396831779157,
+                "median_net": -0.008155348011774973,
+                "positive_fraction": 0.3925619834710744,
+                "worst_net": -0.11453584229390684
+              },
+              "paired_delta": {
+                "days": 242,
+                "mean_net": -0.0010465703602178162,
+                "median_net": -0.0017382943143813834,
+                "positive_fraction": 0.4380165289256198,
+                "worst_net": -0.0824988078206963
+              },
+              "delta_ci95": {
+                "low": -0.0031467249101696003,
+                "high": 0.0010245732888087345,
+                "valid_repeats": 5000
+              },
+              "selected_mean_ci95": {
+                "low": -0.009221461283730449,
+                "high": 0.0021023246055381192,
+                "valid_repeats": 5000
+              },
+              "beats_baseline_days": 106,
+              "ties_baseline_days": 11
+            },
+            "rank2": {
+              "selected": {
+                "days": 242,
+                "mean_net": -0.0021566234931414017,
+                "median_net": -0.007580079709144867,
+                "positive_fraction": 0.4049586776859504,
+                "worst_net": -0.2011858789625361
+              },
+              "baseline_10": {
+                "days": 242,
+                "mean_net": -0.0049561337062897755,
+                "median_net": -0.011197702469988077,
+                "positive_fraction": 0.39669421487603307,
+                "worst_net": -0.1800000000000001
+              },
+              "paired_delta": {
+                "days": 242,
+                "mean_net": 0.002799510213148374,
+                "median_net": 0.0,
+                "positive_fraction": 0.47107438016528924,
+                "worst_net": -0.050156739811912265
+              },
+              "delta_ci95": {
+                "low": 0.0005980666249082294,
+                "high": 0.005125356971734249,
+                "valid_repeats": 5000
+              },
+              "selected_mean_ci95": {
+                "low": -0.007265444088890476,
+                "high": 0.0034948343810814854,
+                "valid_repeats": 5000
+              },
+              "beats_baseline_days": 114,
+              "ties_baseline_days": 17
+            },
+            "separate_rank_times": {
+              "selected": {
+                "days": 242,
+                "mean_net": -0.0028832953425691884,
+                "median_net": -0.006355818172354196,
+                "positive_fraction": 0.45041322314049587,
+                "worst_net": -0.12530971000325836
+              },
+              "baseline_10": {
+                "days": 242,
+                "mean_net": -0.003759765269034468,
+                "median_net": -0.006603799974972369,
+                "positive_fraction": 0.4256198347107438,
+                "worst_net": -0.11315428478331707
+              },
+              "paired_delta": {
+                "days": 242,
+                "mean_net": 0.0008764699264652785,
+                "median_net": -0.0008852264971892236,
+                "positive_fraction": 0.4669421487603306,
+                "worst_net": -0.04378104947996836
+              },
+              "delta_ci95": {
+                "low": -0.000865148839192835,
+                "high": 0.002597484546863457,
+                "valid_repeats": 5000
+              },
+              "selected_mean_ci95": {
+                "low": -0.006518782463209152,
+                "high": 0.000762862363721919,
+                "valid_repeats": 5000
+              },
+              "beats_baseline_days": 113,
+              "ties_baseline_days": 1
+            }
+          }
+        },
+        "2024": {
+          "training_days": 482,
+          "last_train_D": "20231227",
+          "last_train_known": "20231229",
+          "choices": {
+            "top2": {
+              "clock": "10:59",
+              "mean_net": -0.003351744973298823,
+              "days": 482
+            },
+            "rank1": {
+              "clock": "10:07",
+              "mean_net": -0.0013799447230160512,
+              "days": 482
+            },
+            "rank2": {
+              "clock": "10:39",
+              "mean_net": -0.004504687342021549,
+              "days": 482
+            }
+          },
+          "test": {
+            "top2": {
+              "selected": {
+                "days": 242,
+                "mean_net": -0.003274707096103155,
+                "median_net": -0.007397926310134051,
+                "positive_fraction": 0.45454545454545453,
+                "worst_net": -0.17391798941798947
+              },
+              "baseline_10": {
+                "days": 242,
+                "mean_net": -0.004976289675076302,
+                "median_net": -0.011756075290179076,
+                "positive_fraction": 0.4132231404958678,
+                "worst_net": -0.17546119929453263
+              },
+              "paired_delta": {
+                "days": 242,
+                "mean_net": 0.001701582578973147,
+                "median_net": 0.00013466434383571646,
+                "positive_fraction": 0.5041322314049587,
+                "worst_net": -0.03870919853773481
+              },
+              "delta_ci95": {
+                "low": -0.000577686530710733,
+                "high": 0.004106489369238316,
+                "valid_repeats": 5000
+              },
+              "selected_mean_ci95": {
+                "low": -0.011005889095015705,
+                "high": 0.003917838866977063,
+                "valid_repeats": 5000
+              },
+              "beats_baseline_days": 122,
+              "ties_baseline_days": 1
+            },
+            "rank1": {
+              "selected": {
+                "days": 242,
+                "mean_net": -0.006983670821594386,
+                "median_net": -0.01298428503397175,
+                "positive_fraction": 0.371900826446281,
+                "worst_net": -0.23331355932203396
+              },
+              "baseline_10": {
+                "days": 242,
+                "mean_net": -0.006437516261453375,
+                "median_net": -0.011080440821974121,
+                "positive_fraction": 0.39669421487603307,
+                "worst_net": -0.23331355932203396
+              },
+              "paired_delta": {
+                "days": 242,
+                "mean_net": -0.0005461545601410104,
+                "median_net": 0.0,
+                "positive_fraction": 0.3512396694214876,
+                "worst_net": -0.029999999999999805
+              },
+              "delta_ci95": {
+                "low": -0.00171626298128618,
+                "high": 0.000805908884885281,
+                "valid_repeats": 5000
+              },
+              "selected_mean_ci95": {
+                "low": -0.015152629124485199,
+                "high": 0.001634879752285476,
+                "valid_repeats": 5000
+              },
+              "beats_baseline_days": 85,
+              "ties_baseline_days": 38
+            },
+            "rank2": {
+              "selected": {
+                "days": 242,
+                "mean_net": -0.0024781699129301864,
+                "median_net": -0.0062296863620484545,
+                "positive_fraction": 0.45454545454545453,
+                "worst_net": -0.3359285714285715
+              },
+              "baseline_10": {
+                "days": 242,
+                "mean_net": -0.0035150630886992256,
+                "median_net": -0.008438766811653061,
+                "positive_fraction": 0.4297520661157025,
+                "worst_net": -0.3359285714285715
+              },
+              "paired_delta": {
+                "days": 242,
+                "mean_net": 0.001036893175769041,
+                "median_net": -0.00016700066800262592,
+                "positive_fraction": 0.4090909090909091,
+                "worst_net": -0.0738532110091743
+              },
+              "delta_ci95": {
+                "low": -0.0007651385119042726,
+                "high": 0.002870459121852054,
+                "valid_repeats": 5000
+              },
+              "selected_mean_ci95": {
+                "low": -0.009048744722198167,
+                "high": 0.0038845284440773443,
+                "valid_repeats": 5000
+              },
+              "beats_baseline_days": 99,
+              "ties_baseline_days": 22
+            },
+            "separate_rank_times": {
+              "selected": {
+                "days": 242,
+                "mean_net": -0.004730920367262287,
+                "median_net": -0.007721529458510924,
+                "positive_fraction": 0.4256198347107438,
+                "worst_net": -0.17515255731922402
+              },
+              "baseline_10": {
+                "days": 242,
+                "mean_net": -0.004976289675076302,
+                "median_net": -0.011756075290179076,
+                "positive_fraction": 0.4132231404958678,
+                "worst_net": -0.17546119929453263
+              },
+              "paired_delta": {
+                "days": 242,
+                "mean_net": 0.0002453693078140153,
+                "median_net": -0.00039852586348623764,
+                "positive_fraction": 0.4669421487603306,
+                "worst_net": -0.03692660550458715
+              },
+              "delta_ci95": {
+                "low": -0.0009489025073362182,
+                "high": 0.0015186950358606044,
+                "valid_repeats": 5000
+              },
+              "selected_mean_ci95": {
+                "low": -0.011058684457723296,
+                "high": 0.0013319342245667579,
+                "valid_repeats": 5000
+              },
+              "beats_baseline_days": 113,
+              "ties_baseline_days": 4
+            }
+          }
+        },
+        "2025": {
+          "training_days": 724,
+          "last_train_D": "20241227",
+          "last_train_known": "20241231",
+          "choices": {
+            "top2": {
+              "clock": "10:59",
+              "mean_net": -0.0034512593809618818,
+              "days": 724
+            },
+            "rank1": {
+              "clock": "13:57",
+              "mean_net": -0.002229975628038711,
+              "days": 724
+            },
+            "rank2": {
+              "clock": "10:57",
+              "mean_net": -0.00391204873520229,
+              "days": 724
+            }
+          },
+          "test": {
+            "top2": {
+              "selected": {
+                "days": 243,
+                "mean_net": -0.002931195136071109,
+                "median_net": -0.005151838526218696,
+                "positive_fraction": 0.448559670781893,
+                "worst_net": -0.3370986618186647
+              },
+              "baseline_10": {
+                "days": 243,
+                "mean_net": -0.003815312000601368,
+                "median_net": -0.007492891881780758,
+                "positive_fraction": 0.4156378600823045,
+                "worst_net": -0.341755732098089
+              },
+              "paired_delta": {
+                "days": 243,
+                "mean_net": 0.0008841168645302588,
+                "median_net": -0.00020678246484701068,
+                "positive_fraction": 0.49382716049382713,
+                "worst_net": -0.037087558245354146
+              },
+              "delta_ci95": {
+                "low": -0.0009103643747283023,
+                "high": 0.002744302511223217,
+                "valid_repeats": 5000
+              },
+              "selected_mean_ci95": {
+                "low": -0.008159031505185273,
+                "high": 0.002432040195068511,
+                "valid_repeats": 5000
+              },
+              "beats_baseline_days": 120,
+              "ties_baseline_days": 1
+            },
+            "rank1": {
+              "selected": {
+                "days": 243,
+                "mean_net": 0.0026665213065224552,
+                "median_net": -0.00610349854227404,
+                "positive_fraction": 0.4279835390946502,
+                "worst_net": -0.6417549019607842
+              },
+              "baseline_10": {
+                "days": 243,
+                "mean_net": 0.0011842246932699141,
+                "median_net": -0.007110966057441266,
+                "positive_fraction": 0.4074074074074074,
+                "worst_net": -0.6417549019607842
+              },
+              "paired_delta": {
+                "days": 243,
+                "mean_net": 0.00148229661325254,
+                "median_net": -0.00014577259475223592,
+                "positive_fraction": 0.42386831275720166,
+                "worst_net": -0.16983122362869196
+              },
+              "delta_ci95": {
+                "low": -0.0021178958004150756,
+                "high": 0.0053407008772599586,
+                "valid_repeats": 5000
+              },
+              "selected_mean_ci95": {
+                "low": -0.007090788892251813,
+                "high": 0.010730297826931797,
+                "valid_repeats": 5000
+              },
+              "beats_baseline_days": 103,
+              "ties_baseline_days": 18
+            },
+            "rank2": {
+              "selected": {
+                "days": 243,
+                "mean_net": -0.009330904243817405,
+                "median_net": -0.01596131805157591,
+                "positive_fraction": 0.37037037037037035,
+                "worst_net": -0.20669945013746555
+              },
+              "baseline_10": {
+                "days": 243,
+                "mean_net": -0.008814848694472648,
+                "median_net": -0.014585337470907785,
+                "positive_fraction": 0.40329218106995884,
+                "worst_net": -0.20669945013746555
+              },
+              "paired_delta": {
+                "days": 243,
+                "mean_net": -0.0005160555493447575,
+                "median_net": -0.0020366598778003286,
+                "positive_fraction": 0.3950617283950617,
+                "worst_net": -0.05353535353535354
+              },
+              "delta_ci95": {
+                "low": -0.00310281761192591,
+                "high": 0.0022323276703996317,
+                "valid_repeats": 5000
+              },
+              "selected_mean_ci95": {
+                "low": -0.0152155162106378,
+                "high": -0.0033435085195081876,
+                "valid_repeats": 5000
+              },
+              "beats_baseline_days": 96,
+              "ties_baseline_days": 12
+            },
+            "separate_rank_times": {
+              "selected": {
+                "days": 243,
+                "mean_net": -0.0033321914686474776,
+                "median_net": -0.007068869359472646,
+                "positive_fraction": 0.4444444444444444,
+                "worst_net": -0.33667529179326255
+              },
+              "baseline_10": {
+                "days": 243,
+                "mean_net": -0.003815312000601368,
+                "median_net": -0.007492891881780758,
+                "positive_fraction": 0.4156378600823045,
+                "worst_net": -0.341755732098089
+              },
+              "paired_delta": {
+                "days": 243,
+                "mean_net": 0.0004831205319538912,
+                "median_net": -0.0012237394957983483,
+                "positive_fraction": 0.4444444444444444,
+                "worst_net": -0.11168328858202275
+              },
+              "delta_ci95": {
+                "low": -0.0019411168846871028,
+                "high": 0.0029557190589429416,
+                "valid_repeats": 5000
+              },
+              "selected_mean_ci95": {
+                "low": -0.00890036530244883,
+                "high": 0.0019365641861089989,
+                "valid_repeats": 5000
+              },
+              "beats_baseline_days": 108,
+              "ties_baseline_days": 3
+            }
+          }
+        },
+        "2026": {
+          "training_days": 966,
+          "last_train_D": "20251226",
+          "last_train_known": "20251230",
+          "choices": {
+            "top2": {
+              "clock": "13:01",
+              "mean_net": -0.003078470069870477,
+              "days": 966
+            },
+            "rank1": {
+              "clock": "13:44",
+              "mean_net": -0.000984673072371096,
+              "days": 966
+            },
+            "rank2": {
+              "clock": "10:55",
+              "mean_net": -0.004995207934109109,
+              "days": 966
+            }
+          },
+          "test": {
+            "top2": {
+              "selected": {
+                "days": 221,
+                "mean_net": -0.002506371592618192,
+                "median_net": -0.004786117365343342,
+                "positive_fraction": 0.4434389140271493,
+                "worst_net": -0.1585
+              },
+              "baseline_10": {
+                "days": 221,
+                "mean_net": -0.0016499424773652376,
+                "median_net": -0.001162532310514497,
+                "positive_fraction": 0.4841628959276018,
+                "worst_net": -0.1585
+              },
+              "paired_delta": {
+                "days": 221,
+                "mean_net": -0.0008564291152529534,
+                "median_net": -0.0026017290230673784,
+                "positive_fraction": 0.42081447963800905,
+                "worst_net": -0.04363416677362408
+              },
+              "delta_ci95": {
+                "low": -0.002481754458878642,
+                "high": 0.0009629697828856936,
+                "valid_repeats": 5000
+              },
+              "selected_mean_ci95": {
+                "low": -0.008452772056188771,
+                "high": 0.0032694123137975515,
+                "valid_repeats": 5000
+              },
+              "beats_baseline_days": 93,
+              "ties_baseline_days": 2
+            },
+            "rank1": {
+              "selected": {
+                "days": 221,
+                "mean_net": -0.0012521895316560928,
+                "median_net": -0.009319277108433773,
+                "positive_fraction": 0.4434389140271493,
+                "worst_net": -0.317
+              },
+              "baseline_10": {
+                "days": 221,
+                "mean_net": -0.00018001614890419132,
+                "median_net": -0.006208428246013582,
+                "positive_fraction": 0.45248868778280543,
+                "worst_net": -0.317
+              },
+              "paired_delta": {
+                "days": 221,
+                "mean_net": -0.0010721733827518999,
+                "median_net": -0.005277044854881344,
+                "positive_fraction": 0.37104072398190047,
+                "worst_net": -0.08833019628932515
+              },
+              "delta_ci95": {
+                "low": -0.0037146392479793762,
+                "high": 0.0012884457764600035,
+                "valid_repeats": 5000
+              },
+              "selected_mean_ci95": {
+                "low": -0.009204624903277602,
+                "high": 0.0076414741928257195,
+                "valid_repeats": 5000
+              },
+              "beats_baseline_days": 82,
+              "ties_baseline_days": 13
+            },
+            "rank2": {
+              "selected": {
+                "days": 221,
+                "mean_net": -0.004785109931784889,
+                "median_net": -0.014683299389001977,
+                "positive_fraction": 0.43891402714932126,
+                "worst_net": -0.18926821192052973
+              },
+              "baseline_10": {
+                "days": 221,
+                "mean_net": -0.0031198688058262803,
+                "median_net": -0.013006616257088818,
+                "positive_fraction": 0.4117647058823529,
+                "worst_net": -0.17337417218543044
+              },
+              "paired_delta": {
+                "days": 221,
+                "mean_net": -0.0016652411259586097,
+                "median_net": -0.0028818443804032867,
+                "positive_fraction": 0.334841628959276,
+                "worst_net": -0.07500000000000018
+              },
+              "delta_ci95": {
+                "low": -0.004154981131046555,
+                "high": 0.0005976037070187132,
+                "valid_repeats": 5000
+              },
+              "selected_mean_ci95": {
+                "low": -0.012742572279294689,
+                "high": 0.0030160778097935072,
+                "valid_repeats": 5000
+              },
+              "beats_baseline_days": 74,
+              "ties_baseline_days": 22
+            },
+            "separate_rank_times": {
+              "selected": {
+                "days": 221,
+                "mean_net": -0.003018649731720493,
+                "median_net": -0.004234455958549207,
+                "positive_fraction": 0.4660633484162896,
+                "worst_net": -0.1585
+              },
+              "baseline_10": {
+                "days": 221,
+                "mean_net": -0.0016499424773652376,
+                "median_net": -0.001162532310514497,
+                "positive_fraction": 0.4841628959276018,
+                "worst_net": -0.1585
+              },
+              "paired_delta": {
+                "days": 221,
+                "mean_net": -0.0013687072543552548,
+                "median_net": -0.003168567807351086,
+                "positive_fraction": 0.3891402714932127,
+                "worst_net": -0.0618707550938874
+              },
+              "delta_ci95": {
+                "low": -0.003165181688539912,
+                "high": 0.00024347498207142305,
+                "valid_repeats": 5000
+              },
+              "selected_mean_ci95": {
+                "low": -0.008959450374444277,
+                "high": 0.002895311094174367,
+                "valid_repeats": 5000
+              },
+              "beats_baseline_days": 86,
+              "ties_baseline_days": 2
+            }
+          }
+        }
+      },
+      "expanding_oos": {
+        "top2": {
+          "selected": {
+            "days": 948,
+            "mean_net": -0.00288954869228306,
+            "median_net": -0.0052920815515193845,
+            "positive_fraction": 0.4462025316455696,
+            "worst_net": -0.3370986618186647
+          },
+          "baseline_10": {
+            "days": 948,
+            "mean_net": -0.0035927040085639837,
+            "median_net": -0.007598478404342202,
+            "positive_fraction": 0.43354430379746833,
+            "worst_net": -0.341755732098089
+          },
+          "paired_delta": {
+            "days": 948,
+            "mean_net": 0.0007031553162809238,
+            "median_net": -0.0006245488478455741,
+            "positive_fraction": 0.47468354430379744,
+            "worst_net": -0.04363416677362408
+          },
+          "delta_ci95": {
+            "low": -0.000248697676359138,
+            "high": 0.0017254797970358182,
+            "valid_repeats": 5000
+          },
+          "selected_mean_ci95": {
+            "low": -0.0057261202607292346,
+            "high": -3.2292472495499834e-05,
+            "valid_repeats": 5000
+          },
+          "beats_baseline_days": 450,
+          "ties_baseline_days": 4
+        },
+        "rank1": {
+          "selected": {
+            "days": 948,
+            "mean_net": -0.0023126894602322257,
+            "median_net": -0.00861220596048878,
+            "positive_fraction": 0.41455696202531644,
+            "worst_net": -0.6417549019607842
+          },
+          "baseline_10": {
+            "days": 948,
+            "mean_net": -0.0020361159673053914,
+            "median_net": -0.0084258745569426,
+            "positive_fraction": 0.41139240506329117,
+            "worst_net": -0.6417549019607842
+          },
+          "paired_delta": {
+            "days": 948,
+            "mean_net": -0.00027657349292683407,
+            "median_net": -0.0011051508271383015,
+            "positive_fraction": 0.39662447257383965,
+            "worst_net": -0.16983122362869196
+          },
+          "delta_ci95": {
+            "low": -0.0014881855819707651,
+            "high": 0.001041051677722397,
+            "valid_repeats": 5000
+          },
+          "selected_mean_ci95": {
+            "low": -0.006386762789357061,
+            "high": 0.0017742962748367405,
+            "valid_repeats": 5000
+          },
+          "beats_baseline_days": 376,
+          "ties_baseline_days": 80
+        },
+        "rank2": {
+          "selected": {
+            "days": 948,
+            "mean_net": -0.0046904420152335605,
+            "median_net": -0.011366689866167897,
+            "positive_fraction": 0.4166666666666667,
+            "worst_net": -0.3359285714285715
+          },
+          "baseline_10": {
+            "days": 948,
+            "mean_net": -0.005149292049822575,
+            "median_net": -0.011849083389914191,
+            "positive_fraction": 0.410337552742616,
+            "worst_net": -0.3359285714285715
+          },
+          "paired_delta": {
+            "days": 948,
+            "mean_net": 0.00045885003458901423,
+            "median_net": -0.0010917668148178739,
+            "positive_fraction": 0.4040084388185654,
+            "worst_net": -0.07500000000000018
+          },
+          "delta_ci95": {
+            "low": -0.0007863746252766982,
+            "high": 0.001676097307619014,
+            "valid_repeats": 5000
+          },
+          "selected_mean_ci95": {
+            "low": -0.007947405810341288,
+            "high": -0.0014640477875434538,
+            "valid_repeats": 5000
+          },
+          "beats_baseline_days": 383,
+          "ties_baseline_days": 73
+        },
+        "separate_rank_times": {
+          "selected": {
+            "days": 948,
+            "mean_net": -0.0035015657377328938,
+            "median_net": -0.006355818172354196,
+            "positive_fraction": 0.4462025316455696,
+            "worst_net": -0.33667529179326255
+          },
+          "baseline_10": {
+            "days": 948,
+            "mean_net": -0.0035927040085639837,
+            "median_net": -0.007598478404342202,
+            "positive_fraction": 0.43354430379746833,
+            "worst_net": -0.341755732098089
+          },
+          "paired_delta": {
+            "days": 948,
+            "mean_net": 9.11382708310901e-05,
+            "median_net": -0.0012458351905410819,
+            "positive_fraction": 0.4430379746835443,
+            "worst_net": -0.11168328858202275
+          },
+          "delta_ci95": {
+            "low": -0.0007932198890641148,
+            "high": 0.0010100559362690247,
+            "valid_repeats": 5000
+          },
+          "selected_mean_ci95": {
+            "low": -0.006189698559522029,
+            "high": -0.0008565917623329591,
+            "valid_repeats": 5000
+          },
+          "beats_baseline_days": 420,
+          "ties_baseline_days": 10
+        }
+      },
+      "top2_grid_simultaneous_ci": {
+        "benchmark": "10:00",
+        "family": "combined top2, all fixed clocks vs 10:00",
+        "width_fraction": 0.0017908325827080153,
+        "observed_best": "13:01",
+        "best_delta": 0.0011183346376934563,
+        "best_delta_band": [
+          -0.000672497945014559,
+          0.0029091672204014716
+        ],
+        "clocks_whose_lower_band_exceeds_zero": [],
+        "valid_repeats": 5000,
+        "method": "全样本探索性时点比较。对所有候选共同做每日成对的循环分块自助抽样，中心化后取各时点绝对偏差的最大值，以95%分位构造同时区间。仅校正本次前二共用的固定时点网格。"
+      },
+      "grid_size": 239,
+      "execution_counts": {
+        "seats": 2384,
+        "mature_buys": 2354,
+        "nonfill": 26,
+        "unmatured": 4
+      },
+      "unknown_mature_seats": 0,
+      "baseline_mismatches": 0,
+      "baseline": {
+        "top2": {
+          "mean_net": -0.004115938286220978,
+          "median_net": -0.008398626864589693,
+          "win_all_nominal": 0.42773109243697477,
+          "delta_10": 0.0,
+          "pairwise_10_days": 1190,
+          "pairwise_delta_10": 0.0,
+          "annual": {
+            "2022": -0.006165632894563252,
+            "2023": -0.003759765269034468,
+            "2024": -0.004976289675076302,
+            "2025": -0.003815312000601368,
+            "2026": -0.0016499424773652376
+          },
+          "closed_trades": 2354,
+          "mean_closed_trade": -0.004161398946986375,
+          "positive_closed_trades": 0.4163126593033135
+        },
+        "rank1": {
+          "mean_net": -0.002204805318309919,
+          "median_net": -0.007635219671673739,
+          "win_all_nominal": 0.419327731092437,
+          "delta_10": 0.0,
+          "pairwise_10_days": 1190,
+          "pairwise_delta_10": 0.0,
+          "annual": {
+            "2022": -0.002865621453649971,
+            "2023": -0.002563396831779157,
+            "2024": -0.006437516261453375,
+            "2025": 0.0011842246932699141,
+            "2026": -0.00018001614890419132
+          },
+          "closed_trades": 1176,
+          "mean_closed_trade": -0.002231053000670752,
+          "positive_closed_trades": 0.42431972789115646
+        },
+        "rank2": {
+          "mean_net": -0.006027071254132035,
+          "median_net": -0.01153296703296702,
+          "win_all_nominal": 0.4042016806722689,
+          "delta_10": 0.0,
+          "pairwise_10_days": 1190,
+          "pairwise_delta_10": 0.0,
+          "annual": {
+            "2022": -0.00946564433547653,
+            "2023": -0.0049561337062897755,
+            "2024": -0.0035150630886992256,
+            "2025": -0.008814848694472648,
+            "2026": -0.0031198688058262803
+          },
+          "closed_trades": 1178,
+          "mean_closed_trade": -0.006088467565719119,
+          "positive_closed_trades": 0.4083191850594228
+        }
+      },
+      "baseline_account": {
+        "overall": {
+          "first": "20220104",
+          "last": "20261204",
+          "bars": 1192,
+          "start_nav": 1.0,
+          "end_nav": 0.041409822241827335,
+          "known_marks": 1192,
+          "return": -0.9585901777581727,
+          "max_drawdown": 0.960570113536185,
+          "drawdown_peak": "20220106",
+          "drawdown_trough": "20261027",
+          "complete_marks": true
+        },
+        "counts": {
+          "pending_entry_seats": 2,
+          "funded_buys": 2356,
+          "funded_exits": 2354,
+          "nonfill_kept_cash": 26,
+          "deferred_exits": 15,
+          "confirmed_suspension_carry_marks": 2
+        },
+        "years": {
+          "2022": {
+            "first": "20220104",
+            "last": "20221230",
+            "bars": 242,
+            "start_nav": 1.0,
+            "end_nav": 0.3980618020684757,
+            "known_marks": 242,
+            "return": -0.6019381979315244,
+            "max_drawdown": 0.6764964767607711,
+            "drawdown_peak": "20220106",
+            "drawdown_trough": "20221101",
+            "complete_marks": true
+          },
+          "2023": {
+            "first": "20230103",
+            "last": "20231229",
+            "bars": 242,
+            "start_nav": 0.3980618020684757,
+            "end_nav": 0.22963377453559147,
+            "known_marks": 242,
+            "return": -0.42312029603863066,
+            "max_drawdown": 0.5134632423338832,
+            "drawdown_peak": "20230117",
+            "drawdown_trough": "20231205",
+            "complete_marks": true
+          },
+          "2024": {
+            "first": "20240102",
+            "last": "20241231",
+            "bars": 242,
+            "start_nav": 0.22963377453559147,
+            "end_nav": 0.11940031923499123,
+            "known_marks": 242,
+            "return": -0.4800402533274343,
+            "max_drawdown": 0.5277898424333654,
+            "drawdown_peak": "20240116",
+            "drawdown_trough": "20240920",
+            "complete_marks": true
+          },
+          "2025": {
+            "first": "20250102",
+            "last": "20251231",
+            "bars": 243,
+            "start_nav": 0.11940031923499123,
+            "end_nav": 0.05913336129060129,
+            "known_marks": 243,
+            "return": -0.5047470419721308,
+            "max_drawdown": 0.5943058143209229,
+            "drawdown_peak": "20250207",
+            "drawdown_trough": "20251121",
+            "complete_marks": true
+          },
+          "2026": {
+            "first": "20260105",
+            "last": "20261204",
+            "bars": 223,
+            "start_nav": 0.05913336129060129,
+            "end_nav": 0.041409822241827335,
+            "known_marks": 223,
+            "return": -0.29972148820822997,
+            "max_drawdown": 0.3175212585901821,
+            "drawdown_peak": "20260302",
+            "drawdown_trough": "20261027",
+            "complete_marks": true
+          }
+        },
+        "holdout_fresh_cash": {
+          "first": "20250102",
+          "last": "20261204",
+          "bars": 466,
+          "start_nav": 1.0,
+          "end_nav": 0.35520372638146613,
+          "known_marks": 466,
+          "return": -0.6447962736185339,
+          "max_drawdown": 0.6802037559366507,
+          "drawdown_peak": "20250207",
+          "drawdown_trough": "20261204",
+          "complete_marks": true
+        },
+        "first_gap": null,
+        "blocked": null
+      },
+      "net_winner_account": {
+        "overall": {
+          "first": "20220104",
+          "last": "20261204",
+          "bars": 1192,
+          "start_nav": 1.0,
+          "end_nav": 0.07195585584622555,
+          "known_marks": 1192,
+          "return": -0.9280441441537745,
+          "max_drawdown": 0.9307214657283467,
+          "drawdown_peak": "20220105",
+          "drawdown_trough": "20261204",
+          "complete_marks": true
+        },
+        "counts": {
+          "pending_entry_seats": 2,
+          "funded_buys": 2354,
+          "funded_exits": 2352,
+          "deferred_exits": 28,
+          "nonfill_kept_cash": 26,
+          "no_funded_seat": 2,
+          "confirmed_suspension_carry_marks": 2
+        },
+        "years": {
+          "2022": {
+            "first": "20220104",
+            "last": "20221230",
+            "bars": 242,
+            "start_nav": 1.0,
+            "end_nav": 0.5059871187703354,
+            "known_marks": 242,
+            "return": -0.4940128812296646,
+            "max_drawdown": 0.6196716149868768,
+            "drawdown_peak": "20220105",
+            "drawdown_trough": "20221031",
+            "complete_marks": true
+          },
+          "2023": {
+            "first": "20230103",
+            "last": "20231229",
+            "bars": 242,
+            "start_nav": 0.5059871187703354,
+            "end_nav": 0.2971281536962674,
+            "known_marks": 242,
+            "return": -0.41277526112056595,
+            "max_drawdown": 0.5175886397192375,
+            "drawdown_peak": "20230117",
+            "drawdown_trough": "20231214",
+            "complete_marks": true
+          },
+          "2024": {
+            "first": "20240102",
+            "last": "20241231",
+            "bars": 242,
+            "start_nav": 0.2971281536962674,
+            "end_nav": 0.18325963861763656,
+            "known_marks": 242,
+            "return": -0.38323031211317116,
+            "max_drawdown": 0.5801619433622458,
+            "drawdown_peak": "20240115",
+            "drawdown_trough": "20240918",
+            "complete_marks": true
+          },
+          "2025": {
+            "first": "20250102",
+            "last": "20251231",
+            "bars": 243,
+            "start_nav": 0.18325963861763656,
+            "end_nav": 0.12807554563884804,
+            "known_marks": 243,
+            "return": -0.3011251871664321,
+            "max_drawdown": 0.46247585577267636,
+            "drawdown_peak": "20250227",
+            "drawdown_trough": "20251121",
+            "complete_marks": true
+          },
+          "2026": {
+            "first": "20260105",
+            "last": "20261204",
+            "bars": 223,
+            "start_nav": 0.12807554563884804,
+            "end_nav": 0.07195585584622555,
+            "known_marks": 223,
+            "return": -0.4381764646224564,
+            "max_drawdown": 0.44852846160929283,
+            "drawdown_peak": "20260206",
+            "drawdown_trough": "20261204",
+            "complete_marks": true
+          }
+        },
+        "holdout_fresh_cash": {
+          "first": "20250102",
+          "last": "20261204",
+          "bars": 466,
+          "start_nav": 1.0,
+          "end_nav": 0.39886273321924737,
+          "known_marks": 466,
+          "return": -0.6011372667807526,
+          "max_drawdown": 0.6682484082210689,
+          "drawdown_peak": "20250227",
+          "drawdown_trough": "20261204",
+          "complete_marks": true
+        },
+        "first_gap": null,
+        "blocked": null
+      },
+      "preselected_account": {
+        "overall": {
+          "first": "20220104",
+          "last": "20261204",
+          "bars": 1192,
+          "start_nav": 1.0,
+          "end_nav": 0.06923801622762331,
+          "known_marks": 1192,
+          "return": -0.9307619837723767,
+          "max_drawdown": 0.9333381804202624,
+          "drawdown_peak": "20220105",
+          "drawdown_trough": "20261204",
+          "complete_marks": true
+        },
+        "counts": {
+          "pending_entry_seats": 2,
+          "funded_buys": 2356,
+          "funded_exits": 2354,
+          "nonfill_kept_cash": 26,
+          "deferred_exits": 19,
+          "confirmed_suspension_carry_marks": 2
+        },
+        "years": {
+          "2022": {
+            "first": "20220104",
+            "last": "20221230",
+            "bars": 242,
+            "start_nav": 1.0,
+            "end_nav": 0.5544550484476028,
+            "known_marks": 242,
+            "return": -0.44554495155239715,
+            "max_drawdown": 0.583439725495729,
+            "drawdown_peak": "20220105",
+            "drawdown_trough": "20221101",
+            "complete_marks": true
+          },
+          "2023": {
+            "first": "20230103",
+            "last": "20231229",
+            "bars": 242,
+            "start_nav": 0.5544550484476028,
+            "end_nav": 0.36704819595655,
+            "known_marks": 242,
+            "return": -0.3380018867458525,
+            "max_drawdown": 0.4760459457916485,
+            "drawdown_peak": "20230117",
+            "drawdown_trough": "20231204",
+            "complete_marks": true
+          },
+          "2024": {
+            "first": "20240102",
+            "last": "20241231",
+            "bars": 242,
+            "start_nav": 0.36704819595655,
+            "end_nav": 0.2064904017768565,
+            "known_marks": 242,
+            "return": -0.43742973252128403,
+            "max_drawdown": 0.5649009230187552,
+            "drawdown_peak": "20240116",
+            "drawdown_trough": "20240913",
+            "complete_marks": true
+          },
+          "2025": {
+            "first": "20250102",
+            "last": "20251231",
+            "bars": 243,
+            "start_nav": 0.2064904017768565,
+            "end_nav": 0.12428244124819411,
+            "known_marks": 243,
+            "return": -0.3981200085876161,
+            "max_drawdown": 0.5270884180046651,
+            "drawdown_peak": "20250207",
+            "drawdown_trough": "20251121",
+            "complete_marks": true
+          },
+          "2026": {
+            "first": "20260105",
+            "last": "20261204",
+            "bars": 223,
+            "start_nav": 0.12428244124819411,
+            "end_nav": 0.06923801622762331,
+            "known_marks": 223,
+            "return": -0.44289784194571913,
+            "max_drawdown": 0.44289784194571913,
+            "drawdown_peak": "20251231",
+            "drawdown_trough": "20261204",
+            "complete_marks": true
+          }
+        },
+        "holdout_fresh_cash": {
+          "first": "20250102",
+          "last": "20261204",
+          "bars": 466,
+          "start_nav": 1.0,
+          "end_nav": 0.33431558801137695,
+          "known_marks": 466,
+          "return": -0.665684411988623,
+          "max_drawdown": 0.705645466806629,
+          "drawdown_peak": "20250207",
+          "drawdown_trough": "20261204",
+          "complete_marks": true
+        },
+        "first_gap": null,
+        "blocked": null
+      },
+      "account_hindsight_time": "13:00",
+      "account_hindsight": {
+        "overall": {
+          "first": "20220104",
+          "last": "20261204",
+          "bars": 1192,
+          "start_nav": 1.0,
+          "end_nav": 0.0729100237691534,
+          "known_marks": 1192,
+          "return": -0.9270899762308467,
+          "max_drawdown": 0.9305189173256038,
+          "drawdown_peak": "20220105",
+          "drawdown_trough": "20261027",
+          "complete_marks": true
+        },
+        "counts": {
+          "pending_entry_seats": 2,
+          "funded_buys": 2354,
+          "funded_exits": 2352,
+          "deferred_exits": 26,
+          "nonfill_kept_cash": 26,
+          "no_funded_seat": 2,
+          "confirmed_suspension_carry_marks": 2
+        },
+        "years": {
+          "2022": {
+            "first": "20220104",
+            "last": "20221230",
+            "bars": 242,
+            "start_nav": 1.0,
+            "end_nav": 0.48786068448438347,
+            "known_marks": 242,
+            "return": -0.5121393155156165,
+            "max_drawdown": 0.631083234150601,
+            "drawdown_peak": "20220105",
+            "drawdown_trough": "20221031",
+            "complete_marks": true
+          },
+          "2023": {
+            "first": "20230103",
+            "last": "20231229",
+            "bars": 242,
+            "start_nav": 0.48786068448438347,
+            "end_nav": 0.30275003250568044,
+            "known_marks": 242,
+            "return": -0.37943342816063397,
+            "max_drawdown": 0.4878075007132554,
+            "drawdown_peak": "20230117",
+            "drawdown_trough": "20231204",
+            "complete_marks": true
+          },
+          "2024": {
+            "first": "20240102",
+            "last": "20241231",
+            "bars": 242,
+            "start_nav": 0.30275003250568044,
+            "end_nav": 0.18473184512874868,
+            "known_marks": 242,
+            "return": -0.38982056054681813,
+            "max_drawdown": 0.5592053173028484,
+            "drawdown_peak": "20240115",
+            "drawdown_trough": "20240918",
+            "complete_marks": true
+          },
+          "2025": {
+            "first": "20250102",
+            "last": "20251231",
+            "bars": 243,
+            "start_nav": 0.18473184512874868,
+            "end_nav": 0.12099569360140822,
+            "known_marks": 243,
+            "return": -0.34501983934020486,
+            "max_drawdown": 0.49741938870613667,
+            "drawdown_peak": "20250227",
+            "drawdown_trough": "20251121",
+            "complete_marks": true
+          },
+          "2026": {
+            "first": "20260105",
+            "last": "20261204",
+            "bars": 223,
+            "start_nav": 0.12099569360140822,
+            "end_nav": 0.0729100237691534,
+            "known_marks": 223,
+            "return": -0.39741637409560804,
+            "max_drawdown": 0.412855057341145,
+            "drawdown_peak": "20260312",
+            "drawdown_trough": "20261027",
+            "complete_marks": true
+          }
+        },
+        "holdout_fresh_cash": {
+          "first": "20250102",
+          "last": "20261204",
+          "bars": 466,
+          "start_nav": 1.0,
+          "end_nav": 0.39753994108625873,
+          "known_marks": 466,
+          "return": -0.6024600589137412,
+          "max_drawdown": 0.671806165279545,
+          "drawdown_peak": "20250227",
+          "drawdown_trough": "20261204",
+          "complete_marks": true
+        },
+        "first_gap": null,
+        "blocked": null
+      },
+      "all_clocks_complete_nav": 239,
+      "net_winner_exit_counts": {
+        "closed": 2354,
+        "later_day": 28,
+        "same_day_later_time": 19
+      }
+    }
+  }
+}
