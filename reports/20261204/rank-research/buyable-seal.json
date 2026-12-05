@@ -1,0 +1,895 @@
+{
+  "asof": "20261204",
+  "panel_all_rows": 9536,
+  "complete_inventory_days": 153,
+  "complete_nonempty_days": 153,
+  "selected_panel_rows": 7368,
+  "latest_fixed_event_order": {
+    "D": "20261204",
+    "mode": "manual_event_observation_only",
+    "rows": [
+      {
+        "ts_code": "002086.SZ",
+        "rank": 1
+      },
+      {
+        "ts_code": "002026.SZ",
+        "rank": 2
+      },
+      {
+        "ts_code": "600571.SH",
+        "rank": 3
+      },
+      {
+        "ts_code": "600410.SH",
+        "rank": 4
+      },
+      {
+        "ts_code": "000521.SZ",
+        "rank": 5
+      },
+      {
+        "ts_code": "000628.SZ",
+        "rank": 6
+      },
+      {
+        "ts_code": "603838.SH",
+        "rank": 7
+      },
+      {
+        "ts_code": "605018.SH",
+        "rank": 8
+      },
+      {
+        "ts_code": "002298.SZ",
+        "rank": 9
+      },
+      {
+        "ts_code": "603038.SH",
+        "rank": 10
+      },
+      {
+        "ts_code": "000066.SZ",
+        "rank": 11
+      },
+      {
+        "ts_code": "600120.SH",
+        "rank": 12
+      },
+      {
+        "ts_code": "000417.SZ",
+        "rank": 13
+      },
+      {
+        "ts_code": "600171.SH",
+        "rank": 14
+      },
+      {
+        "ts_code": "002855.SZ",
+        "rank": 15
+      },
+      {
+        "ts_code": "002042.SZ",
+        "rank": 16
+      },
+      {
+        "ts_code": "002889.SZ",
+        "rank": 17
+      },
+      {
+        "ts_code": "600371.SH",
+        "rank": 18
+      },
+      {
+        "ts_code": "600156.SH",
+        "rank": 19
+      },
+      {
+        "ts_code": "600839.SH",
+        "rank": 20
+      },
+      {
+        "ts_code": "600895.SH",
+        "rank": 21
+      },
+      {
+        "ts_code": "603919.SH",
+        "rank": 22
+      },
+      {
+        "ts_code": "002959.SZ",
+        "rank": 23
+      }
+    ]
+  },
+  "event_diagnostics": {
+    "all": {
+      "candidates": 7368,
+      "dates": 153,
+      "bought": 6787,
+      "confirmed_not_bought": 281,
+      "T_close_at_limit": 1223,
+      "T_close_not_at_limit": 5845,
+      "T_close_status_unknown": 300,
+      "U_open_aux_bought": {
+        "observed": 6368,
+        "unknown": 419,
+        "coverage": 0.9382643288640047,
+        "mean_net": -0.006944639624651145,
+        "positive": 2652,
+        "positive_rate": 0.4164572864321608
+      },
+      "U_10_verified_bought": {
+        "observed": 268,
+        "unknown": 6519,
+        "coverage": 0.03948725504641226,
+        "mean_net": 0.07660986208430758,
+        "positive": 214,
+        "positive_rate": 0.7985074626865671
+      },
+      "U_10_slots_including_confirmed_nonfills": {
+        "observed": 549,
+        "unknown": 6819,
+        "coverage": 0.0745114006514658,
+        "mean_net": 0.03739789260217565,
+        "positive": 214,
+        "positive_rate": 0.38979963570127507
+      },
+      "U_open_slots_including_confirmed_nonfills": {
+        "observed": 6649,
+        "unknown": 719,
+        "coverage": 0.9024158523344191,
+        "mean_net": -0.006651145304523761,
+        "positive": 2652,
+        "positive_rate": 0.39885697097307865
+      },
+      "jointly_observed_bought": {
+        "n": 267,
+        "mean_aux": 0.046865925839053725,
+        "mean_main": 0.07719782219092043
+      }
+    },
+    "bought_close_limit": {
+      "candidates": 1002,
+      "dates": 144,
+      "bought": 1002,
+      "confirmed_not_bought": 0,
+      "T_close_at_limit": 1002,
+      "T_close_not_at_limit": 0,
+      "T_close_status_unknown": 0,
+      "U_open_aux_bought": {
+        "observed": 947,
+        "unknown": 55,
+        "coverage": 0.9451097804391217,
+        "mean_net": 0.07560404084828953,
+        "positive": 890,
+        "positive_rate": 0.9398099260823654
+      },
+      "U_10_verified_bought": {
+        "observed": 132,
+        "unknown": 870,
+        "coverage": 0.1317365269461078,
+        "mean_net": 0.12850806929650171,
+        "positive": 125,
+        "positive_rate": 0.946969696969697
+      },
+      "U_10_slots_including_confirmed_nonfills": {
+        "observed": 132,
+        "unknown": 870,
+        "coverage": 0.1317365269461078,
+        "mean_net": 0.12850806929650171,
+        "positive": 125,
+        "positive_rate": 0.946969696969697
+      },
+      "U_open_slots_including_confirmed_nonfills": {
+        "observed": 947,
+        "unknown": 55,
+        "coverage": 0.9451097804391217,
+        "mean_net": 0.07560404084828953,
+        "positive": 890,
+        "positive_rate": 0.9398099260823654
+      },
+      "jointly_observed_bought": {
+        "n": 132,
+        "mean_aux": 0.11101999155139813,
+        "mean_main": 0.12850806929650171
+      }
+    },
+    "bought_close_not_limit": {
+      "candidates": 5785,
+      "dates": 145,
+      "bought": 5785,
+      "confirmed_not_bought": 0,
+      "T_close_at_limit": 0,
+      "T_close_not_at_limit": 5785,
+      "T_close_status_unknown": 0,
+      "U_open_aux_bought": {
+        "observed": 5421,
+        "unknown": 364,
+        "coverage": 0.9370786516853933,
+        "mean_net": -0.021365152520403743,
+        "positive": 1762,
+        "positive_rate": 0.32503228186681427
+      },
+      "U_10_verified_bought": {
+        "observed": 136,
+        "unknown": 5649,
+        "coverage": 0.023509075194468453,
+        "mean_net": 0.026238072731295622,
+        "positive": 89,
+        "positive_rate": 0.6544117647058824
+      },
+      "U_10_slots_including_confirmed_nonfills": {
+        "observed": 136,
+        "unknown": 5649,
+        "coverage": 0.023509075194468453,
+        "mean_net": 0.026238072731295622,
+        "positive": 89,
+        "positive_rate": 0.6544117647058824
+      },
+      "U_open_slots_including_confirmed_nonfills": {
+        "observed": 5421,
+        "unknown": 364,
+        "coverage": 0.9370786516853933,
+        "mean_net": -0.021365152520403743,
+        "positive": 1762,
+        "positive_rate": 0.32503228186681427
+      },
+      "jointly_observed_bought": {
+        "n": 135,
+        "mean_aux": -0.015862493968571912,
+        "mean_main": 0.0270278027987965
+      }
+    },
+    "open_limit_no_fill": {
+      "candidates": 281,
+      "dates": 122,
+      "bought": 0,
+      "confirmed_not_bought": 281,
+      "T_close_at_limit": 221,
+      "T_close_not_at_limit": 60,
+      "T_close_status_unknown": 0,
+      "U_open_aux_bought": {
+        "observed": 0,
+        "unknown": 0,
+        "coverage": null,
+        "mean_net": null,
+        "positive": 0,
+        "positive_rate": null
+      },
+      "U_10_verified_bought": {
+        "observed": 0,
+        "unknown": 0,
+        "coverage": null,
+        "mean_net": null,
+        "positive": 0,
+        "positive_rate": null
+      },
+      "U_10_slots_including_confirmed_nonfills": {
+        "observed": 281,
+        "unknown": 0,
+        "coverage": 1.0,
+        "mean_net": 0.0,
+        "positive": 0,
+        "positive_rate": 0.0
+      },
+      "U_open_slots_including_confirmed_nonfills": {
+        "observed": 281,
+        "unknown": 0,
+        "coverage": 1.0,
+        "mean_net": 0.0,
+        "positive": 0,
+        "positive_rate": 0.0
+      },
+      "jointly_observed_bought": {
+        "n": 0,
+        "mean_aux": null,
+        "mean_main": null
+      }
+    },
+    "bought_close_unknown": {
+      "candidates": 0,
+      "dates": 0,
+      "bought": 0,
+      "confirmed_not_bought": 0,
+      "T_close_at_limit": 0,
+      "T_close_not_at_limit": 0,
+      "T_close_status_unknown": 0,
+      "U_open_aux_bought": {
+        "observed": 0,
+        "unknown": 0,
+        "coverage": null,
+        "mean_net": null,
+        "positive": 0,
+        "positive_rate": null
+      },
+      "U_10_verified_bought": {
+        "observed": 0,
+        "unknown": 0,
+        "coverage": null,
+        "mean_net": null,
+        "positive": 0,
+        "positive_rate": null
+      },
+      "U_10_slots_including_confirmed_nonfills": {
+        "observed": 0,
+        "unknown": 0,
+        "coverage": null,
+        "mean_net": null,
+        "positive": 0,
+        "positive_rate": null
+      },
+      "U_open_slots_including_confirmed_nonfills": {
+        "observed": 0,
+        "unknown": 0,
+        "coverage": null,
+        "mean_net": null,
+        "positive": 0,
+        "positive_rate": null
+      },
+      "jointly_observed_bought": {
+        "n": 0,
+        "mean_aux": null,
+        "mean_main": null
+      }
+    },
+    "other_confirmed_no_fill": {
+      "candidates": 0,
+      "dates": 0,
+      "bought": 0,
+      "confirmed_not_bought": 0,
+      "T_close_at_limit": 0,
+      "T_close_not_at_limit": 0,
+      "T_close_status_unknown": 0,
+      "U_open_aux_bought": {
+        "observed": 0,
+        "unknown": 0,
+        "coverage": null,
+        "mean_net": null,
+        "positive": 0,
+        "positive_rate": null
+      },
+      "U_10_verified_bought": {
+        "observed": 0,
+        "unknown": 0,
+        "coverage": null,
+        "mean_net": null,
+        "positive": 0,
+        "positive_rate": null
+      },
+      "U_10_slots_including_confirmed_nonfills": {
+        "observed": 0,
+        "unknown": 0,
+        "coverage": null,
+        "mean_net": null,
+        "positive": 0,
+        "positive_rate": null
+      },
+      "U_open_slots_including_confirmed_nonfills": {
+        "observed": 0,
+        "unknown": 0,
+        "coverage": null,
+        "mean_net": null,
+        "positive": 0,
+        "positive_rate": null
+      },
+      "jointly_observed_bought": {
+        "n": 0,
+        "mean_aux": null,
+        "mean_main": null
+      }
+    },
+    "entry_unknown": {
+      "candidates": 300,
+      "dates": 18,
+      "bought": 0,
+      "confirmed_not_bought": 0,
+      "T_close_at_limit": 0,
+      "T_close_not_at_limit": 0,
+      "T_close_status_unknown": 300,
+      "U_open_aux_bought": {
+        "observed": 0,
+        "unknown": 0,
+        "coverage": null,
+        "mean_net": null,
+        "positive": 0,
+        "positive_rate": null
+      },
+      "U_10_verified_bought": {
+        "observed": 0,
+        "unknown": 0,
+        "coverage": null,
+        "mean_net": null,
+        "positive": 0,
+        "positive_rate": null
+      },
+      "U_10_slots_including_confirmed_nonfills": {
+        "observed": 0,
+        "unknown": 300,
+        "coverage": 0.0,
+        "mean_net": null,
+        "positive": 0,
+        "positive_rate": null
+      },
+      "U_open_slots_including_confirmed_nonfills": {
+        "observed": 0,
+        "unknown": 300,
+        "coverage": 0.0,
+        "mean_net": null,
+        "positive": 0,
+        "positive_rate": null
+      },
+      "jointly_observed_bought": {
+        "n": 0,
+        "mean_aux": null,
+        "mean_main": null
+      }
+    }
+  },
+  "monthly_rolling": {
+    "folds": [
+      {
+        "month": "202601",
+        "ready": false,
+        "cutoff": "20260130",
+        "known_train": 0,
+        "positive_train": 0,
+        "train_dates": 0,
+        "last_training_known": null
+      },
+      {
+        "month": "202602",
+        "ready": false,
+        "cutoff": "20260202",
+        "known_train": 0,
+        "positive_train": 0,
+        "train_dates": 0,
+        "last_training_known": null
+      },
+      {
+        "month": "202603",
+        "ready": true,
+        "cutoff": "20260302",
+        "known_train": 393,
+        "positive_train": 44,
+        "train_dates": 10,
+        "last_training_known": "20260227"
+      },
+      {
+        "month": "202604",
+        "ready": true,
+        "cutoff": "20260402",
+        "known_train": 1323,
+        "positive_train": 170,
+        "train_dates": 32,
+        "last_training_known": "20260401"
+      },
+      {
+        "month": "202605",
+        "ready": true,
+        "cutoff": "20260507",
+        "known_train": 2015,
+        "positive_train": 258,
+        "train_dates": 47,
+        "last_training_known": "20260430"
+      },
+      {
+        "month": "202606",
+        "ready": true,
+        "cutoff": "20260601",
+        "known_train": 2544,
+        "positive_train": 326,
+        "train_dates": 57,
+        "last_training_known": "20260525"
+      },
+      {
+        "month": "202607",
+        "ready": true,
+        "cutoff": "20260703",
+        "known_train": 3608,
+        "positive_train": 471,
+        "train_dates": 73,
+        "last_training_known": "20260701"
+      },
+      {
+        "month": "202608",
+        "ready": true,
+        "cutoff": "20260803",
+        "known_train": 4298,
+        "positive_train": 548,
+        "train_dates": 87,
+        "last_training_known": "20260730"
+      },
+      {
+        "month": "202609",
+        "ready": true,
+        "cutoff": "20260903",
+        "known_train": 5192,
+        "positive_train": 669,
+        "train_dates": 103,
+        "last_training_known": "20260901"
+      },
+      {
+        "month": "202610",
+        "ready": true,
+        "cutoff": "20261009",
+        "known_train": 5767,
+        "positive_train": 750,
+        "train_dates": 117,
+        "last_training_known": "20260924"
+      },
+      {
+        "month": "202611",
+        "ready": true,
+        "cutoff": "20261103",
+        "known_train": 6169,
+        "positive_train": 815,
+        "train_dates": 129,
+        "last_training_known": "20261102"
+      },
+      {
+        "month": "202612",
+        "ready": true,
+        "cutoff": "20261201",
+        "known_train": 6906,
+        "positive_train": 984,
+        "train_dates": 142,
+        "last_training_known": "20261130"
+      }
+    ],
+    "bands": {
+      "all": {
+        "nominated": 6892,
+        "days": 141,
+        "known": 6617,
+        "unknown": 275,
+        "buyable_and_sealed": 944,
+        "rate_among_known": 0.1426628381441741,
+        "all_rows_lower_bound": 0.13697040046430645,
+        "all_rows_upper_bound": 0.1768717353453279,
+        "mean_score_on_known": 0.1258219584082077
+      },
+      "lowest": {
+        "nominated": 1407,
+        "days": 141,
+        "known": 1350,
+        "unknown": 57,
+        "buyable_and_sealed": 126,
+        "rate_among_known": 0.09333333333333334,
+        "all_rows_lower_bound": 0.08955223880597014,
+        "all_rows_upper_bound": 0.1300639658848614,
+        "mean_score_on_known": 0.10064779452405385
+      },
+      "second": {
+        "nominated": 1346,
+        "days": 141,
+        "known": 1293,
+        "unknown": 53,
+        "buyable_and_sealed": 156,
+        "rate_among_known": 0.12064965197215777,
+        "all_rows_lower_bound": 0.11589895988112928,
+        "all_rows_upper_bound": 0.15527488855869243,
+        "mean_score_on_known": 0.11568524565191514
+      },
+      "middle": {
+        "nominated": 1356,
+        "days": 141,
+        "known": 1306,
+        "unknown": 50,
+        "buyable_and_sealed": 204,
+        "rate_among_known": 0.1562021439509954,
+        "all_rows_lower_bound": 0.1504424778761062,
+        "all_rows_upper_bound": 0.1873156342182891,
+        "mean_score_on_known": 0.12660770345783254
+      },
+      "fourth": {
+        "nominated": 1346,
+        "days": 141,
+        "known": 1291,
+        "unknown": 55,
+        "buyable_and_sealed": 205,
+        "rate_among_known": 0.15879163439194424,
+        "all_rows_lower_bound": 0.15230312035661217,
+        "all_rows_upper_bound": 0.19316493313521546,
+        "mean_score_on_known": 0.1365700403974897
+      },
+      "highest": {
+        "nominated": 1437,
+        "days": 141,
+        "known": 1377,
+        "unknown": 60,
+        "buyable_and_sealed": 253,
+        "rate_among_known": 0.18373275236020334,
+        "all_rows_lower_bound": 0.17606123869171886,
+        "all_rows_upper_bound": 0.21781489213639527,
+        "mean_score_on_known": 0.14919881676297955
+      }
+    }
+  },
+  "final_calendar_quarter_fixed_holdout": {
+    "start": "20261001",
+    "end": "20261204",
+    "ready": true,
+    "training": {
+      "cutoff": "20261001",
+      "known_train": 5767,
+      "positive_train": 750,
+      "train_dates": 117,
+      "last_training_known": "20260924"
+    },
+    "bands": {
+      "all": {
+        "nominated": 1351,
+        "days": 30,
+        "known": 1301,
+        "unknown": 50,
+        "buyable_and_sealed": 252,
+        "rate_among_known": 0.19369715603382015,
+        "all_rows_lower_bound": 0.18652849740932642,
+        "all_rows_upper_bound": 0.22353811991117692,
+        "mean_score_on_known": 0.13078632951276586
+      },
+      "lowest": {
+        "nominated": 275,
+        "days": 30,
+        "known": 264,
+        "unknown": 11,
+        "buyable_and_sealed": 28,
+        "rate_among_known": 0.10606060606060606,
+        "all_rows_lower_bound": 0.10181818181818182,
+        "all_rows_upper_bound": 0.14181818181818182,
+        "mean_score_on_known": 0.10118376544465868
+      },
+      "second": {
+        "nominated": 262,
+        "days": 30,
+        "known": 253,
+        "unknown": 9,
+        "buyable_and_sealed": 48,
+        "rate_among_known": 0.18972332015810275,
+        "all_rows_lower_bound": 0.183206106870229,
+        "all_rows_upper_bound": 0.21755725190839695,
+        "mean_score_on_known": 0.118302810642433
+      },
+      "middle": {
+        "nominated": 267,
+        "days": 30,
+        "known": 257,
+        "unknown": 10,
+        "buyable_and_sealed": 52,
+        "rate_among_known": 0.20233463035019456,
+        "all_rows_lower_bound": 0.1947565543071161,
+        "all_rows_upper_bound": 0.23220973782771537,
+        "mean_score_on_known": 0.13156640027249966
+      },
+      "fourth": {
+        "nominated": 262,
+        "days": 30,
+        "known": 253,
+        "unknown": 9,
+        "buyable_and_sealed": 61,
+        "rate_among_known": 0.24110671936758893,
+        "all_rows_lower_bound": 0.23282442748091603,
+        "all_rows_upper_bound": 0.26717557251908397,
+        "mean_score_on_known": 0.14437820527615328
+      },
+      "highest": {
+        "nominated": 285,
+        "days": 30,
+        "known": 274,
+        "unknown": 11,
+        "buyable_and_sealed": 63,
+        "rate_among_known": 0.22992700729927007,
+        "all_rows_lower_bound": 0.22105263157894736,
+        "all_rows_upper_bound": 0.2596491228070175,
+        "mean_score_on_known": 0.1575534259900867
+      }
+    },
+    "planned_seat_returns": {
+      "U_open_aux": {
+        "arms": {
+          "event_top2": {
+            "known_buyable_seal_outcomes": 56,
+            "buyable_seals": 13,
+            "observed_event_rate": 0.23214285714285715,
+            "planned_dates": 30,
+            "planned_tickets": 60,
+            "confirmed_nonfill_zero": 5,
+            "confirmed_bought": 51,
+            "known_ticket_results": {
+              "observed": 48,
+              "unknown": 12,
+              "coverage": 0.8,
+              "mean_net": -0.01637503836821273,
+              "positive": 17,
+              "positive_rate": 0.3541666666666667
+            },
+            "days_with_any_known": 27,
+            "mean_known_subset_equal_day": -0.0169421618297298,
+            "fully_observed_portfolio_days": 21,
+            "mean_equal_day_net_only_complete": -0.015645879631976504
+          },
+          "whole_pool_equal_weight": {
+            "known_buyable_seal_outcomes": 1301,
+            "buyable_seals": 252,
+            "observed_event_rate": 0.19369715603382015,
+            "planned_dates": 30,
+            "planned_tickets": 1351,
+            "confirmed_nonfill_zero": 79,
+            "confirmed_bought": 1222,
+            "known_ticket_results": {
+              "observed": 1214,
+              "unknown": 137,
+              "coverage": 0.8985936343449297,
+              "mean_net": -0.0018713890663761797,
+              "positive": 569,
+              "positive_rate": 0.4686985172981878
+            },
+            "days_with_any_known": 28,
+            "mean_known_subset_equal_day": -0.011167883759175556,
+            "fully_observed_portfolio_days": 18,
+            "mean_equal_day_net_only_complete": -0.004710128700676666
+          },
+          "source_base_10_top2": {
+            "known_buyable_seal_outcomes": 56,
+            "buyable_seals": 6,
+            "observed_event_rate": 0.10714285714285714,
+            "planned_dates": 30,
+            "planned_tickets": 60,
+            "confirmed_nonfill_zero": 4,
+            "confirmed_bought": 52,
+            "known_ticket_results": {
+              "observed": 53,
+              "unknown": 7,
+              "coverage": 0.8833333333333333,
+              "mean_net": -0.01609890362707525,
+              "positive": 19,
+              "positive_rate": 0.3584905660377358
+            },
+            "days_with_any_known": 27,
+            "mean_known_subset_equal_day": -0.015800775782129413,
+            "fully_observed_portfolio_days": 26,
+            "mean_equal_day_net_only_complete": -0.01640849792759593
+          }
+        },
+        "paired_same_fully_observed_dates": {
+          "whole_pool_equal_weight": {
+            "common_nomination_dates": 30,
+            "both_fully_observed_days": 18,
+            "mean_event_top2": -0.01264570334104511,
+            "mean_reference": -0.004710128700676666,
+            "paired_difference": -0.007935574640368445
+          },
+          "source_base_10_top2": {
+            "common_nomination_dates": 30,
+            "both_fully_observed_days": 21,
+            "mean_event_top2": -0.015645879631976504,
+            "mean_reference": -0.014036610446268107,
+            "paired_difference": -0.0016092691857083933,
+            "swap": {
+              "identical_days": 0,
+              "changed_days": 30,
+              "unresolved_changed_days": 9,
+              "resolved_changed_days": 21,
+              "mean_all_identifiable_differences": -0.0016092691857083933,
+              "mean_changed_identifiable": -0.0016092691857083933
+            }
+          }
+        }
+      },
+      "U_10_verified": {
+        "arms": {
+          "event_top2": {
+            "known_buyable_seal_outcomes": 56,
+            "buyable_seals": 13,
+            "observed_event_rate": 0.23214285714285715,
+            "planned_dates": 30,
+            "planned_tickets": 60,
+            "confirmed_nonfill_zero": 5,
+            "confirmed_bought": 51,
+            "known_ticket_results": {
+              "observed": 11,
+              "unknown": 49,
+              "coverage": 0.18333333333333332,
+              "mean_net": 0.04301012497425857,
+              "positive": 5,
+              "positive_rate": 0.45454545454545453
+            },
+            "days_with_any_known": 10,
+            "mean_known_subset_equal_day": 0.03866821294338253,
+            "fully_observed_portfolio_days": 1,
+            "mean_equal_day_net_only_complete": 0.08642924528301896
+          },
+          "whole_pool_equal_weight": {
+            "known_buyable_seal_outcomes": 1301,
+            "buyable_seals": 252,
+            "observed_event_rate": 0.19369715603382015,
+            "planned_dates": 30,
+            "planned_tickets": 1351,
+            "confirmed_nonfill_zero": 79,
+            "confirmed_bought": 1222,
+            "known_ticket_results": {
+              "observed": 191,
+              "unknown": 1160,
+              "coverage": 0.14137675795706883,
+              "mean_net": 0.04001941170356995,
+              "positive": 88,
+              "positive_rate": 0.4607329842931937
+            },
+            "days_with_any_known": 27,
+            "mean_known_subset_equal_day": 0.037733771575873445,
+            "fully_observed_portfolio_days": 0,
+            "mean_equal_day_net_only_complete": null
+          },
+          "source_base_10_top2": {
+            "known_buyable_seal_outcomes": 56,
+            "buyable_seals": 6,
+            "observed_event_rate": 0.10714285714285714,
+            "planned_dates": 30,
+            "planned_tickets": 60,
+            "confirmed_nonfill_zero": 4,
+            "confirmed_bought": 52,
+            "known_ticket_results": {
+              "observed": 7,
+              "unknown": 53,
+              "coverage": 0.11666666666666667,
+              "mean_net": -0.023865231122472592,
+              "positive": 1,
+              "positive_rate": 0.14285714285714285
+            },
+            "days_with_any_known": 7,
+            "mean_known_subset_equal_day": -0.023865231122472592,
+            "fully_observed_portfolio_days": 0,
+            "mean_equal_day_net_only_complete": null
+          }
+        },
+        "paired_same_fully_observed_dates": {
+          "whole_pool_equal_weight": {
+            "common_nomination_dates": 30,
+            "both_fully_observed_days": 0,
+            "mean_event_top2": null,
+            "mean_reference": null,
+            "paired_difference": null
+          },
+          "source_base_10_top2": {
+            "common_nomination_dates": 30,
+            "both_fully_observed_days": 0,
+            "mean_event_top2": null,
+            "mean_reference": null,
+            "paired_difference": null,
+            "swap": {
+              "identical_days": 0,
+              "changed_days": 30,
+              "unresolved_changed_days": 30,
+              "resolved_changed_days": 0,
+              "mean_all_identifiable_differences": null,
+              "mean_changed_identifiable": null
+            }
+          }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "cohorts": "Only D with complete candidate inventory. Open-limit no-fill means T opened at the cap even if it subsequently reopened; it does not prove an all-day price lock.",
+    "event": "T eligible open buy and close at its daily upper limit. Confirmed nonfills have joint label 0. Unknown entry or missing T end-state following a fill stays unknown. T outcomes are never D features or selection filters.",
+    "returns": "Bought-only U-open auxiliary and U 10:00 verified exit returns are reported separately. Returns already net 0.45%. Confirmed nonfill is separately shown as zero in slot returns, with no hypothetical buy/exit return. Missing exits are not zeros. U 10:00 uses first verifiable eligible minute open starting at 10:00. Not brokerage fills.",
+    "model": "Independent ridge linear event-score head, shrinkage 0.25. Equal total training weight per D, base seven D-only percentile inputs and missing indicators. Prior-only matured training outcomes, minimum 40 labels, 10 D and two labels per class. No sorting/filter changes to any existing profit ranking.",
+    "bands": "All candidates are scored first. Within-D midrank percentile bands [0,.2), [.2,.4), [.4,.6), [.6,.8), [.8,1]. Ties kept together. Held-out group rates report known denominator plus missing-outcome bounds, row weighted. Scores are exploratory estimates, not calibrated probabilities.",
+    "planned_seats": "Held-out, fix top 2 by raw D event score (ties by code), regardless of sign. No refills. Compare to equal weights across D pool and independently archived baseline top 2. Known-ticket returns include no-fill zeros and exclude unknowns; mean on fully observed portfolios is equal-day weighted. Compare arms on shared dates. For top2 vs top2, unchanged tickets also cancel in the swap-only comparison.",
+    "validation": "Monthly forward folds and a separate model strictly frozen before the final calendar quarter. Holdout is retrospective in a previously inspected archive, not a new live prospective evaluation."
+  },
+  "features": [
+    "d_gap",
+    "opens",
+    "first",
+    "last",
+    "seal_ratio",
+    "turnover",
+    "log_amount"
+  ],
+  "panel_sha256": "e76e2447aa2379c9ed11452e29df821bc914c9845653b3ed2f4951dc24440f44",
+  "panel_audit_sha256": "08ee3e0e306cdfe44d3eb0d523878bc9a0684a9719176107a9bd8b8ed50ff5da",
+  "base_ranks_sha256": "a4d191bb08c32ffc6945869011023e0eea85acec2361d5c50eae0fd27e899916",
+  "base_results_sha256": "ccf542c0a9d606f1cddfbbb00f06433b25949813cf0a4abb10806df0ba983687"
+}

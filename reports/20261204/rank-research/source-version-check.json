@@ -1,0 +1,73 @@
+{
+  "counts": {
+    "all_panel": {
+      "filled_primary_unknown": 8445,
+      "U_MINUTE_GAP": 8024,
+      "U_known": 8137,
+      "U_DATE_UNKNOWN": 308,
+      "U_REFERENCE_UNKNOWN": 113,
+      "h_file": 20,
+      "head_1001_record_not_in_v": 1,
+      "head_minutes_alone_with_vintage_daily": 1,
+      "new_minutes_only": 1,
+      "new_full_union": 1,
+      "new_full_union_with_end_bar_absent_in_v": 1,
+      "v_file": 13,
+      "n_pool": 9536,
+      "n_orig_closed": 348,
+      "n_orig_buy": 8793
+    },
+    "complete_D_pool": {
+      "filled_primary_unknown": 6519,
+      "U_MINUTE_GAP": 6135,
+      "U_known": 6247,
+      "U_DATE_UNKNOWN": 272,
+      "U_REFERENCE_UNKNOWN": 112,
+      "h_file": 14,
+      "head_1001_record_not_in_v": 1,
+      "head_minutes_alone_with_vintage_daily": 1,
+      "new_minutes_only": 1,
+      "new_full_union": 1,
+      "new_full_union_with_end_bar_absent_in_v": 1,
+      "v_file": 7,
+      "n_pool": 7368,
+      "n_orig_closed": 268,
+      "n_orig_buy": 6787
+    },
+    "scored_pool": {
+      "filled_primary_unknown": 2343,
+      "U_MINUTE_GAP": 2235,
+      "U_known": 2259,
+      "v_file": 7,
+      "h_file": 13,
+      "U_DATE_UNKNOWN": 84,
+      "U_REFERENCE_UNKNOWN": 24,
+      "n_pool": 2817,
+      "n_orig_closed": 204,
+      "n_orig_buy": 2547,
+      "new_full_union": 0
+    }
+  },
+  "details": [
+    {
+      "D": "20260612",
+      "code": "002927.SZ",
+      "T": "20260615",
+      "U": "20260616",
+      "original": "U_MINUTE_GAP",
+      "time": "10:01:00",
+      "price": 21.6,
+      "minute_only": true,
+      "head_bar_missing_in_vintage": true,
+      "groups": [
+        "all_panel",
+        "complete_D_pool"
+      ]
+    }
+  ],
+  "head": "a-share-top3-data-4f2e677b933deda1ff67fe3229ca004b5172c9ed",
+  "panel_sha256": "e76e2447aa2379c9ed11452e29df821bc914c9845653b3ed2f4951dc24440f44",
+  "method": "Diagnostic only. Reuse original D,T,U and entry. Merge U minute rows in same-day archive and pinned upstream final archive on stock/date/minute; exclude conflicting quoted fields. Original identified returns are unchanged.",
+  "source_repo": "njedu2023-prog/a-share-top3-data",
+  "source_head": "4f2e677b933deda1ff67fe3229ca004b5172c9ed"
+}

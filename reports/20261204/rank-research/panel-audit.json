@@ -1,0 +1,4570 @@
+{
+  "u_close_limit_coverage_bias": {
+    "all_confirmed_D_candidates": {
+      "all_rows": 9536,
+      "U_close_known": 8714,
+      "U_close_at_limit": 702,
+      "unknown_U_close": 822,
+      "rate_given_U_known": 0.08056001836125774
+    },
+    "confirmed_T_buys": {
+      "all_rows": 8793,
+      "U_close_known": 8372,
+      "U_close_at_limit": 561,
+      "unknown_U_close": 421,
+      "rate_given_U_known": 0.0670090778786431
+    },
+    "T_bought_but_exit_unknown": {
+      "all_rows": 8445,
+      "U_close_known": 8024,
+      "U_close_at_limit": 302,
+      "unknown_U_close": 421,
+      "rate_given_U_known": 0.037637088733798604
+    },
+    "confirmed_T_nonfills": {
+      "all_rows": 368,
+      "U_close_known": 342,
+      "U_close_at_limit": 141,
+      "unknown_U_close": 26,
+      "rate_given_U_known": 0.41228070175438597
+    },
+    "T_fill_unknown": {
+      "all_rows": 375,
+      "unknown_U_close": 375,
+      "U_close_known": 0,
+      "U_close_at_limit": 0,
+      "rate_given_U_known": null
+    },
+    "verified_1000_exits": {
+      "all_rows": 348,
+      "U_close_known": 348,
+      "U_close_at_limit": 259,
+      "unknown_U_close": 0,
+      "rate_given_U_known": 0.7442528735632183
+    }
+  },
+  "source": "a-share-top3-data only; external market calls disabled",
+  "date_count": 210,
+  "first_date": "20260122",
+  "last_date": "20261204",
+  "counts": {
+    "unresolved_candidates": 337,
+    "ref_inferred_verified": 318583,
+    "candidates": 9536,
+    "absent_from_confirming_limit_list": 536,
+    "promotion_known": 9161,
+    "aux_known": 8325,
+    "slot_known": 716,
+    "D_HIT_WITHOUT_ADJACENT_PREV": 453,
+    "ref_reported": 322130
+  },
+  "status_counts": {
+    "U_MINUTE_GAP": 8024,
+    "T_OPEN_LIMIT_UP": 368,
+    "T_DAILY_UNKNOWN": 113,
+    "U_DATE_UNKNOWN": 308,
+    "T_DATE_UNKNOWN": 262,
+    "U_REFERENCE_UNKNOWN": 113,
+    "CLOSED": 348
+  },
+  "features_nonnull": {
+    "d_gap": 9536,
+    "turnover": 9536,
+    "log_amount": 9536,
+    "bias5": 8190,
+    "vol_ratio5": 7583,
+    "amount_ratio5": 7583,
+    "kdj_k": 6318,
+    "kdj_d": 6318,
+    "kdj_j": 6318,
+    "bias10": 5853,
+    "opens": 9000,
+    "first": 9000,
+    "last": 8943,
+    "seal_ratio": 8944,
+    "bias20": 3309,
+    "vol_ratio20": 3182,
+    "amount_ratio20": 3182,
+    "macd_dif_pct": 2427,
+    "bias30": 1966,
+    "macd_dea_pct": 1650,
+    "macd_hist_pct": 1650,
+    "bias60": 419,
+    "large_order_net_volume": 0
+  },
+  "calendar_boundaries": [
+    [
+      "20260213",
+      "20260224"
+    ],
+    [
+      "20260403",
+      "20260407"
+    ],
+    [
+      "20260430",
+      "20260506"
+    ],
+    [
+      "20260618",
+      "20260622"
+    ],
+    [
+      "20260924",
+      "20260928"
+    ],
+    [
+      "20260930",
+      "20261008"
+    ]
+  ],
+  "complete_source_pool_dates": 153,
+  "fields": {
+    "first_last": "calendar minutes from 09:30; auction -5 allowed",
+    "turnover": "fraction",
+    "vol": "original daily.vol, lots",
+    "amount": "original daily.amount, thousands of CNY",
+    "seal_ratio": "CNY / CNY",
+    "log_amount": "ln(1 + daily.amount * 1000)",
+    "large_order_net_volume": "unavailable; no tick size/direction or stock-level size-class flow",
+    "indicators": "up to 120 issuer daily rows; price series linked to signal date through verified reference closes. Unexplained missing market weekdays reset history. EMA needs warmup after a reset.",
+    "primary": "10:01 ending minute open or provably deferred; unknown not zero",
+    "aux": "separate next-open net, never replaces primary"
+  },
+  "sha256": "e76e2447aa2379c9ed11452e29df821bc914c9845653b3ed2f4951dc24440f44",
+  "dates": {
+    "20260122": {
+      "counts": {
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": false,
+      "required_files_present": false,
+      "pool_complete_under_snapshots": false,
+      "unresolved": [],
+      "previous_archive_date": null
+    },
+    "20260123": {
+      "counts": {
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": false,
+      "pool_complete_under_snapshots": false,
+      "unresolved": [],
+      "previous_archive_date": "20260122"
+    },
+    "20260126": {
+      "counts": {
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": false,
+      "pool_complete_under_snapshots": false,
+      "unresolved": [],
+      "previous_archive_date": "20260123"
+    },
+    "20260127": {
+      "counts": {
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": false,
+      "pool_complete_under_snapshots": false,
+      "unresolved": [],
+      "previous_archive_date": "20260126"
+    },
+    "20260128": {
+      "counts": {
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": false,
+      "pool_complete_under_snapshots": false,
+      "unresolved": [],
+      "previous_archive_date": "20260127"
+    },
+    "20260129": {
+      "counts": {
+        "ref_inferred_verified": 3185,
+        "unresolved_candidates": 78
+      },
+      "adjacent_previous": true,
+      "required_files_present": false,
+      "pool_complete_under_snapshots": false,
+      "unresolved": [
+        [
+          "000029.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "000031.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "000506.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "000554.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "000560.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "000568.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "000596.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "000607.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "000630.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "000737.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "000799.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "000813.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "000858.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "000863.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "000878.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "000901.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "000995.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "001316.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "001376.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "001386.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "002155.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "002181.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "002207.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "002259.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "002304.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "002440.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "002455.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "002646.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "002678.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "002948.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "002970.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "002995.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "600059.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "600084.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "600197.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "600199.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "600215.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "600273.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "600339.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "600392.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "600499.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "600531.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "600559.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "600649.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "600678.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "600684.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "600702.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "600722.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "600759.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "600779.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "600785.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "600809.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "600871.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "600916.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "600959.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "600986.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "601069.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "601118.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "601155.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "601212.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "601388.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "601579.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "603001.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "603103.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "603162.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "603172.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "603198.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "603369.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "603589.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "603599.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "603619.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "603876.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "603916.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "603919.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "603958.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "603980.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "605080.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "605099.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ]
+      ],
+      "previous_archive_date": "20260128"
+    },
+    "20260130": {
+      "counts": {
+        "ref_inferred_verified": 3184,
+        "candidates": 35,
+        "absent_from_confirming_limit_list": 35,
+        "promotion_known": 35,
+        "aux_known": 33,
+        "slot_known": 2,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20260129"
+    },
+    "20260202": {
+      "counts": {
+        "ref_inferred_verified": 3185,
+        "candidates": 22,
+        "absent_from_confirming_limit_list": 22,
+        "promotion_known": 22,
+        "aux_known": 22,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20260130"
+    },
+    "20260203": {
+      "counts": {
+        "ref_inferred_verified": 3186,
+        "candidates": 53,
+        "absent_from_confirming_limit_list": 53,
+        "promotion_known": 53,
+        "aux_known": 50,
+        "slot_known": 3,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20260202"
+    },
+    "20260204": {
+      "counts": {
+        "ref_inferred_verified": 3188,
+        "candidates": 48,
+        "absent_from_confirming_limit_list": 48,
+        "promotion_known": 48,
+        "aux_known": 45,
+        "slot_known": 1,
+        "unresolved_candidates": 1
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": false,
+      "unresolved": [
+        [
+          "603616.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ]
+      ],
+      "previous_archive_date": "20260203"
+    },
+    "20260205": {
+      "counts": {
+        "ref_inferred_verified": 3188,
+        "candidates": 32,
+        "absent_from_confirming_limit_list": 32,
+        "promotion_known": 32,
+        "aux_known": 31,
+        "slot_known": 1,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20260204"
+    },
+    "20260206": {
+      "counts": {
+        "ref_inferred_verified": 3187,
+        "candidates": 48,
+        "absent_from_confirming_limit_list": 48,
+        "promotion_known": 47,
+        "aux_known": 43,
+        "slot_known": 3,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20260205"
+    },
+    "20260209": {
+      "counts": {
+        "ref_inferred_verified": 3186,
+        "candidates": 58,
+        "absent_from_confirming_limit_list": 58,
+        "promotion_known": 58,
+        "aux_known": 51,
+        "slot_known": 7,
+        "unresolved_candidates": 2
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": false,
+      "unresolved": [
+        [
+          "603729.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "603980.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ]
+      ],
+      "previous_archive_date": "20260206"
+    },
+    "20260210": {
+      "counts": {
+        "ref_inferred_verified": 3188,
+        "candidates": 35,
+        "absent_from_confirming_limit_list": 35,
+        "promotion_known": 35,
+        "aux_known": 33,
+        "slot_known": 2,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20260209"
+    },
+    "20260211": {
+      "counts": {
+        "ref_inferred_verified": 3187,
+        "candidates": 37,
+        "absent_from_confirming_limit_list": 37,
+        "promotion_known": 37,
+        "aux_known": 34,
+        "slot_known": 3,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20260210"
+    },
+    "20260212": {
+      "counts": {
+        "ref_inferred_verified": 3190,
+        "candidates": 39,
+        "absent_from_confirming_limit_list": 39,
+        "promotion_known": 39,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20260211"
+    },
+    "20260213": {
+      "counts": {
+        "ref_inferred_verified": 3188,
+        "candidates": 24,
+        "absent_from_confirming_limit_list": 24,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20260212"
+    },
+    "20260224": {
+      "counts": {
+        "ref_inferred_verified": 3188,
+        "D_HIT_WITHOUT_ADJACENT_PREV": 86,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": false,
+      "required_files_present": false,
+      "pool_complete_under_snapshots": false,
+      "unresolved": [],
+      "previous_archive_date": "20260213"
+    },
+    "20260225": {
+      "counts": {
+        "ref_inferred_verified": 3186,
+        "candidates": 48,
+        "promotion_known": 48,
+        "aux_known": 48,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20260224"
+    },
+    "20260226": {
+      "counts": {
+        "ref_inferred_verified": 3185,
+        "candidates": 45,
+        "promotion_known": 45,
+        "aux_known": 44,
+        "slot_known": 1,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20260225"
+    },
+    "20260227": {
+      "counts": {
+        "ref_inferred_verified": 3183,
+        "candidates": 58,
+        "promotion_known": 58,
+        "slot_known": 3,
+        "aux_known": 55,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20260226"
+    },
+    "20260302": {
+      "counts": {
+        "ref_inferred_verified": 3182,
+        "candidates": 61,
+        "promotion_known": 61,
+        "aux_known": 50,
+        "slot_known": 9,
+        "absent_from_confirming_limit_list": 4,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20260227"
+    },
+    "20260303": {
+      "counts": {
+        "ref_inferred_verified": 3184,
+        "candidates": 37,
+        "promotion_known": 37,
+        "aux_known": 37,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20260302"
+    },
+    "20260304": {
+      "counts": {
+        "ref_inferred_verified": 3185,
+        "candidates": 31,
+        "promotion_known": 31,
+        "aux_known": 27,
+        "slot_known": 4,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20260303"
+    },
+    "20260305": {
+      "counts": {
+        "ref_inferred_verified": 3185,
+        "candidates": 49,
+        "promotion_known": 49,
+        "aux_known": 48,
+        "slot_known": 1,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20260304"
+    },
+    "20260306": {
+      "counts": {
+        "ref_inferred_verified": 3185,
+        "candidates": 60,
+        "promotion_known": 60,
+        "aux_known": 54,
+        "slot_known": 5,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20260305"
+    },
+    "20260309": {
+      "counts": {
+        "ref_inferred_verified": 3188,
+        "candidates": 23,
+        "promotion_known": 23,
+        "aux_known": 23,
+        "unresolved_candidates": 1
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": false,
+      "unresolved": [
+        [
+          "002445.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ]
+      ],
+      "previous_archive_date": "20260306"
+    },
+    "20260310": {
+      "counts": {
+        "ref_inferred_verified": 3186,
+        "candidates": 43,
+        "promotion_known": 43,
+        "aux_known": 41,
+        "slot_known": 2,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20260309"
+    },
+    "20260311": {
+      "counts": {
+        "ref_inferred_verified": 3189,
+        "candidates": 40,
+        "promotion_known": 40,
+        "aux_known": 39,
+        "slot_known": 1,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20260310"
+    },
+    "20260312": {
+      "counts": {
+        "ref_inferred_verified": 3189,
+        "candidates": 39,
+        "promotion_known": 39,
+        "aux_known": 36,
+        "slot_known": 3,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20260311"
+    },
+    "20260313": {
+      "counts": {
+        "ref_inferred_verified": 3188,
+        "candidates": 49,
+        "promotion_known": 49,
+        "aux_known": 47,
+        "slot_known": 1,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20260312"
+    },
+    "20260316": {
+      "counts": {
+        "ref_inferred_verified": 3188,
+        "candidates": 36,
+        "promotion_known": 36,
+        "slot_known": 1,
+        "aux_known": 35,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20260313"
+    },
+    "20260317": {
+      "counts": {
+        "ref_inferred_verified": 3189,
+        "candidates": 24,
+        "promotion_known": 24,
+        "aux_known": 24,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20260316"
+    },
+    "20260318": {
+      "counts": {
+        "ref_inferred_verified": 3189,
+        "candidates": 42,
+        "promotion_known": 42,
+        "aux_known": 40,
+        "slot_known": 2,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20260317"
+    },
+    "20260319": {
+      "counts": {
+        "ref_inferred_verified": 3188,
+        "candidates": 18,
+        "promotion_known": 18,
+        "aux_known": 17,
+        "slot_known": 1,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20260318"
+    },
+    "20260320": {
+      "counts": {
+        "ref_inferred_verified": 3188,
+        "candidates": 20,
+        "promotion_known": 20,
+        "aux_known": 19,
+        "slot_known": 1,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20260319"
+    },
+    "20260323": {
+      "counts": {
+        "ref_inferred_verified": 3189,
+        "candidates": 20,
+        "promotion_known": 20,
+        "aux_known": 20,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20260320"
+    },
+    "20260324": {
+      "counts": {
+        "ref_inferred_verified": 3189,
+        "candidates": 74,
+        "promotion_known": 74,
+        "aux_known": 71,
+        "slot_known": 3,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20260323"
+    },
+    "20260325": {
+      "counts": {
+        "ref_inferred_verified": 3188,
+        "candidates": 56,
+        "promotion_known": 55,
+        "aux_known": 52,
+        "slot_known": 2,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20260324"
+    },
+    "20260326": {
+      "counts": {
+        "ref_inferred_verified": 3187,
+        "candidates": 29,
+        "promotion_known": 28,
+        "aux_known": 26,
+        "slot_known": 2,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20260325"
+    },
+    "20260327": {
+      "counts": {
+        "ref_inferred_verified": 3184,
+        "candidates": 63,
+        "promotion_known": 63,
+        "aux_known": 63,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20260326"
+    },
+    "20260330": {
+      "counts": {
+        "ref_inferred_verified": 3181,
+        "candidates": 44,
+        "promotion_known": 43,
+        "aux_known": 43,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20260327"
+    },
+    "20260331": {
+      "counts": {
+        "ref_inferred_verified": 3181,
+        "candidates": 40,
+        "promotion_known": 40,
+        "aux_known": 39,
+        "slot_known": 1,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20260330"
+    },
+    "20260401": {
+      "counts": {
+        "ref_inferred_verified": 3182,
+        "candidates": 45,
+        "promotion_known": 45,
+        "aux_known": 45,
+        "unresolved_candidates": 1
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": false,
+      "unresolved": [
+        [
+          "600249.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ]
+      ],
+      "previous_archive_date": "20260331"
+    },
+    "20260402": {
+      "counts": {
+        "ref_inferred_verified": 3182,
+        "candidates": 20,
+        "promotion_known": 20,
+        "slot_known": 2,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20260401"
+    },
+    "20260403": {
+      "counts": {
+        "ref_inferred_verified": 3183,
+        "candidates": 24,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20260402"
+    },
+    "20260407": {
+      "counts": {
+        "ref_inferred_verified": 3183,
+        "D_HIT_WITHOUT_ADJACENT_PREV": 86,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": false,
+      "required_files_present": false,
+      "pool_complete_under_snapshots": false,
+      "unresolved": [],
+      "previous_archive_date": "20260403"
+    },
+    "20260408": {
+      "counts": {
+        "ref_inferred_verified": 3187,
+        "candidates": 98,
+        "absent_from_confirming_limit_list": 98,
+        "promotion_known": 98,
+        "aux_known": 95,
+        "slot_known": 3,
+        "unresolved_candidates": 2
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": false,
+      "unresolved": [
+        [
+          "600721.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "603950.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ]
+      ],
+      "previous_archive_date": "20260407"
+    },
+    "20260409": {
+      "counts": {
+        "ref_inferred_verified": 3188,
+        "candidates": 39,
+        "promotion_known": 39,
+        "aux_known": 37,
+        "slot_known": 2,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20260408"
+    },
+    "20260410": {
+      "counts": {
+        "ref_inferred_verified": 3189,
+        "candidates": 43,
+        "promotion_known": 43,
+        "aux_known": 42,
+        "slot_known": 1,
+        "unresolved_candidates": 1
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": false,
+      "unresolved": [
+        [
+          "603933.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ]
+      ],
+      "previous_archive_date": "20260409"
+    },
+    "20260413": {
+      "counts": {
+        "ref_inferred_verified": 3189,
+        "candidates": 46,
+        "promotion_known": 46,
+        "aux_known": 44,
+        "slot_known": 2,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20260410"
+    },
+    "20260414": {
+      "counts": {
+        "ref_inferred_verified": 3190,
+        "candidates": 39,
+        "promotion_known": 39,
+        "aux_known": 38,
+        "slot_known": 1,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20260413"
+    },
+    "20260415": {
+      "counts": {
+        "ref_inferred_verified": 3190,
+        "candidates": 43,
+        "promotion_known": 43,
+        "aux_known": 43,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20260414"
+    },
+    "20260416": {
+      "counts": {
+        "ref_inferred_verified": 3191,
+        "candidates": 62,
+        "promotion_known": 62,
+        "aux_known": 60,
+        "slot_known": 2,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20260415"
+    },
+    "20260417": {
+      "counts": {
+        "ref_inferred_verified": 3190,
+        "candidates": 49,
+        "promotion_known": 49,
+        "aux_known": 47,
+        "slot_known": 2,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20260416"
+    },
+    "20260420": {
+      "counts": {
+        "ref_inferred_verified": 3189,
+        "candidates": 57,
+        "promotion_known": 57,
+        "aux_known": 56,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20260417"
+    },
+    "20260421": {
+      "counts": {
+        "ref_inferred_verified": 3189,
+        "candidates": 38,
+        "promotion_known": 38,
+        "aux_known": 37,
+        "slot_known": 1,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20260420"
+    },
+    "20260422": {
+      "counts": {
+        "ref_inferred_verified": 3187,
+        "candidates": 43,
+        "promotion_known": 43,
+        "aux_known": 42,
+        "slot_known": 1,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20260421"
+    },
+    "20260423": {
+      "counts": {
+        "ref_inferred_verified": 3186,
+        "candidates": 37,
+        "promotion_known": 37,
+        "aux_known": 36,
+        "slot_known": 1,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20260422"
+    },
+    "20260424": {
+      "counts": {
+        "ref_inferred_verified": 3184,
+        "candidates": 45,
+        "promotion_known": 45,
+        "aux_known": 43,
+        "slot_known": 2,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20260423"
+    },
+    "20260427": {
+      "counts": {
+        "ref_inferred_verified": 3183,
+        "candidates": 48,
+        "promotion_known": 48,
+        "aux_known": 46,
+        "slot_known": 1,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20260424"
+    },
+    "20260428": {
+      "counts": {
+        "ref_inferred_verified": 3180,
+        "candidates": 43,
+        "promotion_known": 43,
+        "aux_known": 41,
+        "slot_known": 1,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20260427"
+    },
+    "20260429": {
+      "counts": {
+        "ref_inferred_verified": 3158,
+        "candidates": 83,
+        "promotion_known": 83,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20260428"
+    },
+    "20260430": {
+      "counts": {
+        "ref_inferred_verified": 3159,
+        "candidates": 54,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20260429"
+    },
+    "20260506": {
+      "counts": {
+        "ref_inferred_verified": 3180,
+        "D_HIT_WITHOUT_ADJACENT_PREV": 89,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": false,
+      "required_files_present": false,
+      "pool_complete_under_snapshots": false,
+      "unresolved": [],
+      "previous_archive_date": "20260430"
+    },
+    "20260507": {
+      "counts": {
+        "ref_inferred_verified": 3181,
+        "candidates": 73,
+        "promotion_known": 73,
+        "aux_known": 69,
+        "slot_known": 4,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20260506"
+    },
+    "20260508": {
+      "counts": {
+        "ref_inferred_verified": 3180,
+        "candidates": 72,
+        "promotion_known": 71,
+        "aux_known": 69,
+        "slot_known": 2,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20260507"
+    },
+    "20260511": {
+      "counts": {
+        "ref_inferred_verified": 3181,
+        "candidates": 59,
+        "promotion_known": 59,
+        "aux_known": 58,
+        "slot_known": 1,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20260508"
+    },
+    "20260512": {
+      "counts": {
+        "ref_inferred_verified": 3181,
+        "candidates": 35,
+        "promotion_known": 35,
+        "aux_known": 32,
+        "slot_known": 3,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20260511"
+    },
+    "20260513": {
+      "counts": {
+        "ref_inferred_verified": 3183,
+        "candidates": 86,
+        "promotion_known": 85,
+        "aux_known": 81,
+        "slot_known": 4,
+        "unresolved_candidates": 1
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": false,
+      "unresolved": [
+        [
+          "603779.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ]
+      ],
+      "previous_archive_date": "20260512"
+    },
+    "20260514": {
+      "counts": {
+        "ref_inferred_verified": 3182,
+        "candidates": 35,
+        "promotion_known": 35,
+        "aux_known": 34,
+        "slot_known": 1,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20260513"
+    },
+    "20260515": {
+      "counts": {
+        "ref_inferred_verified": 3182,
+        "candidates": 40,
+        "promotion_known": 40,
+        "aux_known": 39,
+        "slot_known": 1,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20260514"
+    },
+    "20260518": {
+      "counts": {
+        "ref_inferred_verified": 3185,
+        "candidates": 62,
+        "promotion_known": 62,
+        "aux_known": 61,
+        "slot_known": 1,
+        "unresolved_candidates": 1
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": false,
+      "unresolved": [
+        [
+          "603311.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ]
+      ],
+      "previous_archive_date": "20260515"
+    },
+    "20260519": {
+      "counts": {
+        "ref_inferred_verified": 3180,
+        "candidates": 58,
+        "promotion_known": 58,
+        "aux_known": 58,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20260518"
+    },
+    "20260520": {
+      "counts": {
+        "ref_inferred_verified": 3183,
+        "candidates": 41,
+        "promotion_known": 41,
+        "aux_known": 41,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20260519"
+    },
+    "20260521": {
+      "counts": {
+        "ref_inferred_verified": 3186,
+        "candidates": 26,
+        "promotion_known": 26,
+        "aux_known": 25,
+        "slot_known": 1,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20260520"
+    },
+    "20260522": {
+      "counts": {
+        "ref_inferred_verified": 3187,
+        "candidates": 91,
+        "promotion_known": 91,
+        "slot_known": 5,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20260521"
+    },
+    "20260525": {
+      "counts": {
+        "ref_inferred_verified": 3188,
+        "candidates": 67,
+        "unresolved_candidates": 1
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": false,
+      "unresolved": [
+        [
+          "002693.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ]
+      ],
+      "previous_archive_date": "20260522"
+    },
+    "20260526": {
+      "counts": {
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": false,
+      "pool_complete_under_snapshots": false,
+      "unresolved": [],
+      "previous_archive_date": "20260525"
+    },
+    "20260527": {
+      "counts": {
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": false,
+      "pool_complete_under_snapshots": false,
+      "unresolved": [],
+      "previous_archive_date": "20260526"
+    },
+    "20260528": {
+      "counts": {
+        "ref_inferred_verified": 3187,
+        "unresolved_candidates": 92
+      },
+      "adjacent_previous": true,
+      "required_files_present": false,
+      "pool_complete_under_snapshots": false,
+      "unresolved": [
+        [
+          "000063.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "000068.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "000090.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "000509.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "000530.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "000539.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "000600.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "000628.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "000636.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "000692.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "000720.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "000791.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "000859.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "000889.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "000920.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "002056.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "002203.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "002210.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "002243.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "002263.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "002348.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "002350.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "002397.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "002428.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "002484.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "002552.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "002579.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "002613.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "002636.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "002639.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "002640.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "002669.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "002688.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "002806.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "002857.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "002859.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "002871.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "002878.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "002918.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "002943.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "002951.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "002957.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "002975.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "002995.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "003018.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "003036.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "600032.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "600063.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "600110.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "600151.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "600162.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "600172.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "600176.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "600206.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "600237.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "600246.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "600330.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "600360.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "600367.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "600459.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "600527.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "600589.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "600726.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "600982.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "601101.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "601369.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "601588.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "601958.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "603006.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "603011.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "603031.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "603032.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "603050.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "603110.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "603256.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "603267.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "603324.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "603353.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "603458.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "603527.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "603601.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "603678.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "603682.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "603757.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "603773.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "603861.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "603955.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "603977.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "603988.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "603989.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "605376.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "605580.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ]
+      ],
+      "previous_archive_date": "20260527"
+    },
+    "20260529": {
+      "counts": {
+        "ref_inferred_verified": 3186,
+        "candidates": 38,
+        "promotion_known": 38,
+        "aux_known": 36,
+        "slot_known": 2,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20260528"
+    },
+    "20260601": {
+      "counts": {
+        "ref_inferred_verified": 3188,
+        "candidates": 99,
+        "promotion_known": 99,
+        "aux_known": 98,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20260529"
+    },
+    "20260602": {
+      "counts": {
+        "ref_inferred_verified": 3187,
+        "candidates": 43,
+        "promotion_known": 43,
+        "aux_known": 42,
+        "slot_known": 1,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20260601"
+    },
+    "20260603": {
+      "counts": {
+        "ref_inferred_verified": 3190,
+        "candidates": 50,
+        "promotion_known": 50,
+        "aux_known": 49,
+        "slot_known": 1,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20260602"
+    },
+    "20260604": {
+      "counts": {
+        "ref_inferred_verified": 3190,
+        "candidates": 58,
+        "promotion_known": 58,
+        "aux_known": 55,
+        "slot_known": 2,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20260603"
+    },
+    "20260605": {
+      "counts": {
+        "ref_inferred_verified": 3191,
+        "candidates": 59,
+        "promotion_known": 59,
+        "aux_known": 59,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20260604"
+    },
+    "20260608": {
+      "counts": {
+        "ref_inferred_verified": 3193,
+        "candidates": 32,
+        "promotion_known": 32,
+        "aux_known": 29,
+        "slot_known": 3,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20260605"
+    },
+    "20260609": {
+      "counts": {
+        "ref_inferred_verified": 3192,
+        "candidates": 101,
+        "promotion_known": 101,
+        "aux_known": 97,
+        "slot_known": 4,
+        "absent_from_confirming_limit_list": 1,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20260608"
+    },
+    "20260610": {
+      "counts": {
+        "ref_inferred_verified": 3191,
+        "candidates": 49,
+        "promotion_known": 49,
+        "aux_known": 48,
+        "slot_known": 1,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20260609"
+    },
+    "20260611": {
+      "counts": {
+        "ref_inferred_verified": 3189,
+        "candidates": 45,
+        "promotion_known": 45,
+        "aux_known": 42,
+        "slot_known": 3,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20260610"
+    },
+    "20260612": {
+      "counts": {
+        "ref_inferred_verified": 3190,
+        "candidates": 73,
+        "promotion_known": 73,
+        "aux_known": 71,
+        "slot_known": 2,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20260611"
+    },
+    "20260615": {
+      "counts": {
+        "ref_inferred_verified": 3187,
+        "candidates": 117,
+        "promotion_known": 116,
+        "aux_known": 112,
+        "slot_known": 17,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20260612"
+    },
+    "20260616": {
+      "counts": {
+        "ref_inferred_verified": 3191,
+        "candidates": 76,
+        "promotion_known": 74,
+        "aux_known": 73,
+        "slot_known": 6,
+        "unresolved_candidates": 1
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": false,
+      "unresolved": [
+        [
+          "002160.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ]
+      ],
+      "previous_archive_date": "20260615"
+    },
+    "20260617": {
+      "counts": {
+        "ref_inferred_verified": 3188,
+        "candidates": 49,
+        "promotion_known": 49,
+        "slot_known": 1,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20260616"
+    },
+    "20260618": {
+      "counts": {
+        "ref_inferred_verified": 3186,
+        "candidates": 66,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20260617"
+    },
+    "20260622": {
+      "counts": {
+        "ref_inferred_verified": 3187,
+        "D_HIT_WITHOUT_ADJACENT_PREV": 123,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": false,
+      "required_files_present": false,
+      "pool_complete_under_snapshots": false,
+      "unresolved": [],
+      "previous_archive_date": "20260618"
+    },
+    "20260623": {
+      "counts": {
+        "ref_inferred_verified": 3188,
+        "candidates": 65,
+        "promotion_known": 65,
+        "aux_known": 64,
+        "slot_known": 4,
+        "unresolved_candidates": 1
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": false,
+      "unresolved": [
+        [
+          "600777.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ]
+      ],
+      "previous_archive_date": "20260622"
+    },
+    "20260624": {
+      "counts": {
+        "ref_inferred_verified": 3186,
+        "candidates": 77,
+        "promotion_known": 76,
+        "aux_known": 74,
+        "slot_known": 9,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20260623"
+    },
+    "20260625": {
+      "counts": {
+        "ref_inferred_verified": 3185,
+        "candidates": 62,
+        "promotion_known": 62,
+        "aux_known": 60,
+        "absent_from_confirming_limit_list": 1,
+        "slot_known": 2,
+        "unresolved_candidates": 1
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": false,
+      "unresolved": [
+        [
+          "600228.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ]
+      ],
+      "previous_archive_date": "20260624"
+    },
+    "20260626": {
+      "counts": {
+        "ref_inferred_verified": 3188,
+        "candidates": 43,
+        "promotion_known": 41,
+        "aux_known": 40,
+        "slot_known": 4,
+        "unresolved_candidates": 1
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": false,
+      "unresolved": [
+        [
+          "002253.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ]
+      ],
+      "previous_archive_date": "20260625"
+    },
+    "20260629": {
+      "counts": {
+        "ref_inferred_verified": 3187,
+        "candidates": 81,
+        "promotion_known": 81,
+        "aux_known": 81,
+        "slot_known": 4,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20260626"
+    },
+    "20260630": {
+      "counts": {
+        "ref_inferred_verified": 3182,
+        "candidates": 95,
+        "promotion_known": 95,
+        "aux_known": 94,
+        "slot_known": 3,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20260629"
+    },
+    "20260701": {
+      "counts": {
+        "ref_inferred_verified": 3184,
+        "candidates": 110,
+        "promotion_known": 110,
+        "aux_known": 110,
+        "slot_known": 4,
+        "unresolved_candidates": 1
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": false,
+      "unresolved": [
+        [
+          "603137.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ]
+      ],
+      "previous_archive_date": "20260630"
+    },
+    "20260702": {
+      "counts": {
+        "ref_inferred_verified": 3189,
+        "candidates": 65,
+        "promotion_known": 65,
+        "aux_known": 64,
+        "slot_known": 5,
+        "unresolved_candidates": 3
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": false,
+      "unresolved": [
+        [
+          "000595.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "000656.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "603559.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ]
+      ],
+      "previous_archive_date": "20260701"
+    },
+    "20260703": {
+      "counts": {
+        "ref_inferred_verified": 3188,
+        "candidates": 77,
+        "promotion_known": 77,
+        "aux_known": 75,
+        "slot_known": 6,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20260702"
+    },
+    "20260706": {
+      "counts": {
+        "ref_inferred_verified": 3189,
+        "candidates": 53,
+        "promotion_known": 53,
+        "aux_known": 53,
+        "slot_known": 1,
+        "unresolved_candidates": 1
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": false,
+      "unresolved": [
+        [
+          "603722.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ]
+      ],
+      "previous_archive_date": "20260703"
+    },
+    "20260707": {
+      "counts": {
+        "ref_reported": 3188,
+        "candidates": 25,
+        "promotion_known": 25,
+        "aux_known": 23,
+        "slot_known": 1,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20260706"
+    },
+    "20260708": {
+      "counts": {
+        "ref_reported": 3189,
+        "candidates": 33,
+        "promotion_known": 33,
+        "aux_known": 32,
+        "unresolved_candidates": 1
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": false,
+      "unresolved": [
+        [
+          "000524.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ]
+      ],
+      "previous_archive_date": "20260707"
+    },
+    "20260709": {
+      "counts": {
+        "ref_reported": 3189,
+        "candidates": 57,
+        "promotion_known": 57,
+        "aux_known": 55,
+        "slot_known": 9,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20260708"
+    },
+    "20260710": {
+      "counts": {
+        "ref_reported": 3189,
+        "candidates": 72,
+        "promotion_known": 72,
+        "aux_known": 68,
+        "slot_known": 2,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20260709"
+    },
+    "20260713": {
+      "counts": {
+        "ref_reported": 3190,
+        "candidates": 16,
+        "promotion_known": 16,
+        "aux_known": 15,
+        "slot_known": 2,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20260710"
+    },
+    "20260714": {
+      "counts": {
+        "ref_reported": 3190,
+        "candidates": 64,
+        "promotion_known": 64,
+        "aux_known": 63,
+        "slot_known": 1,
+        "unresolved_candidates": 2
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": false,
+      "unresolved": [
+        [
+          "000008.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "603580.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ]
+      ],
+      "previous_archive_date": "20260713"
+    },
+    "20260715": {
+      "counts": {
+        "ref_reported": 3191,
+        "candidates": 51,
+        "promotion_known": 51,
+        "aux_known": 51,
+        "slot_known": 8,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20260714"
+    },
+    "20260716": {
+      "counts": {
+        "ref_reported": 3191,
+        "candidates": 28,
+        "promotion_known": 28,
+        "aux_known": 26,
+        "slot_known": 1,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20260715"
+    },
+    "20260717": {
+      "counts": {
+        "ref_reported": 3189,
+        "candidates": 22,
+        "promotion_known": 22,
+        "aux_known": 18,
+        "slot_known": 3,
+        "unresolved_candidates": 1
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": false,
+      "unresolved": [
+        [
+          "002677.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ]
+      ],
+      "previous_archive_date": "20260716"
+    },
+    "20260720": {
+      "counts": {
+        "ref_reported": 3191,
+        "candidates": 41,
+        "promotion_known": 41,
+        "aux_known": 41,
+        "slot_known": 1,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20260717"
+    },
+    "20260721": {
+      "counts": {
+        "ref_reported": 3191,
+        "candidates": 78,
+        "promotion_known": 78,
+        "aux_known": 76,
+        "slot_known": 2,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20260720"
+    },
+    "20260722": {
+      "counts": {
+        "ref_reported": 3190,
+        "candidates": 30,
+        "promotion_known": 30,
+        "aux_known": 29,
+        "slot_known": 3,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20260721"
+    },
+    "20260723": {
+      "counts": {
+        "ref_reported": 3190,
+        "candidates": 89,
+        "promotion_known": 89,
+        "aux_known": 87,
+        "slot_known": 2,
+        "unresolved_candidates": 1
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": false,
+      "unresolved": [
+        [
+          "002199.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ]
+      ],
+      "previous_archive_date": "20260722"
+    },
+    "20260724": {
+      "counts": {
+        "ref_reported": 3190,
+        "candidates": 19,
+        "promotion_known": 19,
+        "aux_known": 18,
+        "slot_known": 3,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20260723"
+    },
+    "20260727": {
+      "counts": {
+        "ref_reported": 3189,
+        "candidates": 93,
+        "promotion_known": 93,
+        "aux_known": 91,
+        "slot_known": 6,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20260724"
+    },
+    "20260728": {
+      "counts": {
+        "ref_reported": 3189,
+        "candidates": 41,
+        "promotion_known": 41,
+        "aux_known": 40,
+        "slot_known": 3,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20260727"
+    },
+    "20260729": {
+      "counts": {
+        "ref_reported": 3188,
+        "candidates": 62,
+        "promotion_known": 62,
+        "aux_known": 59,
+        "slot_known": 1,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20260728"
+    },
+    "20260730": {
+      "counts": {
+        "ref_reported": 3189,
+        "candidates": 35,
+        "promotion_known": 35,
+        "aux_known": 32,
+        "slot_known": 3,
+        "unresolved_candidates": 1
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": false,
+      "unresolved": [
+        [
+          "000820.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ]
+      ],
+      "previous_archive_date": "20260729"
+    },
+    "20260731": {
+      "counts": {
+        "ref_reported": 3188,
+        "candidates": 78,
+        "promotion_known": 78,
+        "aux_known": 75,
+        "slot_known": 6,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20260730"
+    },
+    "20260803": {
+      "counts": {
+        "ref_reported": 3188,
+        "candidates": 52,
+        "promotion_known": 52,
+        "aux_known": 51,
+        "slot_known": 2,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20260731"
+    },
+    "20260804": {
+      "counts": {
+        "ref_reported": 3189,
+        "candidates": 104,
+        "promotion_known": 104,
+        "aux_known": 101,
+        "slot_known": 12,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20260803"
+    },
+    "20260805": {
+      "counts": {
+        "ref_reported": 3190,
+        "candidates": 62,
+        "promotion_known": 62,
+        "aux_known": 60,
+        "slot_known": 3,
+        "unresolved_candidates": 1
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": false,
+      "unresolved": [
+        [
+          "002214.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ]
+      ],
+      "previous_archive_date": "20260804"
+    },
+    "20260806": {
+      "counts": {
+        "ref_reported": 3192,
+        "candidates": 50,
+        "promotion_known": 50,
+        "aux_known": 49,
+        "slot_known": 1,
+        "unresolved_candidates": 1
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": false,
+      "unresolved": [
+        [
+          "603221.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ]
+      ],
+      "previous_archive_date": "20260805"
+    },
+    "20260807": {
+      "counts": {
+        "ref_reported": 3192,
+        "candidates": 46,
+        "promotion_known": 46,
+        "aux_known": 43,
+        "slot_known": 6,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20260806"
+    },
+    "20260810": {
+      "counts": {
+        "ref_reported": 3193,
+        "candidates": 83,
+        "promotion_known": 81,
+        "aux_known": 79,
+        "slot_known": 4,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20260807"
+    },
+    "20260811": {
+      "counts": {
+        "ref_reported": 3191,
+        "candidates": 38,
+        "promotion_known": 38,
+        "aux_known": 37,
+        "slot_known": 3,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20260810"
+    },
+    "20260812": {
+      "counts": {
+        "ref_reported": 3191,
+        "candidates": 70,
+        "promotion_known": 70,
+        "aux_known": 66,
+        "slot_known": 5,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20260811"
+    },
+    "20260813": {
+      "counts": {
+        "ref_reported": 3191,
+        "candidates": 30,
+        "promotion_known": 30,
+        "aux_known": 29,
+        "slot_known": 1,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20260812"
+    },
+    "20260814": {
+      "counts": {
+        "ref_reported": 3191,
+        "candidates": 42,
+        "promotion_known": 42,
+        "aux_known": 39,
+        "slot_known": 4,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20260813"
+    },
+    "20260817": {
+      "counts": {
+        "ref_reported": 3189,
+        "candidates": 78,
+        "promotion_known": 78,
+        "aux_known": 73,
+        "slot_known": 11,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20260814"
+    },
+    "20260818": {
+      "counts": {
+        "ref_reported": 3189,
+        "candidates": 54,
+        "promotion_known": 54,
+        "aux_known": 51,
+        "slot_known": 2,
+        "unresolved_candidates": 1
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": false,
+      "unresolved": [
+        [
+          "603221.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ]
+      ],
+      "previous_archive_date": "20260817"
+    },
+    "20260819": {
+      "counts": {
+        "ref_reported": 3189,
+        "candidates": 25,
+        "promotion_known": 25,
+        "aux_known": 21,
+        "slot_known": 3,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20260818"
+    },
+    "20260820": {
+      "counts": {
+        "ref_reported": 3188,
+        "candidates": 55,
+        "promotion_known": 55,
+        "aux_known": 53,
+        "slot_known": 7,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20260819"
+    },
+    "20260821": {
+      "counts": {
+        "ref_reported": 3188,
+        "candidates": 38,
+        "promotion_known": 38,
+        "aux_known": 37,
+        "slot_known": 1,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20260820"
+    },
+    "20260824": {
+      "counts": {
+        "ref_reported": 3190,
+        "candidates": 31,
+        "promotion_known": 31,
+        "aux_known": 31,
+        "slot_known": 6,
+        "unresolved_candidates": 3
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": false,
+      "unresolved": [
+        [
+          "002084.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "002445.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "002906.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ]
+      ],
+      "previous_archive_date": "20260821"
+    },
+    "20260825": {
+      "counts": {
+        "ref_reported": 3189,
+        "candidates": 52,
+        "promotion_known": 52,
+        "aux_known": 48,
+        "slot_known": 4,
+        "unresolved_candidates": 1
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": false,
+      "unresolved": [
+        [
+          "600984.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ]
+      ],
+      "previous_archive_date": "20260824"
+    },
+    "20260826": {
+      "counts": {
+        "ref_reported": 3190,
+        "candidates": 36,
+        "promotion_known": 36,
+        "aux_known": 34,
+        "slot_known": 4,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20260825"
+    },
+    "20260827": {
+      "counts": {
+        "ref_reported": 3190,
+        "candidates": 51,
+        "promotion_known": 51,
+        "aux_known": 44,
+        "slot_known": 5,
+        "unresolved_candidates": 1
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": false,
+      "unresolved": [
+        [
+          "002155.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ]
+      ],
+      "previous_archive_date": "20260826"
+    },
+    "20260828": {
+      "counts": {
+        "ref_reported": 3189,
+        "candidates": 61,
+        "promotion_known": 60,
+        "slot_known": 8,
+        "aux_known": 55,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20260827"
+    },
+    "20260831": {
+      "counts": {
+        "ref_reported": 3190,
+        "candidates": 61,
+        "promotion_known": 61,
+        "slot_known": 9,
+        "aux_known": 58,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20260828"
+    },
+    "20260901": {
+      "counts": {
+        "ref_reported": 3190,
+        "candidates": 58,
+        "promotion_known": 58,
+        "aux_known": 53,
+        "slot_known": 3,
+        "unresolved_candidates": 1
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": false,
+      "unresolved": [
+        [
+          "000635.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ]
+      ],
+      "previous_archive_date": "20260831"
+    },
+    "20260902": {
+      "counts": {
+        "ref_reported": 3191,
+        "candidates": 35,
+        "promotion_known": 35,
+        "aux_known": 33,
+        "slot_known": 4,
+        "unresolved_candidates": 1
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": false,
+      "unresolved": [
+        [
+          "002274.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ]
+      ],
+      "previous_archive_date": "20260901"
+    },
+    "20260903": {
+      "counts": {
+        "ref_reported": 3191,
+        "candidates": 33,
+        "promotion_known": 33,
+        "aux_known": 30,
+        "slot_known": 8,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20260902"
+    },
+    "20260904": {
+      "counts": {
+        "ref_reported": 3189,
+        "candidates": 32,
+        "promotion_known": 32,
+        "aux_known": 30,
+        "slot_known": 4,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20260903"
+    },
+    "20260907": {
+      "counts": {
+        "ref_reported": 3188,
+        "candidates": 73,
+        "promotion_known": 73,
+        "slot_known": 7,
+        "aux_known": 70,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20260904"
+    },
+    "20260908": {
+      "counts": {
+        "ref_reported": 3189,
+        "candidates": 52,
+        "promotion_known": 52,
+        "aux_known": 48,
+        "slot_known": 9,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20260907"
+    },
+    "20260909": {
+      "counts": {
+        "ref_reported": 3188,
+        "candidates": 33,
+        "promotion_known": 33,
+        "aux_known": 30,
+        "slot_known": 4,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20260908"
+    },
+    "20260910": {
+      "counts": {
+        "ref_reported": 3187,
+        "candidates": 25,
+        "promotion_known": 25,
+        "aux_known": 23,
+        "slot_known": 5,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20260909"
+    },
+    "20260911": {
+      "counts": {
+        "ref_reported": 3188,
+        "candidates": 32,
+        "promotion_known": 32,
+        "aux_known": 31,
+        "slot_known": 9,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20260910"
+    },
+    "20260914": {
+      "counts": {
+        "ref_reported": 3187,
+        "candidates": 37,
+        "promotion_known": 36,
+        "aux_known": 30,
+        "slot_known": 4,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20260911"
+    },
+    "20260915": {
+      "counts": {
+        "ref_reported": 3184,
+        "candidates": 25,
+        "promotion_known": 25,
+        "slot_known": 6,
+        "aux_known": 22,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20260914"
+    },
+    "20260916": {
+      "counts": {
+        "ref_reported": 3184,
+        "candidates": 69,
+        "promotion_known": 69,
+        "aux_known": 68,
+        "slot_known": 6,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20260915"
+    },
+    "20260917": {
+      "counts": {
+        "ref_reported": 3186,
+        "candidates": 35,
+        "promotion_known": 35,
+        "aux_known": 33,
+        "slot_known": 8,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20260916"
+    },
+    "20260918": {
+      "counts": {
+        "ref_reported": 3186,
+        "candidates": 62,
+        "promotion_known": 62,
+        "aux_known": 62,
+        "slot_known": 4,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20260917"
+    },
+    "20260921": {
+      "counts": {
+        "ref_reported": 3188,
+        "candidates": 70,
+        "promotion_known": 69,
+        "aux_known": 63,
+        "slot_known": 9,
+        "unresolved_candidates": 2
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": false,
+      "unresolved": [
+        [
+          "600301.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "600825.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ]
+      ],
+      "previous_archive_date": "20260918"
+    },
+    "20260922": {
+      "counts": {
+        "ref_reported": 3187,
+        "candidates": 36,
+        "promotion_known": 36,
+        "aux_known": 35,
+        "slot_known": 2,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20260921"
+    },
+    "20260923": {
+      "counts": {
+        "ref_reported": 3188,
+        "candidates": 32,
+        "promotion_known": 32,
+        "slot_known": 2,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20260922"
+    },
+    "20260924": {
+      "counts": {
+        "ref_reported": 3188,
+        "candidates": 34,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20260923"
+    },
+    "20260928": {
+      "counts": {
+        "ref_reported": 3188,
+        "D_HIT_WITHOUT_ADJACENT_PREV": 31,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": false,
+      "required_files_present": false,
+      "pool_complete_under_snapshots": false,
+      "unresolved": [],
+      "previous_archive_date": "20260924"
+    },
+    "20260929": {
+      "counts": {
+        "ref_reported": 3188,
+        "candidates": 40,
+        "promotion_known": 39,
+        "slot_known": 3,
+        "unresolved_candidates": 2
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": false,
+      "unresolved": [
+        [
+          "601238.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "605303.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ]
+      ],
+      "previous_archive_date": "20260928"
+    },
+    "20260930": {
+      "counts": {
+        "ref_reported": 3188,
+        "candidates": 37,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20260929"
+    },
+    "20261008": {
+      "counts": {
+        "ref_reported": 3185,
+        "D_HIT_WITHOUT_ADJACENT_PREV": 38,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": false,
+      "required_files_present": false,
+      "pool_complete_under_snapshots": false,
+      "unresolved": [],
+      "previous_archive_date": "20260930"
+    },
+    "20261009": {
+      "counts": {
+        "ref_reported": 3186,
+        "candidates": 51,
+        "promotion_known": 51,
+        "aux_known": 45,
+        "slot_known": 8,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20261008"
+    },
+    "20261012": {
+      "counts": {
+        "ref_reported": 3188,
+        "candidates": 21,
+        "promotion_known": 21,
+        "aux_known": 20,
+        "slot_known": 4,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20261009"
+    },
+    "20261013": {
+      "counts": {
+        "ref_reported": 3187,
+        "candidates": 52,
+        "promotion_known": 52,
+        "slot_known": 13,
+        "aux_known": 45,
+        "unresolved_candidates": 1
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": false,
+      "unresolved": [
+        [
+          "000668.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ]
+      ],
+      "previous_archive_date": "20261012"
+    },
+    "20261014": {
+      "counts": {
+        "ref_reported": 3189,
+        "candidates": 19,
+        "promotion_known": 19,
+        "aux_known": 18,
+        "slot_known": 3,
+        "unresolved_candidates": 2
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": false,
+      "unresolved": [
+        [
+          "002813.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "002860.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ]
+      ],
+      "previous_archive_date": "20261013"
+    },
+    "20261015": {
+      "counts": {
+        "ref_reported": 3189,
+        "candidates": 28,
+        "promotion_known": 28,
+        "aux_known": 25,
+        "slot_known": 6,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20261014"
+    },
+    "20261016": {
+      "counts": {
+        "ref_reported": 3190,
+        "candidates": 48,
+        "promotion_known": 48,
+        "aux_known": 42,
+        "slot_known": 9,
+        "unresolved_candidates": 1
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": false,
+      "unresolved": [
+        [
+          "600825.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ]
+      ],
+      "previous_archive_date": "20261015"
+    },
+    "20261019": {
+      "counts": {
+        "ref_reported": 3187,
+        "candidates": 29,
+        "promotion_known": 29,
+        "aux_known": 28,
+        "slot_known": 6,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20261016"
+    },
+    "20261020": {
+      "counts": {
+        "ref_reported": 3191,
+        "candidates": 32,
+        "promotion_known": 32,
+        "aux_known": 29,
+        "slot_known": 9,
+        "unresolved_candidates": 1
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": false,
+      "unresolved": [
+        [
+          "600293.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ]
+      ],
+      "previous_archive_date": "20261019"
+    },
+    "20261021": {
+      "counts": {
+        "ref_reported": 3190,
+        "candidates": 28,
+        "promotion_known": 28,
+        "aux_known": 26,
+        "slot_known": 4,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20261020"
+    },
+    "20261022": {
+      "counts": {
+        "ref_reported": 3191,
+        "candidates": 21,
+        "promotion_known": 21,
+        "aux_known": 18,
+        "slot_known": 7,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20261021"
+    },
+    "20261023": {
+      "counts": {
+        "ref_reported": 3192,
+        "candidates": 53,
+        "promotion_known": 53,
+        "aux_known": 49,
+        "slot_known": 8,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20261022"
+    },
+    "20261026": {
+      "counts": {
+        "ref_reported": 3189,
+        "candidates": 33,
+        "promotion_known": 33,
+        "aux_known": 31,
+        "slot_known": 4,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20261023"
+    },
+    "20261027": {
+      "counts": {
+        "ref_reported": 3189,
+        "candidates": 26,
+        "promotion_known": 26,
+        "slot_known": 6,
+        "aux_known": 25,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20261026"
+    },
+    "20261028": {
+      "counts": {
+        "ref_reported": 3190,
+        "candidates": 51,
+        "promotion_known": 51,
+        "aux_known": 48,
+        "slot_known": 7,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20261027"
+    },
+    "20261029": {
+      "counts": {
+        "ref_reported": 3190,
+        "candidates": 28,
+        "promotion_known": 28,
+        "aux_known": 26,
+        "slot_known": 7,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20261028"
+    },
+    "20261030": {
+      "counts": {
+        "ref_reported": 3190,
+        "candidates": 33,
+        "promotion_known": 33,
+        "aux_known": 32,
+        "slot_known": 5,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20261029"
+    },
+    "20261102": {
+      "counts": {
+        "ref_reported": 3190,
+        "candidates": 97,
+        "promotion_known": 96,
+        "aux_known": 90,
+        "slot_known": 14,
+        "unresolved_candidates": 1
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": false,
+      "unresolved": [
+        [
+          "002827.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ]
+      ],
+      "previous_archive_date": "20261030"
+    },
+    "20261103": {
+      "counts": {
+        "ref_reported": 3189,
+        "candidates": 32,
+        "promotion_known": 32,
+        "aux_known": 30,
+        "slot_known": 4,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20261102"
+    },
+    "20261104": {
+      "counts": {
+        "ref_reported": 3191,
+        "candidates": 85,
+        "promotion_known": 85,
+        "slot_known": 11,
+        "aux_known": 79,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20261103"
+    },
+    "20261105": {
+      "counts": {
+        "ref_reported": 3191,
+        "candidates": 51,
+        "promotion_known": 51,
+        "aux_known": 49,
+        "slot_known": 2,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20261104"
+    },
+    "20261106": {
+      "counts": {
+        "ref_reported": 3191,
+        "candidates": 19,
+        "promotion_known": 19,
+        "aux_known": 14,
+        "slot_known": 9,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20261105"
+    },
+    "20261109": {
+      "counts": {
+        "ref_reported": 3191,
+        "candidates": 41,
+        "promotion_known": 41,
+        "aux_known": 38,
+        "slot_known": 13,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20261106"
+    },
+    "20261110": {
+      "counts": {
+        "ref_reported": 3192,
+        "candidates": 64,
+        "promotion_known": 64,
+        "aux_known": 61,
+        "slot_known": 11,
+        "unresolved_candidates": 1
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": false,
+      "unresolved": [
+        [
+          "002623.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ]
+      ],
+      "previous_archive_date": "20261109"
+    },
+    "20261111": {
+      "counts": {
+        "ref_reported": 3192,
+        "candidates": 57,
+        "promotion_known": 57,
+        "aux_known": 51,
+        "slot_known": 8,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20261110"
+    },
+    "20261112": {
+      "counts": {
+        "ref_reported": 3191,
+        "candidates": 26,
+        "promotion_known": 26,
+        "aux_known": 23,
+        "slot_known": 9,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20261111"
+    },
+    "20261113": {
+      "counts": {
+        "ref_reported": 3189,
+        "candidates": 28,
+        "promotion_known": 28,
+        "aux_known": 24,
+        "slot_known": 5,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20261112"
+    },
+    "20261116": {
+      "counts": {
+        "ref_reported": 3190,
+        "candidates": 19,
+        "promotion_known": 19,
+        "aux_known": 18,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20261113"
+    },
+    "20261117": {
+      "counts": {
+        "ref_reported": 3190,
+        "candidates": 27,
+        "promotion_known": 27,
+        "slot_known": 4,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20261116"
+    },
+    "20261118": {
+      "counts": {
+        "ref_reported": 3190,
+        "candidates": 27,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20261117"
+    },
+    "20261119": {
+      "counts": {
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": false,
+      "pool_complete_under_snapshots": false,
+      "unresolved": [],
+      "previous_archive_date": "20261118"
+    },
+    "20261120": {
+      "counts": {
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": false,
+      "pool_complete_under_snapshots": false,
+      "unresolved": [],
+      "previous_archive_date": "20261119"
+    },
+    "20261123": {
+      "counts": {
+        "ref_reported": 3187,
+        "unresolved_candidates": 117
+      },
+      "adjacent_previous": true,
+      "required_files_present": false,
+      "pool_complete_under_snapshots": false,
+      "unresolved": [
+        [
+          "000026.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "000530.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "000559.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "000593.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "000636.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "000678.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "000700.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "000711.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "000766.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "000819.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "001229.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "001266.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "001278.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "001283.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "001326.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "001330.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "001331.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "001358.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "001360.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "001400.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "002009.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "002036.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "002045.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "002046.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "002086.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "002122.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "002148.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "002164.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "002172.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "002173.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "002199.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "002242.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "002248.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "002249.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "002289.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "002343.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "002414.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "002527.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "002548.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "002565.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "002579.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "002584.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "002623.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "002642.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "002655.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "002685.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "002687.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "002696.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "002703.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "002708.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "002724.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "002747.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "002771.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "002815.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "002896.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "002913.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "002931.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "002983.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "003021.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "003028.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "003032.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "003033.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "003041.SZ",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "600103.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "600156.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "600327.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "600467.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "600814.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "600838.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "600980.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "601177.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "601188.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "601595.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "601599.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "601689.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "603004.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "603009.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "603037.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "603040.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "603048.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "603051.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "603103.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "603119.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "603127.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "603131.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "603151.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "603166.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "603175.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "603179.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "603236.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "603278.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "603283.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "603286.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "603305.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "603324.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "603337.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "603516.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "603528.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "603533.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "603598.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "603626.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "603662.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "603666.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "603667.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "603706.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "603728.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "603893.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "603901.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "603920.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "603926.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "603960.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "605018.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "605287.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "605288.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "605398.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "605488.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "605577.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ]
+      ],
+      "previous_archive_date": "20261120"
+    },
+    "20261124": {
+      "counts": {
+        "ref_reported": 3191,
+        "candidates": 20,
+        "promotion_known": 20,
+        "aux_known": 19,
+        "slot_known": 3,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20261123"
+    },
+    "20261125": {
+      "counts": {
+        "ref_reported": 3189,
+        "candidates": 33,
+        "promotion_known": 33,
+        "aux_known": 30,
+        "slot_known": 6,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20261124"
+    },
+    "20261126": {
+      "counts": {
+        "ref_reported": 3193,
+        "candidates": 47,
+        "promotion_known": 47,
+        "slot_known": 10,
+        "aux_known": 44,
+        "unresolved_candidates": 2
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": false,
+      "unresolved": [
+        [
+          "600185.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ],
+        [
+          "600567.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ]
+      ],
+      "previous_archive_date": "20261125"
+    },
+    "20261127": {
+      "counts": {
+        "ref_reported": 3191,
+        "candidates": 299,
+        "promotion_known": 299,
+        "aux_known": 289,
+        "slot_known": 22,
+        "absent_from_confirming_limit_list": 1,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20261126"
+    },
+    "20261130": {
+      "counts": {
+        "ref_reported": 3193,
+        "candidates": 59,
+        "promotion_known": 59,
+        "aux_known": 57,
+        "slot_known": 6,
+        "unresolved_candidates": 1
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": false,
+      "unresolved": [
+        [
+          "600381.SH",
+          "PREV_TRADE_OR_LIMIT_UNKNOWN"
+        ]
+      ],
+      "previous_archive_date": "20261127"
+    },
+    "20261201": {
+      "counts": {
+        "ref_reported": 3191,
+        "candidates": 40,
+        "promotion_known": 40,
+        "aux_known": 39,
+        "slot_known": 4,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20261130"
+    },
+    "20261202": {
+      "counts": {
+        "ref_reported": 3190,
+        "candidates": 61,
+        "promotion_known": 61,
+        "aux_known": 59,
+        "slot_known": 12,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20261201"
+    },
+    "20261203": {
+      "counts": {
+        "ref_reported": 3190,
+        "candidates": 61,
+        "promotion_known": 61,
+        "slot_known": 7,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20261202"
+    },
+    "20261204": {
+      "counts": {
+        "ref_reported": 3192,
+        "candidates": 23,
+        "unresolved_candidates": 0
+      },
+      "adjacent_previous": true,
+      "required_files_present": true,
+      "pool_complete_under_snapshots": true,
+      "unresolved": [],
+      "previous_archive_date": "20261203"
+    }
+  },
+  "input_manifest": {
+    "sha256": "482b394d3b08db2ba44ce4d3a716a5bb071594e3976c30998701f6ed3a8d1fe3",
+    "repository": "njedu2023-prog/a-share-top3-data",
+    "head": "4f2e677b933deda1ff67fe3229ca004b5172c9ed",
+    "algorithm": "For D, first ancestor while traversing first-parent from pinned head with committer timestamp <= 23:59:59 Asia/Shanghai on D. Only the five named CSVs and minute/1min/*.csv in that historical tree. Missing stays missing.",
+    "time_evidence": "Git committer timestamps on the pinned first-parent history; independent push/reception timestamps are not available. The file evidence is its actual Git blob SHA-1."
+  }
+}

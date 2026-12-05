@@ -1,0 +1,40 @@
+{
+  "date_count": 210,
+  "file_count": {
+    "files": 12661,
+    "minutes": 11647,
+    "nonempty_minute_file": 11323
+  },
+  "manifest_sha256": "482b394d3b08db2ba44ce4d3a716a5bb071594e3976c30998701f6ed3a8d1fe3",
+  "canonical_date_path_blob_ordinal_sha256": "260bc4700f9757bed1601e302a78b109c09bc06d55ef49f5f9c81f74e2348db7",
+  "empty": [
+    "20260122",
+    "20260123",
+    "20260127",
+    "20260526",
+    "20261119",
+    "20261120"
+  ],
+  "manifest_summary": {
+    "dates": 210,
+    "nonempty_dates": 204,
+    "all_five_core_dates": 202,
+    "dates_without_commit": 2,
+    "all_files": 12661,
+    "core_file_date_counts": {
+      "daily.csv": 202,
+      "stk_limit.csv": 202,
+      "stock_basic.csv": 202,
+      "limit_list_d.csv": 204,
+      "daily_basic.csv": 204
+    },
+    "minute_files": 11647,
+    "minute_files_over_header": 11323,
+    "materialized": {
+      "historical_raw_verified": 1712,
+      "identical_cache_hardlink": 7951,
+      "already_verified": 2998
+    }
+  },
+  "commit_cutoff_and_disk_complete": true
+}

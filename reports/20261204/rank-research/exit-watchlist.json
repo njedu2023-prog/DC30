@@ -1,0 +1,359 @@
+{
+  "schema": "dc30.single-source.exit-watchlist.v1",
+  "D": "20261204",
+  "source_repo": "njedu2023-prog/a-share-top3-data",
+  "purpose": "Full D-pool market-data capture only. No trade, upstream write or return estimate.",
+  "input": {
+    "file": "latest-research.json",
+    "sha256": "38d8113dd68d4e94b2feb33e2e31666ffc225a4a7b8031b78391860772ea0f8b",
+    "type": "full_research_rank_freeze",
+    "source_head": "4f2e677b933deda1ff67fe3229ca004b5172c9ed"
+  },
+  "pool_size": 23,
+  "codes": [
+    "000066.SZ",
+    "000417.SZ",
+    "000521.SZ",
+    "000628.SZ",
+    "002026.SZ",
+    "002042.SZ",
+    "002086.SZ",
+    "002298.SZ",
+    "002855.SZ",
+    "002889.SZ",
+    "002959.SZ",
+    "600120.SH",
+    "600156.SH",
+    "600171.SH",
+    "600371.SH",
+    "600410.SH",
+    "600571.SH",
+    "600839.SH",
+    "600895.SH",
+    "603038.SH",
+    "603838.SH",
+    "603919.SH",
+    "605018.SH"
+  ],
+  "members": [
+    {
+      "ts_code": "000066.SZ",
+      "name": "中国长城",
+      "promotion_score_rank": 9,
+      "base_10_rank": 14,
+      "tech_10_rank": 9,
+      "tech_Uopen_rank": 18
+    },
+    {
+      "ts_code": "000417.SZ",
+      "name": "合百集团",
+      "promotion_score_rank": 13,
+      "base_10_rank": 4,
+      "tech_10_rank": 4,
+      "tech_Uopen_rank": 10
+    },
+    {
+      "ts_code": "000521.SZ",
+      "name": "长虹美菱",
+      "promotion_score_rank": 2,
+      "base_10_rank": 16,
+      "tech_10_rank": 21,
+      "tech_Uopen_rank": 22
+    },
+    {
+      "ts_code": "000628.SZ",
+      "name": "高新发展",
+      "promotion_score_rank": 8,
+      "base_10_rank": 21,
+      "tech_10_rank": 20,
+      "tech_Uopen_rank": 13
+    },
+    {
+      "ts_code": "002026.SZ",
+      "name": "山东威达",
+      "promotion_score_rank": 6,
+      "base_10_rank": 19,
+      "tech_10_rank": 13,
+      "tech_Uopen_rank": 12
+    },
+    {
+      "ts_code": "002042.SZ",
+      "name": "华孚时尚",
+      "promotion_score_rank": 10,
+      "base_10_rank": 6,
+      "tech_10_rank": 14,
+      "tech_Uopen_rank": 19
+    },
+    {
+      "ts_code": "002086.SZ",
+      "name": "东方海洋",
+      "promotion_score_rank": 4,
+      "base_10_rank": 23,
+      "tech_10_rank": 23,
+      "tech_Uopen_rank": 17
+    },
+    {
+      "ts_code": "002298.SZ",
+      "name": "中电鑫龙",
+      "promotion_score_rank": 3,
+      "base_10_rank": 15,
+      "tech_10_rank": 17,
+      "tech_Uopen_rank": 21
+    },
+    {
+      "ts_code": "002855.SZ",
+      "name": "捷荣技术",
+      "promotion_score_rank": 7,
+      "base_10_rank": 3,
+      "tech_10_rank": 5,
+      "tech_Uopen_rank": 20
+    },
+    {
+      "ts_code": "002889.SZ",
+      "name": "东方嘉盛",
+      "promotion_score_rank": 17,
+      "base_10_rank": 7,
+      "tech_10_rank": 11,
+      "tech_Uopen_rank": 5
+    },
+    {
+      "ts_code": "002959.SZ",
+      "name": "小熊电器",
+      "promotion_score_rank": 22,
+      "base_10_rank": 1,
+      "tech_10_rank": 8,
+      "tech_Uopen_rank": 7
+    },
+    {
+      "ts_code": "600120.SH",
+      "name": "浙江东方",
+      "promotion_score_rank": 19,
+      "base_10_rank": 13,
+      "tech_10_rank": 7,
+      "tech_Uopen_rank": 3
+    },
+    {
+      "ts_code": "600156.SH",
+      "name": "华升股份",
+      "promotion_score_rank": 21,
+      "base_10_rank": 5,
+      "tech_10_rank": 16,
+      "tech_Uopen_rank": 2
+    },
+    {
+      "ts_code": "600171.SH",
+      "name": "上海贝岭",
+      "promotion_score_rank": 12,
+      "base_10_rank": 8,
+      "tech_10_rank": 6,
+      "tech_Uopen_rank": 14
+    },
+    {
+      "ts_code": "600371.SH",
+      "name": "万向德农",
+      "promotion_score_rank": 16,
+      "base_10_rank": 12,
+      "tech_10_rank": 18,
+      "tech_Uopen_rank": 11
+    },
+    {
+      "ts_code": "600410.SH",
+      "name": "华胜天成",
+      "promotion_score_rank": 15,
+      "base_10_rank": 22,
+      "tech_10_rank": 19,
+      "tech_Uopen_rank": 4
+    },
+    {
+      "ts_code": "600571.SH",
+      "name": "信雅达",
+      "promotion_score_rank": 11,
+      "base_10_rank": 20,
+      "tech_10_rank": 10,
+      "tech_Uopen_rank": 6
+    },
+    {
+      "ts_code": "600839.SH",
+      "name": "四川长虹",
+      "promotion_score_rank": 18,
+      "base_10_rank": 17,
+      "tech_10_rank": 12,
+      "tech_Uopen_rank": 15
+    },
+    {
+      "ts_code": "600895.SH",
+      "name": "张江高科",
+      "promotion_score_rank": 23,
+      "base_10_rank": 11,
+      "tech_10_rank": 3,
+      "tech_Uopen_rank": 1
+    },
+    {
+      "ts_code": "603038.SH",
+      "name": "华立股份",
+      "promotion_score_rank": 5,
+      "base_10_rank": 9,
+      "tech_10_rank": 2,
+      "tech_Uopen_rank": 16
+    },
+    {
+      "ts_code": "603838.SH",
+      "name": "四通股份",
+      "promotion_score_rank": 1,
+      "base_10_rank": 10,
+      "tech_10_rank": 15,
+      "tech_Uopen_rank": 23
+    },
+    {
+      "ts_code": "603919.SH",
+      "name": "金徽酒",
+      "promotion_score_rank": 20,
+      "base_10_rank": 2,
+      "tech_10_rank": 1,
+      "tech_Uopen_rank": 8
+    },
+    {
+      "ts_code": "605018.SH",
+      "name": "长华集团",
+      "promotion_score_rank": 14,
+      "base_10_rank": 18,
+      "tech_10_rank": 22,
+      "tech_Uopen_rank": 9
+    }
+  ],
+  "capture": {
+    "session_calendar": {
+      "timezone": "Asia/Shanghai",
+      "T": null,
+      "U": null,
+      "resolve": "T = first actual exchange session after D; U = first actual session after T. Confirm adjacency from this upstream. No presumed dates."
+    },
+    "T": {
+      "scope": "entire D pool, fixed before observing T",
+      "daily_files": {
+        "daily.csv": [
+          "ts_code",
+          "trade_date",
+          "open",
+          "high",
+          "low",
+          "close",
+          "pre_close",
+          "vol",
+          "amount",
+          "pct_chg"
+        ],
+        "stk_limit.csv": [
+          "ts_code",
+          "trade_date",
+          "up_limit",
+          "down_limit"
+        ]
+      },
+      "opening": "Collect official open plus limits and turnover. Open at upper limit or confirmed zero volume and zero amount = no-buy under the research rule; missing data = unknown. Daily open is a proxy, not a broker fill."
+    },
+    "U": {
+      "scope": "entire D pool, including uncertain T entries, independently of U outcome",
+      "daily_files": {
+        "daily.csv": [
+          "ts_code",
+          "trade_date",
+          "open",
+          "high",
+          "low",
+          "close",
+          "pre_close",
+          "vol",
+          "amount",
+          "pct_chg"
+        ],
+        "stk_limit.csv": [
+          "ts_code",
+          "trade_date",
+          "up_limit",
+          "down_limit"
+        ]
+      },
+      "minute_file": {
+        "path": "minute/1min/{ts_code}.csv",
+        "fields": [
+          "ts_code",
+          "trade_time",
+          "open",
+          "high",
+          "low",
+          "close",
+          "vol",
+          "amount"
+        ],
+        "timestamp": "Asia/Shanghai, one-minute bar END; use open of qualifying bar",
+        "coverage": "require each scheduled minute or explicit source evidence of no trading; never skip an unobserved earlier opportunity"
+      },
+      "ending_stamp_intervals_inclusive": [
+        [
+          "10:01:00",
+          "11:30:00"
+        ],
+        [
+          "13:01:00",
+          "15:00:00"
+        ]
+      ],
+      "first_minute": "10:00:00 through 10:01:00, use 10:01 end-stamped bar open, with positive volume, above down_limit, consistent with daily/bar range and limits",
+      "price_reference": "Keep actual T close and U pre_close for the return adjustment, and both daily limits to cross-check a uniquely inferred reference if pre_close is absent."
+    },
+    "later_sessions": {
+      "dates": null,
+      "scope": "Carry unresolved codes. After a documented unavailable exit on U, archive every subsequent confirmed session until the first legally sellable minute can be established.",
+      "daily_files": {
+        "daily.csv": [
+          "ts_code",
+          "trade_date",
+          "open",
+          "high",
+          "low",
+          "close",
+          "pre_close",
+          "vol",
+          "amount",
+          "pct_chg"
+        ],
+        "stk_limit.csv": [
+          "ts_code",
+          "trade_date",
+          "up_limit",
+          "down_limit"
+        ]
+      },
+      "minute_file": {
+        "path": "minute/1min/{ts_code}.csv",
+        "fields": [
+          "ts_code",
+          "trade_time",
+          "open",
+          "high",
+          "low",
+          "close",
+          "vol",
+          "amount"
+        ],
+        "timestamp": "Asia/Shanghai, one-minute bar END; use open of qualifying bar",
+        "coverage": "require each scheduled minute or explicit source evidence of no trading; never skip an unobserved earlier opportunity"
+      },
+      "ending_stamp_intervals_inclusive": [
+        [
+          "09:31:00",
+          "11:30:00"
+        ],
+        [
+          "13:01:00",
+          "15:00:00"
+        ]
+      ],
+      "opening": "Capture official open separately plus opening minute. Archive full sessions to support downstream policy without guessing exit time.",
+      "price_reference": "Retain daily close and next-session pre_close across every carry date.",
+      "missing_evidence": "Missing file, price, bar or status leaves the earlier exit unknown. A later bar cannot confirm that an earlier sell was impossible.",
+      "effect": "Acquisition specification only. Does not extend the current U-only settlement engine or assert any future fills."
+    }
+  }
+}

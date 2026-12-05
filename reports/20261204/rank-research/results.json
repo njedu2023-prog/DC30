@@ -1,0 +1,1177 @@
+{
+  "source_repo": "njedu2023-prog/a-share-top3-data",
+  "source_head": "4f2e677b933deda1ff67fe3229ca004b5172c9ed",
+  "dates": [
+    "20260803",
+    "20261204"
+  ],
+  "panel_dates": 153,
+  "panel_rows_all_confirmed": 9536,
+  "panel_rows_complete_pool_only": 7368,
+  "window_days": 61,
+  "metrics": {
+    "10": {
+      "by_rank_including_known_nonfills": {
+        "base_10": {
+          "1": {
+            "nominated": 61,
+            "known": 4,
+            "unknown": 57,
+            "avg_known": -0.013237565222273245,
+            "median_known": -0.009499999999999979,
+            "worst_known": -0.04864587332053732,
+            "share_positive_known": 0.25
+          },
+          "2": {
+            "nominated": 61,
+            "known": 5,
+            "unknown": 56,
+            "avg_known": -0.02662127139364302,
+            "median_known": 0.0,
+            "worst_known": -0.1331063569682151,
+            "share_positive_known": 0.0
+          },
+          "3": {
+            "nominated": 61,
+            "known": 6,
+            "unknown": 55,
+            "avg_known": 0.040712148698526324,
+            "median_known": 0.0005432960893854998,
+            "worst_known": 0.0,
+            "share_positive_known": 0.5
+          },
+          "4": {
+            "nominated": 61,
+            "known": 5,
+            "unknown": 56,
+            "avg_known": 0.08436412683383536,
+            "median_known": 0.0346517128874388,
+            "worst_known": -0.0012741935483871437,
+            "share_positive_known": 0.6
+          },
+          "5": {
+            "nominated": 61,
+            "known": 6,
+            "unknown": 55,
+            "avg_known": 0.034806461717456466,
+            "median_known": 0.009499999999999927,
+            "worst_known": 0.0,
+            "share_positive_known": 0.5
+          },
+          "6": {
+            "nominated": 61,
+            "known": 3,
+            "unknown": 58,
+            "avg_known": 0.07389691261119839,
+            "median_known": 0.010806122448979664,
+            "worst_known": 0.0,
+            "share_positive_known": 0.6666666666666666
+          },
+          "7": {
+            "nominated": 61,
+            "known": 5,
+            "unknown": 56,
+            "avg_known": 0.061230494761339335,
+            "median_known": 0.07242307692307687,
+            "worst_known": -0.023457345971563955,
+            "share_positive_known": 0.6
+          },
+          "8": {
+            "nominated": 61,
+            "known": 8,
+            "unknown": 53,
+            "avg_known": 0.05075252591731578,
+            "median_known": 0.0,
+            "worst_known": 0.0,
+            "share_positive_known": 0.375
+          },
+          "9": {
+            "nominated": 61,
+            "known": 6,
+            "unknown": 55,
+            "avg_known": 0.018198832213538102,
+            "median_known": 0.0,
+            "worst_known": -0.0226818181818183,
+            "share_positive_known": 0.3333333333333333
+          },
+          "10": {
+            "nominated": 61,
+            "known": 6,
+            "unknown": 55,
+            "avg_known": 0.07723817959449186,
+            "median_known": 0.060889863458800375,
+            "worst_known": 0.0,
+            "share_positive_known": 0.6666666666666666
+          }
+        },
+        "tech_10": {
+          "1": {
+            "nominated": 61,
+            "known": 6,
+            "unknown": 55,
+            "avg_known": 0.00828209937562737,
+            "median_known": 0.0,
+            "worst_known": -0.04864587332053732,
+            "share_positive_known": 0.3333333333333333
+          },
+          "2": {
+            "nominated": 61,
+            "known": 6,
+            "unknown": 55,
+            "avg_known": 0.024739740671770444,
+            "median_known": 0.0,
+            "worst_known": 0.0,
+            "share_positive_known": 0.3333333333333333
+          },
+          "3": {
+            "nominated": 61,
+            "known": 4,
+            "unknown": 57,
+            "avg_known": 0.02006375065061171,
+            "median_known": 0.008930679785330993,
+            "worst_known": -0.1331063569682151,
+            "share_positive_known": 0.5
+          },
+          "4": {
+            "nominated": 61,
+            "known": 7,
+            "unknown": 54,
+            "avg_known": 0.09681748366638611,
+            "median_known": 0.09583444816053527,
+            "worst_known": 0.0,
+            "share_positive_known": 0.7142857142857143
+          },
+          "5": {
+            "nominated": 61,
+            "known": 7,
+            "unknown": 54,
+            "avg_known": 0.001599195273696406,
+            "median_known": 0.0,
+            "worst_known": -0.023457345971563955,
+            "share_positive_known": 0.14285714285714285
+          },
+          "6": {
+            "nominated": 61,
+            "known": 4,
+            "unknown": 57,
+            "avg_known": 0.07426252546954752,
+            "median_known": 0.07208333333333336,
+            "worst_known": -0.05800118017309213,
+            "share_positive_known": 0.5
+          },
+          "7": {
+            "nominated": 61,
+            "known": 4,
+            "unknown": 57,
+            "avg_known": 0.0578532619377293,
+            "median_known": 0.05280279034690802,
+            "worst_known": 0.0,
+            "share_positive_known": 0.5
+          },
+          "8": {
+            "nominated": 61,
+            "known": 6,
+            "unknown": 55,
+            "avg_known": 0.07890198420638149,
+            "median_known": 0.09822680778050924,
+            "worst_known": -0.03314107251675807,
+            "share_positive_known": 0.8333333333333334
+          },
+          "9": {
+            "nominated": 61,
+            "known": 8,
+            "unknown": 53,
+            "avg_known": 0.055726882536036235,
+            "median_known": 0.022634615384615368,
+            "worst_known": -0.00027167019027501526,
+            "share_positive_known": 0.625
+          },
+          "10": {
+            "nominated": 61,
+            "known": 4,
+            "unknown": 57,
+            "avg_known": -0.017496681415929208,
+            "median_known": 0.0,
+            "worst_known": -0.06998672566371683,
+            "share_positive_known": 0.0
+          }
+        },
+        "tech_Uopen": {
+          "1": {
+            "nominated": 61,
+            "known": 7,
+            "unknown": 54,
+            "avg_known": 0.08232196178799919,
+            "median_known": 0.050162379421221766,
+            "worst_known": 0.0,
+            "share_positive_known": 0.8571428571428571
+          },
+          "2": {
+            "nominated": 61,
+            "known": 4,
+            "unknown": 57,
+            "avg_known": 0.009343339499121098,
+            "median_known": 0.009321254567600442,
+            "worst_known": -0.08650000000000008,
+            "share_positive_known": 0.5
+          },
+          "3": {
+            "nominated": 61,
+            "known": 5,
+            "unknown": 56,
+            "avg_known": -0.014062929972329741,
+            "median_known": -0.019300000000000036,
+            "worst_known": -0.06998672566371683,
+            "share_positive_known": 0.2
+          },
+          "4": {
+            "nominated": 61,
+            "known": 10,
+            "unknown": 51,
+            "avg_known": 0.023279385127962005,
+            "median_known": 0.0,
+            "worst_known": -0.0656510791366906,
+            "share_positive_known": 0.4
+          },
+          "5": {
+            "nominated": 61,
+            "known": 4,
+            "unknown": 57,
+            "avg_known": 0.09007441471571906,
+            "median_known": 0.07470652173913037,
+            "worst_known": 0.0,
+            "share_positive_known": 0.5
+          },
+          "6": {
+            "nominated": 61,
+            "known": 5,
+            "unknown": 56,
+            "avg_known": 0.06732296236814642,
+            "median_known": 0.10391836734693877,
+            "worst_known": -0.08037548638132291,
+            "share_positive_known": 0.8
+          },
+          "7": {
+            "nominated": 61,
+            "known": 5,
+            "unknown": 56,
+            "avg_known": 0.061109345902441214,
+            "median_known": 0.0762839388145315,
+            "worst_known": -0.020500000000000015,
+            "share_positive_known": 0.6
+          },
+          "8": {
+            "nominated": 61,
+            "known": 8,
+            "unknown": 53,
+            "avg_known": 0.050581103821983366,
+            "median_known": 0.008894002803166382,
+            "worst_known": -0.031062500000000045,
+            "share_positive_known": 0.625
+          },
+          "9": {
+            "nominated": 61,
+            "known": 7,
+            "unknown": 54,
+            "avg_known": 0.0418622767232501,
+            "median_known": 0.03186363636363616,
+            "worst_known": -0.04327551020408176,
+            "share_positive_known": 0.5714285714285714
+          },
+          "10": {
+            "nominated": 61,
+            "known": 9,
+            "unknown": 52,
+            "avg_known": 0.07794001308696272,
+            "median_known": 0.0927492358988608,
+            "worst_known": -0.04383054393305446,
+            "share_positive_known": 0.7777777777777778
+          }
+        }
+      },
+      "both_top_groups_settled_days": {
+        "tech_10": 0,
+        "tech_Uopen": 0
+      },
+      "days": 61,
+      "universe": 2817,
+      "return_known": 349,
+      "known_filled": 2547,
+      "settled_filled": 204,
+      "full_universe_settled_days": 0,
+      "days_with_five_outcomes": 34,
+      "arms": {
+        "base_10": {
+          "selected": 122,
+          "known_selected": 9,
+          "mean_known_selected": -0.0206729575397009,
+          "complete_top_days": 0,
+          "mean_on_own_complete_top_days": null,
+          "identifiable_rankIC_days": 33,
+          "known_subset_mean_rankIC": -0.04408374283061413
+        },
+        "tech_10": {
+          "selected": 122,
+          "known_selected": 12,
+          "mean_known_selected": 0.016510920023698906,
+          "complete_top_days": 2,
+          "mean_on_own_complete_top_days": 0.028350397740689662,
+          "identifiable_rankIC_days": 33,
+          "known_subset_mean_rankIC": -0.08812984233167001
+        },
+        "tech_Uopen": {
+          "selected": 122,
+          "known_selected": 11,
+          "mean_known_selected": 0.05578428095567989,
+          "complete_top_days": 1,
+          "mean_on_own_complete_top_days": 0.06131968215158931,
+          "identifiable_rankIC_days": 33,
+          "known_subset_mean_rankIC": 0.15134097594462104
+        }
+      },
+      "paired_vs_base": {
+        "tech_10": {
+          "changed": 44,
+          "resolvable": 0,
+          "unk": 44,
+          "identical": 17,
+          "by_month": {},
+          "changed_wins": 0,
+          "changed_losses": 0,
+          "changed_deltas_mean": null,
+          "changed_deltas_n": 0,
+          "all_resolved_mean": 0.0,
+          "all_resolved_n": 17
+        },
+        "tech_Uopen": {
+          "changed": 61,
+          "resolvable": 0,
+          "unk": 61,
+          "identical": 0,
+          "by_month": {},
+          "changed_wins": 0,
+          "changed_losses": 0,
+          "changed_deltas_mean": null,
+          "changed_deltas_n": 0,
+          "all_resolved_mean": null,
+          "all_resolved_n": 0
+        }
+      }
+    },
+    "aux": {
+      "by_rank_including_known_nonfills": {
+        "base_10": {
+          "1": {
+            "nominated": 61,
+            "known": 54,
+            "unknown": 7,
+            "avg_known": -0.005624076962653061,
+            "median_known": -0.006835176085176194,
+            "worst_known": -0.13240697674418606,
+            "share_positive_known": 0.35185185185185186
+          },
+          "2": {
+            "nominated": 61,
+            "known": 55,
+            "unknown": 6,
+            "avg_known": -0.014294293968713718,
+            "median_known": -0.013250000000000036,
+            "worst_known": -0.09816704588547603,
+            "share_positive_known": 0.32727272727272727
+          },
+          "3": {
+            "nominated": 61,
+            "known": 53,
+            "unknown": 8,
+            "avg_known": -0.005085877247118811,
+            "median_known": -0.0025541592346359178,
+            "worst_known": -0.11566148336204568,
+            "share_positive_known": 0.4339622641509434
+          },
+          "4": {
+            "nominated": 61,
+            "known": 54,
+            "unknown": 7,
+            "avg_known": -0.009466065526575829,
+            "median_known": -0.013190990365157636,
+            "worst_known": -0.1190251396648046,
+            "share_positive_known": 0.3888888888888889
+          },
+          "5": {
+            "nominated": 61,
+            "known": 54,
+            "unknown": 7,
+            "avg_known": -0.013978437150104238,
+            "median_known": -0.01508293204922417,
+            "worst_known": -0.13009808612440182,
+            "share_positive_known": 0.3333333333333333
+          },
+          "6": {
+            "nominated": 61,
+            "known": 53,
+            "unknown": 8,
+            "avg_known": -0.006475696309447579,
+            "median_known": -0.006730720203951652,
+            "worst_known": -0.136185393258427,
+            "share_positive_known": 0.4716981132075472
+          },
+          "7": {
+            "nominated": 61,
+            "known": 52,
+            "unknown": 9,
+            "avg_known": -0.0044332134530540085,
+            "median_known": -0.008448430164319228,
+            "worst_known": -0.07451795332136452,
+            "share_positive_known": 0.4230769230769231
+          },
+          "8": {
+            "nominated": 61,
+            "known": 55,
+            "unknown": 6,
+            "avg_known": -0.010692498847632988,
+            "median_known": -0.012715962441314507,
+            "worst_known": -0.11085260528194146,
+            "share_positive_known": 0.36363636363636365
+          },
+          "9": {
+            "nominated": 61,
+            "known": 54,
+            "unknown": 7,
+            "avg_known": -0.011289688368915292,
+            "median_known": -0.006536657792340802,
+            "worst_known": -0.18437152034261245,
+            "share_positive_known": 0.3148148148148148
+          },
+          "10": {
+            "nominated": 61,
+            "known": 53,
+            "unknown": 8,
+            "avg_known": -0.010009941063507844,
+            "median_known": -0.01853219149814272,
+            "worst_known": -0.11208873929008561,
+            "share_positive_known": 0.3584905660377358
+          }
+        },
+        "tech_10": {
+          "1": {
+            "nominated": 61,
+            "known": 55,
+            "unknown": 6,
+            "avg_known": -0.003424673994740064,
+            "median_known": -0.0027363315696649583,
+            "worst_known": -0.10206097560975597,
+            "share_positive_known": 0.38181818181818183
+          },
+          "2": {
+            "nominated": 61,
+            "known": 54,
+            "unknown": 7,
+            "avg_known": -0.0032301777039543474,
+            "median_known": -0.003332321345165863,
+            "worst_known": -0.12122354948805453,
+            "share_positive_known": 0.4074074074074074
+          },
+          "3": {
+            "nominated": 61,
+            "known": 54,
+            "unknown": 7,
+            "avg_known": -0.011954919117715476,
+            "median_known": -0.013360773691353352,
+            "worst_known": -0.13009808612440182,
+            "share_positive_known": 0.35185185185185186
+          },
+          "4": {
+            "nominated": 61,
+            "known": 54,
+            "unknown": 7,
+            "avg_known": 0.002745307737305706,
+            "median_known": 0.0006739766081871068,
+            "worst_known": -0.11157310267857162,
+            "share_positive_known": 0.5
+          },
+          "5": {
+            "nominated": 61,
+            "known": 54,
+            "unknown": 7,
+            "avg_known": -0.007443081630464269,
+            "median_known": -0.003144821155050488,
+            "worst_known": -0.13240697674418606,
+            "share_positive_known": 0.37037037037037035
+          },
+          "6": {
+            "nominated": 61,
+            "known": 53,
+            "unknown": 8,
+            "avg_known": -0.008815611660676069,
+            "median_known": -0.01093086816720262,
+            "worst_known": -0.11302329038652142,
+            "share_positive_known": 0.4339622641509434
+          },
+          "7": {
+            "nominated": 61,
+            "known": 53,
+            "unknown": 8,
+            "avg_known": -0.013227184475940727,
+            "median_known": -0.018312154696132617,
+            "worst_known": -0.13685294117647057,
+            "share_positive_known": 0.33962264150943394
+          },
+          "8": {
+            "nominated": 61,
+            "known": 54,
+            "unknown": 7,
+            "avg_known": -0.012636824881016372,
+            "median_known": -0.017468956011027322,
+            "worst_known": -0.18915377417342477,
+            "share_positive_known": 0.4074074074074074
+          },
+          "9": {
+            "nominated": 61,
+            "known": 54,
+            "unknown": 7,
+            "avg_known": -0.0019069294738794744,
+            "median_known": -0.00515132435953108,
+            "worst_known": -0.15488618809631988,
+            "share_positive_known": 0.4444444444444444
+          },
+          "10": {
+            "nominated": 61,
+            "known": 54,
+            "unknown": 7,
+            "avg_known": -0.02389768962524282,
+            "median_known": -0.02419570122734521,
+            "worst_known": -0.22152127659574455,
+            "share_positive_known": 0.2962962962962963
+          }
+        },
+        "tech_Uopen": {
+          "1": {
+            "nominated": 61,
+            "known": 53,
+            "unknown": 8,
+            "avg_known": -0.006828739695913733,
+            "median_known": -0.012277777777777773,
+            "worst_known": -0.13009808612440182,
+            "share_positive_known": 0.41509433962264153
+          },
+          "2": {
+            "nominated": 61,
+            "known": 53,
+            "unknown": 8,
+            "avg_known": -0.008496224682652567,
+            "median_known": -0.014613780025284403,
+            "worst_known": -0.11662121212121207,
+            "share_positive_known": 0.3584905660377358
+          },
+          "3": {
+            "nominated": 61,
+            "known": 54,
+            "unknown": 7,
+            "avg_known": -0.011994205724244408,
+            "median_known": -0.010481815091976206,
+            "worst_known": -0.10931586402266275,
+            "share_positive_known": 0.3333333333333333
+          },
+          "4": {
+            "nominated": 61,
+            "known": 55,
+            "unknown": 6,
+            "avg_known": -0.017032580410863855,
+            "median_known": -0.0160651503469546,
+            "worst_known": -0.13451912045889108,
+            "share_positive_known": 0.3090909090909091
+          },
+          "5": {
+            "nominated": 61,
+            "known": 53,
+            "unknown": 8,
+            "avg_known": 0.005648840825863936,
+            "median_known": 0.004972259810554773,
+            "worst_known": -0.08888818565400841,
+            "share_positive_known": 0.5471698113207547
+          },
+          "6": {
+            "nominated": 61,
+            "known": 52,
+            "unknown": 9,
+            "avg_known": -7.602449517309109e-05,
+            "median_known": -0.011564315634860264,
+            "worst_known": -0.13120565302144255,
+            "share_positive_known": 0.40384615384615385
+          },
+          "7": {
+            "nominated": 61,
+            "known": 54,
+            "unknown": 7,
+            "avg_known": -0.0021489483700788464,
+            "median_known": -0.008609442519146079,
+            "worst_known": -0.15055418138987048,
+            "share_positive_known": 0.42592592592592593
+          },
+          "8": {
+            "nominated": 61,
+            "known": 54,
+            "unknown": 7,
+            "avg_known": -0.005287966719761571,
+            "median_known": -0.01839517345399699,
+            "worst_known": -0.12071621621621625,
+            "share_positive_known": 0.4074074074074074
+          },
+          "9": {
+            "nominated": 61,
+            "known": 54,
+            "unknown": 7,
+            "avg_known": -0.006608613996715619,
+            "median_known": -0.004694552529182878,
+            "worst_known": -0.12176804123711343,
+            "share_positive_known": 0.42592592592592593
+          },
+          "10": {
+            "nominated": 61,
+            "known": 53,
+            "unknown": 8,
+            "avg_known": 0.01145155894905621,
+            "median_known": 0.002921150278293043,
+            "worst_known": -0.09185632183908038,
+            "share_positive_known": 0.5094339622641509
+          }
+        }
+      },
+      "both_top_groups_settled_days": {
+        "tech_10": 54,
+        "tech_Uopen": 52
+      },
+      "days": 61,
+      "universe": 2817,
+      "return_known": 2568,
+      "known_filled": 2547,
+      "settled_filled": 2423,
+      "full_universe_settled_days": 39,
+      "days_with_five_outcomes": 55,
+      "arms": {
+        "base_10": {
+          "selected": 122,
+          "known_selected": 109,
+          "mean_known_selected": -0.009998957103325868,
+          "complete_top_days": 54,
+          "mean_on_own_complete_top_days": -0.010091540039467772,
+          "identifiable_rankIC_days": 54,
+          "known_subset_mean_rankIC": 0.04232745140685297
+        },
+        "tech_10": {
+          "selected": 122,
+          "known_selected": 109,
+          "mean_known_selected": -0.0033283180341673237,
+          "complete_top_days": 54,
+          "mean_on_own_complete_top_days": -0.0033591357937429464,
+          "identifiable_rankIC_days": 54,
+          "known_subset_mean_rankIC": 0.041778551377780915
+        },
+        "tech_Uopen": {
+          "selected": 122,
+          "known_selected": 106,
+          "mean_known_selected": -0.007662482189283149,
+          "complete_top_days": 52,
+          "mean_on_own_complete_top_days": -0.007788671815988182,
+          "identifiable_rankIC_days": 54,
+          "known_subset_mean_rankIC": 0.07726695395677759
+        }
+      },
+      "paired_vs_base": {
+        "tech_10": {
+          "changed": 44,
+          "resolvable": 39,
+          "unk": 5,
+          "identical": 17,
+          "by_month": {
+            "202608": {
+              "n": 12,
+              "mean_resolved_change": 0.002286932727141122
+            },
+            "202609": {
+              "n": 11,
+              "mean_resolved_change": -0.015282268191985525
+            },
+            "202610": {
+              "n": 7,
+              "mean_resolved_change": 0.054458939265454434
+            },
+            "202611": {
+              "n": 8,
+              "mean_resolved_change": 0.013165940231461316
+            },
+            "202612": {
+              "n": 1,
+              "mean_resolved_change": 0.017671489945416563
+            }
+          },
+          "changed_wins": 25,
+          "changed_losses": 14,
+          "changed_deltas_mean": 0.009321790494080533,
+          "changed_deltas_n": 39,
+          "all_resolved_mean": 0.006491961236948944,
+          "all_resolved_n": 56
+        },
+        "tech_Uopen": {
+          "changed": 61,
+          "resolvable": 52,
+          "unk": 9,
+          "identical": 0,
+          "by_month": {
+            "202608": {
+              "n": 14,
+              "mean_resolved_change": 0.0035906822703175426
+            },
+            "202609": {
+              "n": 12,
+              "mean_resolved_change": -0.011941438287133987
+            },
+            "202610": {
+              "n": 12,
+              "mean_resolved_change": 0.004044527094693435
+            },
+            "202611": {
+              "n": 12,
+              "mean_resolved_change": 0.006895671810591368
+            },
+            "202612": {
+              "n": 2,
+              "mean_resolved_change": 0.019682102233546106
+            }
+          },
+          "changed_wins": 25,
+          "changed_losses": 27,
+          "changed_deltas_mean": 0.0014926708397951455,
+          "changed_deltas_n": 52,
+          "all_resolved_mean": 0.0014926708397951455,
+          "all_resolved_n": 52
+        }
+      }
+    }
+  },
+  "primary_rule": "D ranks 1 and 2 even when scores below zero. No trade gate. Scores exploratory and not calibrated expected returns.",
+  "panel_sha256": "e76e2447aa2379c9ed11452e29df821bc914c9845653b3ed2f4951dc24440f44",
+  "panel_audit_sha256": "08ee3e0e306cdfe44d3eb0d523878bc9a0684a9719176107a9bd8b8ed50ff5da",
+  "fold_summary": {
+    "202601": {
+      "start": "20260130",
+      "training": {
+        "promotion": {
+          "n": 0,
+          "signal_days": 0,
+          "last_known": null,
+          "ready": false
+        },
+        "fill": {
+          "n": 0,
+          "signal_days": 0,
+          "last_known": null,
+          "ready": false
+        },
+        "base_10": {
+          "n": 0,
+          "signal_days": 0,
+          "last_known": null,
+          "ready": false
+        },
+        "tech_10": {
+          "n": 0,
+          "signal_days": 0,
+          "last_known": null,
+          "ready": false
+        },
+        "tech_Uopen": {
+          "n": 0,
+          "signal_days": 0,
+          "last_known": null,
+          "ready": false
+        }
+      }
+    },
+    "202602": {
+      "start": "20260202",
+      "training": {
+        "promotion": {
+          "n": 0,
+          "signal_days": 0,
+          "last_known": null,
+          "ready": false
+        },
+        "fill": {
+          "n": 0,
+          "signal_days": 0,
+          "last_known": null,
+          "ready": false
+        },
+        "base_10": {
+          "n": 0,
+          "signal_days": 0,
+          "last_known": null,
+          "ready": false
+        },
+        "tech_10": {
+          "n": 0,
+          "signal_days": 0,
+          "last_known": null,
+          "ready": false
+        },
+        "tech_Uopen": {
+          "n": 0,
+          "signal_days": 0,
+          "last_known": null,
+          "ready": false
+        }
+      }
+    },
+    "202603": {
+      "start": "20260302",
+      "training": {
+        "promotion": {
+          "n": 393,
+          "signal_days": 10,
+          "last_known": "20260227",
+          "ready": true
+        },
+        "fill": {
+          "n": 393,
+          "signal_days": 10,
+          "last_known": "20260227",
+          "ready": true
+        },
+        "base_10": {
+          "n": 0,
+          "signal_days": 0,
+          "last_known": null,
+          "ready": false
+        },
+        "tech_10": {
+          "n": 0,
+          "signal_days": 0,
+          "last_known": null,
+          "ready": false
+        },
+        "tech_Uopen": {
+          "n": 294,
+          "signal_days": 8,
+          "last_known": "20260227",
+          "ready": false
+        }
+      }
+    },
+    "202604": {
+      "start": "20260402",
+      "training": {
+        "promotion": {
+          "n": 1323,
+          "signal_days": 32,
+          "last_known": "20260401",
+          "ready": true
+        },
+        "fill": {
+          "n": 1323,
+          "signal_days": 32,
+          "last_known": "20260401",
+          "ready": true
+        },
+        "base_10": {
+          "n": 0,
+          "signal_days": 0,
+          "last_known": null,
+          "ready": false
+        },
+        "tech_10": {
+          "n": 0,
+          "signal_days": 0,
+          "last_known": null,
+          "ready": false
+        },
+        "tech_Uopen": {
+          "n": 1182,
+          "signal_days": 30,
+          "last_known": "20260401",
+          "ready": true
+        }
+      }
+    },
+    "202605": {
+      "start": "20260507",
+      "training": {
+        "promotion": {
+          "n": 2015,
+          "signal_days": 47,
+          "last_known": "20260430",
+          "ready": true
+        },
+        "fill": {
+          "n": 2015,
+          "signal_days": 47,
+          "last_known": "20260430",
+          "ready": true
+        },
+        "base_10": {
+          "n": 0,
+          "signal_days": 0,
+          "last_known": null,
+          "ready": false
+        },
+        "tech_10": {
+          "n": 0,
+          "signal_days": 0,
+          "last_known": null,
+          "ready": false
+        },
+        "tech_Uopen": {
+          "n": 1791,
+          "signal_days": 44,
+          "last_known": "20260430",
+          "ready": true
+        }
+      }
+    },
+    "202606": {
+      "start": "20260601",
+      "training": {
+        "promotion": {
+          "n": 2544,
+          "signal_days": 57,
+          "last_known": "20260525",
+          "ready": true
+        },
+        "fill": {
+          "n": 2544,
+          "signal_days": 57,
+          "last_known": "20260525",
+          "ready": true
+        },
+        "base_10": {
+          "n": 0,
+          "signal_days": 0,
+          "last_known": null,
+          "ready": false
+        },
+        "tech_10": {
+          "n": 0,
+          "signal_days": 0,
+          "last_known": null,
+          "ready": false
+        },
+        "tech_Uopen": {
+          "n": 2216,
+          "signal_days": 53,
+          "last_known": "20260525",
+          "ready": true
+        }
+      }
+    },
+    "202607": {
+      "start": "20260703",
+      "training": {
+        "promotion": {
+          "n": 3608,
+          "signal_days": 73,
+          "last_known": "20260701",
+          "ready": true
+        },
+        "fill": {
+          "n": 3608,
+          "signal_days": 73,
+          "last_known": "20260701",
+          "ready": true
+        },
+        "base_10": {
+          "n": 26,
+          "signal_days": 4,
+          "last_known": "20260702",
+          "ready": false
+        },
+        "tech_10": {
+          "n": 26,
+          "signal_days": 4,
+          "last_known": "20260702",
+          "ready": false
+        },
+        "tech_Uopen": {
+          "n": 3203,
+          "signal_days": 68,
+          "last_known": "20260702",
+          "ready": true
+        }
+      }
+    },
+    "202608": {
+      "start": "20260803",
+      "training": {
+        "promotion": {
+          "n": 4298,
+          "signal_days": 87,
+          "last_known": "20260730",
+          "ready": true
+        },
+        "fill": {
+          "n": 4298,
+          "signal_days": 87,
+          "last_known": "20260730",
+          "ready": true
+        },
+        "base_10": {
+          "n": 61,
+          "signal_days": 14,
+          "last_known": "20260730",
+          "ready": true
+        },
+        "tech_10": {
+          "n": 61,
+          "signal_days": 14,
+          "last_known": "20260730",
+          "ready": true
+        },
+        "tech_Uopen": {
+          "n": 3870,
+          "signal_days": 82,
+          "last_known": "20260731",
+          "ready": true
+        }
+      }
+    },
+    "202609": {
+      "start": "20260903",
+      "training": {
+        "promotion": {
+          "n": 5192,
+          "signal_days": 103,
+          "last_known": "20260901",
+          "ready": true
+        },
+        "fill": {
+          "n": 5192,
+          "signal_days": 103,
+          "last_known": "20260901",
+          "ready": true
+        },
+        "base_10": {
+          "n": 107,
+          "signal_days": 27,
+          "last_known": "20260902",
+          "ready": true
+        },
+        "tech_10": {
+          "n": 107,
+          "signal_days": 27,
+          "last_known": "20260902",
+          "ready": true
+        },
+        "tech_Uopen": {
+          "n": 4721,
+          "signal_days": 98,
+          "last_known": "20260902",
+          "ready": true
+        }
+      }
+    },
+    "202610": {
+      "start": "20261009",
+      "training": {
+        "promotion": {
+          "n": 5767,
+          "signal_days": 117,
+          "last_known": "20260924",
+          "ready": true
+        },
+        "fill": {
+          "n": 5767,
+          "signal_days": 117,
+          "last_known": "20260924",
+          "ready": true
+        },
+        "base_10": {
+          "n": 156,
+          "signal_days": 40,
+          "last_known": "20260924",
+          "ready": true
+        },
+        "tech_10": {
+          "n": 156,
+          "signal_days": 40,
+          "last_known": "20260924",
+          "ready": true
+        },
+        "tech_Uopen": {
+          "n": 5233,
+          "signal_days": 111,
+          "last_known": "20260924",
+          "ready": true
+        }
+      }
+    },
+    "202611": {
+      "start": "20261103",
+      "training": {
+        "promotion": {
+          "n": 6169,
+          "signal_days": 129,
+          "last_known": "20261102",
+          "ready": true
+        },
+        "fill": {
+          "n": 6169,
+          "signal_days": 129,
+          "last_known": "20261102",
+          "ready": true
+        },
+        "base_10": {
+          "n": 200,
+          "signal_days": 51,
+          "last_known": "20261102",
+          "ready": true
+        },
+        "tech_10": {
+          "n": 200,
+          "signal_days": 51,
+          "last_known": "20261102",
+          "ready": true
+        },
+        "tech_Uopen": {
+          "n": 5574,
+          "signal_days": 122,
+          "last_known": "20261102",
+          "ready": true
+        }
+      }
+    },
+    "202612": {
+      "start": "20261201",
+      "training": {
+        "promotion": {
+          "n": 6906,
+          "signal_days": 142,
+          "last_known": "20261130",
+          "ready": true
+        },
+        "fill": {
+          "n": 6906,
+          "signal_days": 142,
+          "last_known": "20261130",
+          "ready": true
+        },
+        "base_10": {
+          "n": 243,
+          "signal_days": 61,
+          "last_known": "20261127",
+          "ready": true
+        },
+        "tech_10": {
+          "n": 243,
+          "signal_days": 61,
+          "last_known": "20261127",
+          "ready": true
+        },
+        "tech_Uopen": {
+          "n": 5981,
+          "signal_days": 134,
+          "last_known": "20261127",
+          "ready": true
+        }
+      }
+    }
+  }
+}
