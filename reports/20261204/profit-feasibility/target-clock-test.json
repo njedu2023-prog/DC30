@@ -1,0 +1,454 @@
+{
+  "protocol": "UTC timestamp 2026-12-05T21:41:24.995266+00:00\nOne challenger: same frozen D-only tech Ridge specification, same regularization, training thresholds, day weighting, and monthly walk-forward. Change only supervised exit from 10:00 to 13:01. Baseline is full archived tech_10. Rank all eligible candidates on days with completed D source pool. Compare top two equal seats only, established fees and verified unknown/nonfill handling. Primary comparable unit is a shared signal day with both top2 groups fully resolved; count eligible days, missing groups and known seat means, latter descriptive only. Report monthly counts and Nov-Dec later slice. No variant selection.\n",
+  "upstream_head": "4f2e677b933deda1ff67fe3229ca004b5172c9ed",
+  "frozen_panel_sha256": "e76e2447aa2379c9ed11452e29df821bc914c9845653b3ed2f4951dc24440f44",
+  "panel_1301_sha256": "6cb4c4a2c90cd695e79e991f87bd7fec987bfbcc8d22f3f338e0e3486893e1d6",
+  "frozen_ranking_sha256": "a4d191bb08c32ffc6945869011023e0eea85acec2361d5c50eae0fd27e899916",
+  "ranked_days_old": 61,
+  "ranked_days_new": 61,
+  "range": [
+    "20260803",
+    "20261204"
+  ],
+  "shared_all": {
+    "days": 61,
+    "pool_rows": 2817,
+    "own": {
+      "old": {
+        "total_seats": 122,
+        "known_seats": 12,
+        "known_seats_mean": 0.028929992093191203,
+        "closed": 6,
+        "closed_mean": 0.057859984186382406,
+        "complete_selection_days": 2,
+        "complete_selection_mean": 0.08008433648175502,
+        "status": {
+          "U_MINUTE_GAP": 97,
+          "CLOSED": 6,
+          "T_OPEN_LIMIT_UP": 6,
+          "U_DATE_UNKNOWN": 4,
+          "T_DATE_UNKNOWN": 6,
+          "U_REFERENCE_UNKNOWN": 1,
+          "T_DAILY_UNKNOWN": 2
+        }
+      },
+      "new": {
+        "total_seats": 122,
+        "known_seats": 11,
+        "known_seats_mean": 0.018164368478767522,
+        "closed": 5,
+        "closed_mean": 0.03996161065328855,
+        "complete_selection_days": 0,
+        "complete_selection_mean": null,
+        "status": {
+          "U_MINUTE_GAP": 98,
+          "CLOSED": 5,
+          "T_OPEN_LIMIT_UP": 6,
+          "U_DATE_UNKNOWN": 4,
+          "T_DATE_UNKNOWN": 6,
+          "U_REFERENCE_UNKNOWN": 1,
+          "T_DAILY_UNKNOWN": 2
+        }
+      }
+    },
+    "common_days": 0,
+    "common_dates": [],
+    "mean_old_common": null,
+    "mean_new_common": null,
+    "mean_delta_common": null,
+    "identical_picks": 43,
+    "changed_days": 18,
+    "identifiable_change_days": 0,
+    "identifiable_changed_mean_delta": null
+  },
+  "mature_through_20261202": {
+    "days": 59,
+    "pool_rows": 2733,
+    "own": {
+      "old": {
+        "total_seats": 118,
+        "known_seats": 12,
+        "known_seats_mean": 0.028929992093191203,
+        "closed": 6,
+        "closed_mean": 0.057859984186382406,
+        "complete_selection_days": 2,
+        "complete_selection_mean": 0.08008433648175502,
+        "status": {
+          "U_MINUTE_GAP": 97,
+          "CLOSED": 6,
+          "T_OPEN_LIMIT_UP": 6,
+          "U_DATE_UNKNOWN": 2,
+          "T_DATE_UNKNOWN": 4,
+          "U_REFERENCE_UNKNOWN": 1,
+          "T_DAILY_UNKNOWN": 2
+        }
+      },
+      "new": {
+        "total_seats": 118,
+        "known_seats": 11,
+        "known_seats_mean": 0.018164368478767522,
+        "closed": 5,
+        "closed_mean": 0.03996161065328855,
+        "complete_selection_days": 0,
+        "complete_selection_mean": null,
+        "status": {
+          "U_MINUTE_GAP": 98,
+          "CLOSED": 5,
+          "T_OPEN_LIMIT_UP": 6,
+          "U_DATE_UNKNOWN": 2,
+          "T_DATE_UNKNOWN": 4,
+          "U_REFERENCE_UNKNOWN": 1,
+          "T_DAILY_UNKNOWN": 2
+        }
+      }
+    },
+    "common_days": 0,
+    "common_dates": [],
+    "mean_old_common": null,
+    "mean_new_common": null,
+    "mean_delta_common": null,
+    "identical_picks": 42,
+    "changed_days": 17,
+    "identifiable_change_days": 0,
+    "identifiable_changed_mean_delta": null
+  },
+  "november_onward": {
+    "days": 18,
+    "pool_rows": 949,
+    "own": {
+      "old": {
+        "total_seats": 36,
+        "known_seats": 3,
+        "known_seats_mean": 0.032930225472273034,
+        "closed": 1,
+        "closed_mean": 0.0987906764168191,
+        "complete_selection_days": 1,
+        "complete_selection_mean": 0.04939533820840955,
+        "status": {
+          "U_MINUTE_GAP": 26,
+          "CLOSED": 1,
+          "T_OPEN_LIMIT_UP": 2,
+          "U_REFERENCE_UNKNOWN": 1,
+          "T_DAILY_UNKNOWN": 2,
+          "U_DATE_UNKNOWN": 2,
+          "T_DATE_UNKNOWN": 2
+        }
+      },
+      "new": {
+        "total_seats": 36,
+        "known_seats": 3,
+        "known_seats_mean": 0.032930225472273034,
+        "closed": 1,
+        "closed_mean": 0.0987906764168191,
+        "complete_selection_days": 0,
+        "complete_selection_mean": null,
+        "status": {
+          "U_MINUTE_GAP": 26,
+          "CLOSED": 1,
+          "T_OPEN_LIMIT_UP": 2,
+          "U_REFERENCE_UNKNOWN": 1,
+          "T_DAILY_UNKNOWN": 2,
+          "U_DATE_UNKNOWN": 2,
+          "T_DATE_UNKNOWN": 2
+        }
+      }
+    },
+    "common_days": 0,
+    "common_dates": [],
+    "mean_old_common": null,
+    "mean_new_common": null,
+    "mean_delta_common": null,
+    "identical_picks": 11,
+    "changed_days": 7,
+    "identifiable_change_days": 0,
+    "identifiable_changed_mean_delta": null
+  },
+  "monthly": {
+    "202608": {
+      "days": 15,
+      "pool_rows": 819,
+      "own": {
+        "old": {
+          "total_seats": 30,
+          "known_seats": 0,
+          "known_seats_mean": null,
+          "closed": 0,
+          "closed_mean": null,
+          "complete_selection_days": 0,
+          "complete_selection_mean": null,
+          "status": {
+            "U_MINUTE_GAP": 30
+          }
+        },
+        "new": {
+          "total_seats": 30,
+          "known_seats": 0,
+          "known_seats_mean": null,
+          "closed": 0,
+          "closed_mean": null,
+          "complete_selection_days": 0,
+          "complete_selection_mean": null,
+          "status": {
+            "U_MINUTE_GAP": 30
+          }
+        }
+      },
+      "common_days": 0,
+      "common_dates": [],
+      "mean_old_common": null,
+      "mean_new_common": null,
+      "mean_delta_common": null,
+      "identical_picks": 11,
+      "changed_days": 4,
+      "identifiable_change_days": 0,
+      "identifiable_changed_mean_delta": null
+    },
+    "202609": {
+      "days": 16,
+      "pool_rows": 647,
+      "own": {
+        "old": {
+          "total_seats": 32,
+          "known_seats": 5,
+          "known_seats_mean": 0.005364511838254873,
+          "closed": 3,
+          "closed_mean": 0.008940853063758122,
+          "complete_selection_days": 0,
+          "complete_selection_mean": null,
+          "status": {
+            "U_MINUTE_GAP": 21,
+            "CLOSED": 3,
+            "T_OPEN_LIMIT_UP": 2,
+            "U_DATE_UNKNOWN": 2,
+            "T_DATE_UNKNOWN": 4
+          }
+        },
+        "new": {
+          "total_seats": 32,
+          "known_seats": 5,
+          "known_seats_mean": 0.005364511838254873,
+          "closed": 3,
+          "closed_mean": 0.008940853063758122,
+          "complete_selection_days": 0,
+          "complete_selection_mean": null,
+          "status": {
+            "U_MINUTE_GAP": 21,
+            "CLOSED": 3,
+            "T_OPEN_LIMIT_UP": 2,
+            "U_DATE_UNKNOWN": 2,
+            "T_DATE_UNKNOWN": 4
+          }
+        }
+      },
+      "common_days": 0,
+      "common_dates": [],
+      "mean_old_common": null,
+      "mean_new_common": null,
+      "mean_delta_common": null,
+      "identical_picks": 11,
+      "changed_days": 5,
+      "identifiable_change_days": 0,
+      "identifiable_changed_mean_delta": null
+    },
+    "202610": {
+      "days": 12,
+      "pool_rows": 402,
+      "own": {
+        "old": {
+          "total_seats": 24,
+          "known_seats": 4,
+          "known_seats_mean": 0.05538666737755024,
+          "closed": 2,
+          "closed_mean": 0.11077333475510048,
+          "complete_selection_days": 1,
+          "complete_selection_mean": 0.11077333475510048,
+          "status": {
+            "U_MINUTE_GAP": 20,
+            "T_OPEN_LIMIT_UP": 2,
+            "CLOSED": 2
+          }
+        },
+        "new": {
+          "total_seats": 24,
+          "known_seats": 3,
+          "known_seats_mean": 0.02473160588611643,
+          "closed": 1,
+          "closed_mean": 0.07419481765834929,
+          "complete_selection_days": 0,
+          "complete_selection_mean": null,
+          "status": {
+            "U_MINUTE_GAP": 21,
+            "T_OPEN_LIMIT_UP": 2,
+            "CLOSED": 1
+          }
+        }
+      },
+      "common_days": 0,
+      "common_dates": [],
+      "mean_old_common": null,
+      "mean_new_common": null,
+      "mean_delta_common": null,
+      "identical_picks": 10,
+      "changed_days": 2,
+      "identifiable_change_days": 0,
+      "identifiable_changed_mean_delta": null
+    },
+    "202611": {
+      "days": 14,
+      "pool_rows": 764,
+      "own": {
+        "old": {
+          "total_seats": 28,
+          "known_seats": 3,
+          "known_seats_mean": 0.032930225472273034,
+          "closed": 1,
+          "closed_mean": 0.0987906764168191,
+          "complete_selection_days": 1,
+          "complete_selection_mean": 0.04939533820840955,
+          "status": {
+            "U_MINUTE_GAP": 22,
+            "CLOSED": 1,
+            "T_OPEN_LIMIT_UP": 2,
+            "U_REFERENCE_UNKNOWN": 1,
+            "T_DAILY_UNKNOWN": 2
+          }
+        },
+        "new": {
+          "total_seats": 28,
+          "known_seats": 3,
+          "known_seats_mean": 0.032930225472273034,
+          "closed": 1,
+          "closed_mean": 0.0987906764168191,
+          "complete_selection_days": 0,
+          "complete_selection_mean": null,
+          "status": {
+            "U_MINUTE_GAP": 22,
+            "CLOSED": 1,
+            "T_OPEN_LIMIT_UP": 2,
+            "U_REFERENCE_UNKNOWN": 1,
+            "T_DAILY_UNKNOWN": 2
+          }
+        }
+      },
+      "common_days": 0,
+      "common_dates": [],
+      "mean_old_common": null,
+      "mean_new_common": null,
+      "mean_delta_common": null,
+      "identical_picks": 8,
+      "changed_days": 6,
+      "identifiable_change_days": 0,
+      "identifiable_changed_mean_delta": null
+    },
+    "202612": {
+      "days": 4,
+      "pool_rows": 185,
+      "own": {
+        "old": {
+          "total_seats": 8,
+          "known_seats": 0,
+          "known_seats_mean": null,
+          "closed": 0,
+          "closed_mean": null,
+          "complete_selection_days": 0,
+          "complete_selection_mean": null,
+          "status": {
+            "U_MINUTE_GAP": 4,
+            "U_DATE_UNKNOWN": 2,
+            "T_DATE_UNKNOWN": 2
+          }
+        },
+        "new": {
+          "total_seats": 8,
+          "known_seats": 0,
+          "known_seats_mean": null,
+          "closed": 0,
+          "closed_mean": null,
+          "complete_selection_days": 0,
+          "complete_selection_mean": null,
+          "status": {
+            "U_MINUTE_GAP": 4,
+            "U_DATE_UNKNOWN": 2,
+            "T_DATE_UNKNOWN": 2
+          }
+        }
+      },
+      "common_days": 0,
+      "common_dates": [],
+      "mean_old_common": null,
+      "mean_new_common": null,
+      "mean_delta_common": null,
+      "identical_picks": 3,
+      "changed_days": 1,
+      "identifiable_change_days": 0,
+      "identifiable_changed_mean_delta": null
+    }
+  },
+  "train_by_month": {
+    "202601": {
+      "start": "20260130",
+      "max_training_release": null,
+      "train_closed": 0
+    },
+    "202602": {
+      "start": "20260202",
+      "max_training_release": null,
+      "train_closed": 0
+    },
+    "202603": {
+      "start": "20260302",
+      "max_training_release": null,
+      "train_closed": 0
+    },
+    "202604": {
+      "start": "20260402",
+      "max_training_release": null,
+      "train_closed": 0
+    },
+    "202605": {
+      "start": "20260507",
+      "max_training_release": null,
+      "train_closed": 0
+    },
+    "202606": {
+      "start": "20260601",
+      "max_training_release": null,
+      "train_closed": 0
+    },
+    "202607": {
+      "start": "20260703",
+      "max_training_release": "20260702",
+      "train_closed": 26
+    },
+    "202608": {
+      "start": "20260803",
+      "max_training_release": "20260730",
+      "train_closed": 61
+    },
+    "202609": {
+      "start": "20260903",
+      "max_training_release": "20260902",
+      "train_closed": 107
+    },
+    "202610": {
+      "start": "20261009",
+      "max_training_release": "20260924",
+      "train_closed": 156
+    },
+    "202611": {
+      "start": "20261103",
+      "max_training_release": "20261102",
+      "train_closed": 200
+    },
+    "202612": {
+      "start": "20261201",
+      "max_training_release": "20261127",
+      "train_closed": 243
+    }
+  },
+  "complete_D_pool_total": 7368,
+  "all_confirmed_candidates": 9536,
+  "source_days": 153,
+  "asof": "20261204",
+  "interpretation": "Whole historical pool must have complete membership. Unknown exits remain missing. Only exchange data observed by D cutoff are D features. Historical outcomes on U carry their own release date. Comparison is exploratory on previously studied calendar dates."
+}

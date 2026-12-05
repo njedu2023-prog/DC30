@@ -1,0 +1,260 @@
+{
+  "final_signal_preview": {
+    "D": "20261204",
+    "all_candidates": 23,
+    "rank_order": {
+      "two_branch": [
+        "002086.SZ",
+        "600410.SH",
+        "605018.SH",
+        "000628.SZ",
+        "600156.SH",
+        "600371.SH",
+        "002889.SZ",
+        "600571.SH",
+        "002026.SZ",
+        "600839.SH",
+        "600120.SH",
+        "002959.SZ",
+        "600895.SH",
+        "002298.SZ",
+        "002042.SZ",
+        "000417.SZ",
+        "603919.SH",
+        "000066.SZ",
+        "603038.SH",
+        "000521.SZ",
+        "600171.SH",
+        "002855.SZ",
+        "603838.SH"
+      ],
+      "old_10": [
+        "603919.SH",
+        "603038.SH",
+        "600895.SH",
+        "000417.SZ",
+        "002855.SZ",
+        "600171.SH",
+        "600120.SH",
+        "002959.SZ",
+        "000066.SZ",
+        "600571.SH",
+        "002889.SZ",
+        "600839.SH",
+        "002026.SZ",
+        "002042.SZ",
+        "603838.SH",
+        "600156.SH",
+        "002298.SZ",
+        "600371.SH",
+        "600410.SH",
+        "000628.SZ",
+        "000521.SZ",
+        "605018.SH",
+        "002086.SZ"
+      ],
+      "direct_1301": [
+        "603919.SH",
+        "000417.SZ",
+        "002959.SZ",
+        "600171.SH",
+        "002855.SZ",
+        "603038.SH",
+        "000066.SZ",
+        "600895.SH",
+        "600120.SH",
+        "002889.SZ",
+        "600571.SH",
+        "002042.SZ",
+        "600839.SH",
+        "002026.SZ",
+        "603838.SH",
+        "002298.SZ",
+        "600156.SH",
+        "600371.SH",
+        "000521.SZ",
+        "000628.SZ",
+        "600410.SH",
+        "605018.SH",
+        "002086.SZ"
+      ]
+    },
+    "mode": "Research comparison; three pre-entry lists, no action, no ex post replacement."
+  },
+  "source": {
+    "sha256": "482b394d3b08db2ba44ce4d3a716a5bb071594e3976c30998701f6ed3a8d1fe3",
+    "repository": "njedu2023-prog/a-share-top3-data",
+    "head": "4f2e677b933deda1ff67fe3229ca004b5172c9ed",
+    "algorithm": "For D, first ancestor while traversing first-parent from pinned head with committer timestamp <= 23:59:59 Asia/Shanghai on D. Only the five named CSVs and minute/1min/*.csv in that historical tree. Missing stays missing.",
+    "time_evidence": "Git committer timestamps on the pinned first-parent history; independent push/reception timestamps are not available. The file evidence is its actual Git blob SHA-1."
+  },
+  "inputs": {
+    "panel13": "6cb4c4a2c90cd695e79e991f87bd7fec987bfbcc8d22f3f338e0e3486893e1d6",
+    "old10ranks": "a4d191bb08c32ffc6945869011023e0eea85acec2361d5c50eae0fd27e899916",
+    "source_comparator_code": "ad57823b8bdb37ece79732b3482584d7b08f075845e40bf65eed66c35a092321"
+  },
+  "monthly_fits": {
+    "202608": {
+      "train_asof_exclusive": "20260803",
+      "max_return_known": "20260730",
+      "labeled_fills": [
+        29,
+        32
+      ],
+      "branch_means": [
+        0.08817843640184735,
+        0.11812608411858688
+      ]
+    },
+    "202609": {
+      "train_asof_exclusive": "20260903",
+      "max_return_known": "20260902",
+      "labeled_fills": [
+        54,
+        53
+      ],
+      "branch_means": [
+        0.07153040330994893,
+        0.11876008505844204
+      ]
+    },
+    "202610": {
+      "train_asof_exclusive": "20261009",
+      "max_return_known": "20260924",
+      "labeled_fills": [
+        78,
+        78
+      ],
+      "branch_means": [
+        0.06523093263467895,
+        0.12201649381694424
+      ]
+    },
+    "202611": {
+      "train_asof_exclusive": "20261103",
+      "max_return_known": "20261102",
+      "labeled_fills": [
+        103,
+        97
+      ],
+      "branch_means": [
+        0.0574160921653379,
+        0.12407882659101001
+      ]
+    },
+    "202612": {
+      "train_asof_exclusive": "20261201",
+      "max_return_known": "20261127",
+      "labeled_fills": [
+        126,
+        117
+      ],
+      "branch_means": [
+        0.05519672038329165,
+        0.12201750345937691
+      ]
+    }
+  },
+  "paired": {
+    "old_10": {
+      "all": {
+        "rank_days": 61,
+        "first": "20260803",
+        "last": "20261204",
+        "identical_pairs": 0,
+        "nominated_per_arm": 122,
+        "known_seats": {
+          "old_10": 12,
+          "two_branch": 16
+        },
+        "own_complete_dates": {
+          "old_10": 2,
+          "two_branch": 1
+        },
+        "own_complete_mean": {
+          "old_10": 0.08008433648175502,
+          "two_branch": 0.09760931996187489
+        },
+        "paired_complete_dates": 1,
+        "paired_absolute": {
+          "old_10": 0.04939533820840955,
+          "two_branch": 0.09760931996187489
+        }
+      },
+      "later": {
+        "rank_days": 30,
+        "first": "20261009",
+        "last": "20261204",
+        "identical_pairs": 0,
+        "nominated_per_arm": 60,
+        "known_seats": {
+          "old_10": 7,
+          "two_branch": 11
+        },
+        "own_complete_dates": {
+          "old_10": 2,
+          "two_branch": 1
+        },
+        "own_complete_mean": {
+          "old_10": 0.08008433648175502,
+          "two_branch": 0.09760931996187489
+        },
+        "paired_complete_dates": 1,
+        "paired_absolute": {
+          "old_10": 0.04939533820840955,
+          "two_branch": 0.09760931996187489
+        }
+      }
+    },
+    "direct_1301": {
+      "all": {
+        "rank_days": 61,
+        "first": "20260803",
+        "last": "20261204",
+        "identical_pairs": 1,
+        "nominated_per_arm": 122,
+        "known_seats": {
+          "direct_1301": 11,
+          "two_branch": 16
+        },
+        "own_complete_dates": {
+          "direct_1301": 0,
+          "two_branch": 1
+        },
+        "own_complete_mean": {
+          "direct_1301": null,
+          "two_branch": 0.09760931996187489
+        },
+        "paired_complete_dates": 0,
+        "paired_absolute": {
+          "direct_1301": null,
+          "two_branch": null
+        }
+      },
+      "later": {
+        "rank_days": 30,
+        "first": "20261009",
+        "last": "20261204",
+        "identical_pairs": 0,
+        "nominated_per_arm": 60,
+        "known_seats": {
+          "direct_1301": 6,
+          "two_branch": 11
+        },
+        "own_complete_dates": {
+          "direct_1301": 0,
+          "two_branch": 1
+        },
+        "own_complete_mean": {
+          "direct_1301": null,
+          "two_branch": 0.09760931996187489
+        },
+        "paired_complete_dates": 0,
+        "paired_absolute": {
+          "direct_1301": null,
+          "two_branch": null
+        }
+      }
+    }
+  }
+}

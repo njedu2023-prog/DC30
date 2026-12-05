@@ -1,0 +1,60 @@
+{
+  "all": {
+    "days": 1190,
+    "seats": 2380,
+    "closed": 2354,
+    "cash": 26,
+    "cash_adjusted_net": -0.00321646312356379,
+    "filled_sealed": {
+      "n": 225,
+      "mean_net": 0.08569402473125089
+    },
+    "filled_not_sealed": {
+      "n": 2129,
+      "mean_net": -0.012652107937347707
+    },
+    "sealed_share_among_fills": 0.0955819881053526,
+    "conditional_break_even_sealed_share": 0.12864875917370425,
+    "conditional_break_even_unsealed_return": -0.009056437559667192,
+    "note": "T close is known after entry. The threshold assumes unchanged within-branch returns, costs and fill process."
+  },
+  "2025_onward": {
+    "days": 464,
+    "seats": 928,
+    "closed": 917,
+    "cash": 11,
+    "cash_adjusted_net": -0.0014230696814069284,
+    "filled_sealed": {
+      "n": 98,
+      "mean_net": 0.09031374876005968
+    },
+    "filled_not_sealed": {
+      "n": 819,
+      "mean_net": -0.012419238147535382
+    },
+    "sealed_share_among_fills": 0.10687022900763359,
+    "conditional_break_even_sealed_share": 0.12088851420922939,
+    "conditional_break_even_unsealed_return": -0.010806773355904575,
+    "note": "T close is known after entry. The threshold assumes unchanged within-branch returns, costs and fill process."
+  },
+  "frozen_rank_comparison": {
+    "profit": {
+      "seats": 2380,
+      "filled": 2354,
+      "fill_rate": 0.9890756302521009,
+      "sealed_given_fill": 0.0955819881053526,
+      "mean_net_per_seat": -0.00321646312356379,
+      "sealed_mean": 0.08569402473125089,
+      "unsealed_mean": -0.012652107937347707
+    },
+    "promotion": {
+      "seats": 2380,
+      "filled": 1803,
+      "fill_rate": 0.757563025210084,
+      "sealed_given_fill": 0.19079312257348863,
+      "mean_net_per_seat": -0.019930035123420876,
+      "sealed_mean": 0.0580481261881074,
+      "unsealed_mean": -0.046197422208670756
+    }
+  }
+}

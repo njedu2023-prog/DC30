@@ -1,0 +1,290 @@
+{
+  "archive_sha256": "282843bf5dd846c7f5bcac363c8539d2b12591d204a5ac4c39443e2357ddd02a",
+  "source": "Original five-year offline archive; settled net return fields only.",
+  "method": "Two equal notional slots each signal day; confirmed nonfills carry zero. Only all-pool completely settled days shared by 10:00 and 13:01.",
+  "interval_method": "Descriptive circular moving block bootstrap, 20 dates per block, 20000 draws, seed 20261206. Does not adjust for clock selection.",
+  "units": "fraction, e.g. .01 = 1%",
+  "cost_per_buy": 0.0045,
+  "summaries": {
+    "full": {
+      "begin": "20220104",
+      "end": "20261202",
+      "days": 1190,
+      "seats": 2380,
+      "bought": 2354,
+      "cash": 26,
+      "positive": 1017,
+      "negative": 1337,
+      "flat_bought": 0,
+      "mean_daily_net": -0.0032164631235637917,
+      "ci95_daily": [
+        -0.00627976303678676,
+        -0.00024332573533343023
+      ],
+      "mean_on_closed": -0.0032519890544102908,
+      "mean_on_closed_before_fixed_charge": 0.0012480109455897089,
+      "win_fraction_of_closed": 0.4320305862361937,
+      "win_fraction_of_all": 0.4273109243697479,
+      "mean_winner": 0.053620053110662556,
+      "mean_loser": -0.04651217370802215,
+      "break_even_win_among_nonflat": 0.4645075335460628,
+      "break_even_win_among_closed": 0.4645075335460627,
+      "break_even_win_among_all": 0.45943308149892087,
+      "mean_daily_gross_before_fixed_charge": 0.001234377212570662,
+      "worst_bought": -0.6417549019607842,
+      "worst_day": -0.33540518171705597,
+      "loss_at_least_10pct": {
+        "trades": 121,
+        "share_of_closed": 0.0514018691588785,
+        "share_of_all_losing_amounts": 0.2768110010792696,
+        "contribution_to_mean_per_seat": -0.0072327662970578955
+      },
+      "loss_at_least_20pct": {
+        "trades": 12,
+        "share_of_closed": 0.005097706032285472,
+        "share_of_all_losing_amounts": 0.053010179367249666,
+        "contribution_to_mean_per_seat": -0.0013850975475452332
+      }
+    },
+    "2025_onward": {
+      "begin": "20250102",
+      "end": "20261202",
+      "days": 464,
+      "seats": 928,
+      "bought": 917,
+      "cash": 11,
+      "positive": 402,
+      "negative": 515,
+      "flat_bought": 0,
+      "mean_daily_net": -0.0014230696814069301,
+      "ci95_daily": [
+        -0.00539913902621368,
+        0.0024353226580439685
+      ],
+      "mean_on_closed": -0.0014401403100824772,
+      "mean_on_closed_before_fixed_charge": 0.0030598596899175223,
+      "win_fraction_of_closed": 0.43838604143947657,
+      "win_fraction_of_all": 0.4331896551724138,
+      "mean_winner": 0.05830215057935893,
+      "mean_loser": -0.04807392853834546,
+      "break_even_win_among_nonflat": 0.4519242383915278,
+      "break_even_win_among_closed": 0.4519242383915278,
+      "break_even_win_among_all": 0.44656737780714545,
+      "mean_daily_gross_before_fixed_charge": 0.00302358980135169,
+      "worst_bought": -0.6417549019607842,
+      "worst_day": -0.33540518171705597,
+      "loss_at_least_10pct": {
+        "trades": 53,
+        "share_of_closed": 0.05779716466739367,
+        "share_of_all_losing_amounts": 0.3091610487611001,
+        "contribution_to_mean_per_seat": -0.008248094692850483
+      },
+      "loss_at_least_20pct": {
+        "trades": 5,
+        "share_of_closed": 0.0054525627044711015,
+        "share_of_all_losing_amounts": 0.06565483876552271,
+        "contribution_to_mean_per_seat": -0.0017516026981792253
+      }
+    },
+    "2022": {
+      "begin": "20220104",
+      "end": "20221230",
+      "days": 242,
+      "seats": 484,
+      "bought": 478,
+      "cash": 6,
+      "positive": 202,
+      "negative": 276,
+      "flat_bought": 0,
+      "mean_daily_net": -0.006026738178552756,
+      "ci95_daily": [
+        -0.013722395080634093,
+        0.0009817343250928595
+      ],
+      "mean_on_closed": -0.006102387611756344,
+      "mean_on_closed_before_fixed_charge": -0.0016023876117563446,
+      "win_fraction_of_closed": 0.4225941422594142,
+      "win_fraction_of_all": 0.41735537190082644,
+      "mean_winner": 0.05477189306857233,
+      "mean_loser": -0.05065530318214182,
+      "break_even_win_among_nonflat": 0.48047662257544566,
+      "break_even_win_among_closed": 0.48047662257544566,
+      "break_even_win_among_all": 0.47452030080798147,
+      "mean_daily_gross_before_fixed_charge": -0.0015825233025196983,
+      "worst_bought": -0.23158618331053343,
+      "worst_day": -0.18978335185031592,
+      "loss_at_least_10pct": {
+        "trades": 34,
+        "share_of_closed": 0.07112970711297072,
+        "share_of_all_losing_amounts": 0.35372468567973475,
+        "contribution_to_mean_per_seat": -0.010217720268858843
+      },
+      "loss_at_least_20pct": {
+        "trades": 4,
+        "share_of_closed": 0.008368200836820083,
+        "share_of_all_losing_amounts": 0.06259683964018822,
+        "contribution_to_mean_per_seat": -0.0018081774415290718
+      }
+    },
+    "2023": {
+      "begin": "20230103",
+      "end": "20231229",
+      "days": 242,
+      "seats": 484,
+      "bought": 483,
+      "cash": 1,
+      "positive": 197,
+      "negative": 286,
+      "flat_bought": 0,
+      "mean_daily_net": -0.004824454538114897,
+      "ci95_daily": [
+        -0.009098522288298126,
+        -0.0001962299717795489
+      ],
+      "mean_on_closed": -0.004834443056827352,
+      "mean_on_closed_before_fixed_charge": -0.0003344430568273521,
+      "win_fraction_of_closed": 0.4078674948240166,
+      "win_fraction_of_all": 0.40702479338842973,
+      "mean_winner": 0.041656458467874795,
+      "mean_loser": -0.036857896204961355,
+      "break_even_win_among_nonflat": 0.46944149714463856,
+      "break_even_win_among_closed": 0.4694414971446385,
+      "break_even_win_among_all": 0.4684715766959926,
+      "mean_daily_gross_before_fixed_charge": -0.00033375205877605486,
+      "worst_bought": -0.1563876207199298,
+      "worst_day": -0.12365770609318999,
+      "loss_at_least_10pct": {
+        "trades": 11,
+        "share_of_closed": 0.022774327122153208,
+        "share_of_all_losing_amounts": 0.12706846412638728,
+        "contribution_to_mean_per_seat": -0.002767508700092049
+      },
+      "loss_at_least_20pct": {
+        "trades": 0,
+        "share_of_closed": 0.0,
+        "share_of_all_losing_amounts": -0.0,
+        "contribution_to_mean_per_seat": 0.0
+      }
+    },
+    "2024": {
+      "begin": "20240102",
+      "end": "20241231",
+      "days": 242,
+      "seats": 484,
+      "bought": 476,
+      "cash": 8,
+      "positive": 216,
+      "negative": 260,
+      "flat_bought": 0,
+      "mean_daily_net": -0.002236769204274893,
+      "ci95_daily": [
+        -0.010717214733621618,
+        0.006124239281006301
+      ],
+      "mean_on_closed": -0.0022743619640106043,
+      "mean_on_closed_before_fixed_charge": 0.0022256380359893953,
+      "win_fraction_of_closed": 0.453781512605042,
+      "win_fraction_of_all": 0.4462809917355372,
+      "mean_winner": 0.05474020723434524,
+      "mean_loser": -0.04964031175956775,
+      "break_even_win_among_nonflat": 0.475570654735512,
+      "break_even_win_among_closed": 0.47557065473551197,
+      "break_even_win_among_all": 0.4677099827564126,
+      "mean_daily_gross_before_fixed_charge": 0.0021888506304358507,
+      "worst_bought": -0.3359285714285715,
+      "worst_day": -0.17794461153738794,
+      "loss_at_least_10pct": {
+        "trades": 23,
+        "share_of_closed": 0.04831932773109244,
+        "share_of_all_losing_amounts": 0.2537408203268854,
+        "contribution_to_mean_per_seat": -0.0067663245683064355
+      },
+      "loss_at_least_20pct": {
+        "trades": 3,
+        "share_of_closed": 0.0063025210084033615,
+        "share_of_all_losing_amounts": 0.06166568362067474,
+        "contribution_to_mean_per_seat": -0.0016443945817092207
+      }
+    },
+    "2025": {
+      "begin": "20250102",
+      "end": "20251231",
+      "days": 243,
+      "seats": 486,
+      "bought": 480,
+      "cash": 6,
+      "positive": 200,
+      "negative": 280,
+      "flat_bought": 0,
+      "mean_daily_net": -0.00108878988360036,
+      "ci95_daily": [
+        -0.0061515231899830535,
+        0.0038398000385811938
+      ],
+      "mean_on_closed": -0.0011023997571453642,
+      "mean_on_closed_before_fixed_charge": 0.0033976002428546355,
+      "win_fraction_of_closed": 0.4166666666666667,
+      "win_fraction_of_all": 0.411522633744856,
+      "mean_winner": 0.05623204987437497,
+      "mean_loser": -0.04205557806537416,
+      "break_even_win_among_nonflat": 0.4278827248853179,
+      "break_even_win_among_closed": 0.4278827248853179,
+      "break_even_win_among_all": 0.4226002221089559,
+      "mean_daily_gross_before_fixed_charge": 0.0033556545608440834,
+      "worst_bought": -0.6417549019607842,
+      "worst_day": -0.33540518171705597,
+      "loss_at_least_10pct": {
+        "trades": 22,
+        "share_of_closed": 0.04583333333333333,
+        "share_of_all_losing_amounts": 0.2865358009654571,
+        "contribution_to_mean_per_seat": -0.006942633845447824
+      },
+      "loss_at_least_20pct": {
+        "trades": 3,
+        "share_of_closed": 0.00625,
+        "share_of_all_losing_amounts": 0.09320876159567955,
+        "contribution_to_mean_per_seat": -0.0022584064565965146
+      }
+    },
+    "2026": {
+      "begin": "20260105",
+      "end": "20261202",
+      "days": 221,
+      "seats": 442,
+      "bought": 437,
+      "cash": 5,
+      "positive": 202,
+      "negative": 235,
+      "flat_bought": 0,
+      "mean_daily_net": -0.001790626201167097,
+      "ci95_daily": [
+        -0.008234893144054914,
+        0.0043653281267950345
+      ],
+      "mean_on_closed": -0.0018111139151392593,
+      "mean_on_closed_before_fixed_charge": 0.0026888860848607405,
+      "win_fraction_of_closed": 0.4622425629290618,
+      "win_fraction_of_all": 0.45701357466063347,
+      "mean_winner": 0.060351755237758896,
+      "mean_loser": -0.05524472910188575,
+      "break_even_win_among_nonflat": 0.47791011480562107,
+      "break_even_win_among_closed": 0.47791011480562107,
+      "break_even_win_among_all": 0.47250389178745794,
+      "mean_daily_gross_before_fixed_charge": 0.0026584688214573377,
+      "worst_bought": -0.317,
+      "worst_day": -0.1585,
+      "loss_at_least_10pct": {
+        "trades": 31,
+        "share_of_closed": 0.07093821510297482,
+        "share_of_all_losing_amounts": 0.32968288756572967,
+        "contribution_to_mean_per_seat": -0.009683510918727614
+      },
+      "loss_at_least_20pct": {
+        "trades": 2,
+        "share_of_closed": 0.004576659038901602,
+        "share_of_all_losing_amounts": 0.0406625307093619,
+        "contribution_to_mean_per_seat": -0.0011943478868878166
+      }
+    }
+  }
+}

@@ -1,0 +1,8 @@
+{
+ "primary": "D full-pool selected top two, T open entry, T+1 13:01 exit, net of 0.45% round trip, nonfill zero, unknown excluded only with coverage disclosed",
+ "candidate":"Fixed two-branch score. Using the previous month's fully known T decisions, estimate P(fill) and P(T upper-limit close | fill) with the existing 20 D features and existing Ridge regularization .25, existing scaling and monthly maturity rule. Estimate mean verified 13:01 returns for filled sealed and unsealed paths separately with 40 equal-weight prior observations of the combined mean (same daily weights). No other parameter search.",
+ "contrast":"Single-source archived tech_10 ranks when available; same dates, same 13:01 exit labels. Also compare retargeted direct 13:01 ranking where available. Original ranking independent of the evaluation outcome. Common-day absolute net requires all selected slots of both arms known; equal weight per D, at most two slots; rank all stocks before looking at outcome.",
+ "test_window":"Signal dates 20261001 onward; expending monthly training only on outcomes revealed before the month's first signal date. Before October is development. The data period has been examined before; not a novel holdout. Output all tested models or label as unidentifiable.",
+ "no_auto_promotion":true,
+ "diagnostic":"Separately decompose previously authorized, completed five-year offline archived top2 results according to whether the *filled* stock closed limit-up on T; future status is for explanatory attribution only. No 5y offline data is input to the new candidate fit."
+}
