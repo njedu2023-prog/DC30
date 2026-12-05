@@ -42,7 +42,8 @@ def json_rows(path):
 def csv_rows(p,d):
     if not p.is_file():return {}
     out={}
-    with p.open(encoding='utf-8-sig',newline='') as f:
+    opener=gzip.open if p.suffix=='.gz' else open
+    with opener(p,'rt',encoding='utf-8-sig',newline='') as f:
         for r in csv.DictReader(f):
             c=r.get('ts_code')
             if r.get('trade_date')==d and c:out[c]=r if c not in out else None
@@ -57,11 +58,33 @@ def clone_match(v,r):
     return v and all(eq(v.get(k),r.get(k)) for k in ('open','high','low','close')) and eq(v.get('vol'),r.get('vol'),.011)
 
 
+def supplemental(part,d,table,provenance,group):
+    if part is None:return {}
+    paths=[p for p in (part/d/(table+'.csv.gz'),part/d/(table+'.csv')) if p.is_file()]
+    if len(paths)>1:raise ValueError('ambiguous supplemental source '+d+' '+table)
+    if not paths:return {}
+    p=paths[0];provenance[group+'_'+table].add(p)
+    return csv_rows(p,d)
+
+
+def checked_amount(v,r):
+    if not v or not clone_match(v,r):return None
+    if v.get('pre_close') not in (None,'') and not eq(v.get('pre_close'),r.get('pre_close')):return None
+    amt=positive(v.get('amount'));vol=positive(v.get('vol'))
+    if not amt or not vol:return None
+    # Supplied daily amount is in thousands of CNY and vol in lots of 100.
+    # Allow roundoff in vendor-aggregated VWAP but never accept incompatible units.
+    vwap=amt*10/vol
+    return amt if float(r['low'])-.021<=vwap<=float(r['high'])+.021 else None
+
+
 def checked_detail(v,row,cap):
     return v if (v and positive(row.get('close')) and positive(cap) and eq(row['close'],cap) and eq(v.get('close'),row['close'])) else {}
 
 
 def assemble(a):
+    sup=getattr(a,'supplement',None);local=getattr(a,'local_supplement',None)
+    if (sup or local) and a.out.resolve()==DEFAULT_OUT.resolve():raise ValueError('separate --out required for supplemented research')
     pool=defaultdict(dict)
     with gzip.open(a.pool,'rt',encoding='utf8') as f:
         for line in f:
@@ -96,6 +119,10 @@ def assemble(a):
             vintage=csv_rows(vdir/'daily.csv',d);basic=csv_rows(vdir/'daily_basic.csv',d) if is_event else {};vdet=csv_rows(vdir/'limit_list_d.csv',d) if is_event else {}
             for n,v in [('daily',vintage),('daily_basic',basic),('limit_list_d',vdet)]:
                 if v:srcpaths['upstream_D_vintage_'+n].add(vdir/(n+'.csv'))
+            extra=supplemental(sup,d,'daily',srcpaths,'offline_vendor')
+            extra_local=supplemental(local,d,'daily',srcpaths,'offline_local')
+            xbasic=supplemental(sup,d,'daily_basic',srcpaths,'offline_vendor') if is_event else {}
+            xdetail=supplemental(sup,d,'limit_list_d',srcpaths,'offline_vendor') if is_event else {}
             lpath=(a.base/'stk_limit' if is_event else a.warm_limits)/f'{d}.json.gz'
             caps={r['ts_code']:r['up_limit'] for r in json_rows(lpath)} if lpath.is_file() else {}
             if lpath.is_file():srcpaths['exchange_limits'].add(lpath)
@@ -109,6 +136,11 @@ def assemble(a):
                 if amt is None and dv and clone_match(dv,r):
                     amt=positive(dv.get('amount'));amt_from='upstream_D_vintage_daily' if amt else None
                 elif amt is None and dv:ct['vintage_OHLCV_mismatch_skipped']+=1
+                for arm,lookup in (('offline_vendor_daily',extra),('offline_local_daily',extra_local)):
+                    if amt is None and c in lookup:
+                        amt=checked_amount(lookup[c],r)
+                        if amt is None:ct[arm+'_crosscheck_skipped']+=1
+                        else:amt_from=arm
                 if amt is None and dt and positive(dt.get('amount')):
                     amt=float(dt['amount'])/1000.;amt_from='confirmed_limit_day_detail_amount_CNY_div_1000'
                 ct['history_amount_'+str(amt_from)]+=1
@@ -124,7 +156,18 @@ def assemble(a):
                 if bars[0]['trade_date']<sessions[0]:bars=[b for b in bars if b['trade_date']>=sessions[0]]
                 tk=compute_dclose(bars,d,sessions=sessions);r=bars[-1];ref=positive(r.get('pre_close'))
                 if not ref:raise ValueError(f'missing official D previous close for candidate {(d,c)}')
-                ff=make_f(r,ref,dt,basic.get(c) or {},tk);outf={k:ff[k] for k in BASE+TECH};found=[k for k,v in outf.items() if v is not None]
+                ff=make_f(r,ref,dt,basic.get(c) or {},tk)
+                xe=xdetail.get(c) or {};xe=checked_detail(xe,r,caps.get(c)) if (xe.get('limit_type') or xe.get('limit'))=='U' else {}
+                xb=xbasic.get(c) or {}
+                if xb.get('close') not in (None,'') and not eq(xb.get('close'),r.get('close')):xb={}
+                if xe or xb:
+                    fill=make_f(r,ref,xe,xb,tk)
+                    for k in ('opens','first','last','seal_ratio','turnover'):
+                        if ff[k] is None and fill[k] is not None:
+                            ff[k]=fill[k];ct['supplemented_'+k]+=1
+                    if ff['first'] is not None and ff['last'] is not None and ff['first']>ff['last']:
+                        raise ValueError(f'inconsistent merged event times {(d,c)}')
+                outf={k:ff[k] for k in BASE+TECH};found=[k for k,v in outf.items() if v is not None]
                 fc.update(found);yearly[d[:4]].update(found);yearly[d[:4]]['records']+=1;ct['candidate_amount_'+str(source)]+=1;ct['candidate_has_confirmed_limit_detail']+=bool(dt);ct['candidate_reference_adjustment_in_window']+=bool(tk['price_adjustments']);ct['candidate_bars_lt60']+=tk['price_bars']<60
                 record={'date':d,'ts_code':c,'name':pool[d][c],'f':outf,'volume_price_bars':tk['price_bars'],'amount_source':source,'large_order_net_volume':None}
                 out.write(json.dumps(record,ensure_ascii=False,separators=(',',':'),allow_nan=False)+'\n');done.add((d,c))
@@ -145,6 +188,11 @@ def assemble(a):
                'D vintage daily_basic turnover preferred if supplied, otherwise use that exact stock and date limit-list turnover. Historical confirmed event seal/count/times use recorded rows matching D close and actual upper limit. Missing source fields remain null.',
                'Other than these time-stamped upstream vintage daily.csv and event-day details, no full five-year market-wide daily amount archive verified in the examined local research caches. Historic raw data may include corrections; cannot establish the exact originally published D bytes for all years.',
                'No return labels, no ranking, no broker order and no market-data download were produced.'])
+    if sup or local:
+        audit['scope']='Explicitly authorized local-only five-year research with retrospective history supplements. No production inputs or predictions are updated.'
+        audit['rules'][2:]=['Daily amount precedence: raw bar, matching upstream vintage, verified offline vendor then verified local daily supplement (thousands CNY), verified limit-day amount (CNY/1000). Rolling amounts require continuous complete lookback. No synthetic amount.',
+            'Retain original event features; only fill missing event fields from verified date/code U-limit records matching official D cap and close, or matching daily_basic turnover. Unavailable history stays null.',
+            'Historical raw re-fetches may contain corrections. Original as-of publication bytes cannot be guaranteed for the full archive. No labels used to reconstruct features.']
     partial.replace(final);(a.out/'coverage.json').write_text(json.dumps(audit,ensure_ascii=False,indent=2,allow_nan=False)+'\n',encoding='utf8');print('COMPLETE',len(done),audit['nonnull_by_field'],flush=True)
 
 
@@ -152,6 +200,7 @@ def main():
     p=argparse.ArgumentParser(description=__doc__)
     args={'pool':ROOT/'研究结果/DC30原生首板样本-20261204/D日特征.jsonl.gz','base':Path('/private/tmp/a5limit'),'warm':Path('/private/tmp/dc30ridge/market/warm_ohlc'),'warm_limits':Path('/private/tmp/dc30ridge/market/warm_limit'),'pre_liq':Path('/private/tmp/dc30_rank5/pre/liquidity'),'liq':Path('/private/tmp/dc30ridge/liquidity'),'vintage':Path('/private/tmp/dc30-20view-vintage/data/raw'),'out':DEFAULT_OUT}
     for k,v in args.items():p.add_argument('--'+k.replace('_','-'),type=Path,default=v)
+    for k in ('supplement','local-supplement'):p.add_argument('--'+k,type=Path,default=None)
     assemble(p.parse_args())
 
 if __name__=='__main__':main()

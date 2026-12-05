@@ -1,0 +1,711 @@
+{
+  "window": [
+    "20211206",
+    "20261204"
+  ],
+  "scored_window": [
+    "20220104",
+    "20261204"
+  ],
+  "scored_dates": 1192,
+  "scored_candidates": 48884,
+  "coverage": {
+    "all": {
+      "rows": 49875,
+      "dates": 1212,
+      "old_complete_rows": 6996,
+      "old_complete_dates": 39,
+      "new_complete_rows": 47795,
+      "new_complete_dates": 356
+    },
+    "2021": {
+      "rows": 991,
+      "dates": 20,
+      "old_complete_rows": 0,
+      "old_complete_dates": 0,
+      "new_complete_rows": 938,
+      "new_complete_dates": 2
+    },
+    "2022": {
+      "rows": 10683,
+      "dates": 242,
+      "old_complete_rows": 0,
+      "old_complete_dates": 0,
+      "new_complete_rows": 10148,
+      "new_complete_dates": 39
+    },
+    "2023": {
+      "rows": 5911,
+      "dates": 242,
+      "old_complete_rows": 0,
+      "old_complete_dates": 0,
+      "new_complete_rows": 5659,
+      "new_complete_dates": 99
+    },
+    "2024": {
+      "rows": 10861,
+      "dates": 242,
+      "old_complete_rows": 0,
+      "old_complete_dates": 0,
+      "new_complete_rows": 10371,
+      "new_complete_dates": 106
+    },
+    "2025": {
+      "rows": 10173,
+      "dates": 243,
+      "old_complete_rows": 0,
+      "old_complete_dates": 0,
+      "new_complete_rows": 9856,
+      "new_complete_dates": 67
+    },
+    "2026": {
+      "rows": 11256,
+      "dates": 223,
+      "old_complete_rows": 6996,
+      "old_complete_dates": 39,
+      "new_complete_rows": 10823,
+      "new_complete_dates": 43
+    }
+  },
+  "missing_by_field": {
+    "d_gap": 0,
+    "opens": 523,
+    "first": 525,
+    "last": 587,
+    "seal_ratio": 584,
+    "turnover": 0,
+    "log_amount": 0,
+    "vol_ratio5": 147,
+    "vol_ratio20": 598,
+    "amount_ratio5": 147,
+    "amount_ratio20": 598,
+    "bias5": 114,
+    "bias10": 297,
+    "bias20": 573,
+    "bias30": 822,
+    "bias60": 1505,
+    "macd_dif_pct": 722,
+    "macd_dea_pct": 901,
+    "macd_hist_pct": 901,
+    "kdj_j": 260
+  },
+  "changed_feature_values": {
+    "log_amount": 21282,
+    "amount_ratio5": 40611,
+    "amount_ratio20": 42162,
+    "turnover": 510
+  },
+  "lost_nonnull_field_values": {},
+  "old_coverage": {
+    "d_gap": 49875,
+    "opens": 49352,
+    "first": 49350,
+    "last": 49288,
+    "seal_ratio": 49291,
+    "turnover": 49365,
+    "log_amount": 49364,
+    "vol_ratio5": 49728,
+    "vol_ratio20": 49277,
+    "amount_ratio5": 9162,
+    "amount_ratio20": 7169,
+    "bias5": 49761,
+    "bias10": 49578,
+    "bias20": 49302,
+    "bias30": 49053,
+    "bias60": 48370,
+    "macd_dif_pct": 49153,
+    "macd_dea_pct": 48974,
+    "macd_hist_pct": 48974,
+    "kdj_j": 49615
+  },
+  "new_coverage": {
+    "d_gap": 49875,
+    "opens": 49352,
+    "first": 49350,
+    "last": 49288,
+    "seal_ratio": 49291,
+    "turnover": 49875,
+    "log_amount": 49875,
+    "vol_ratio5": 49728,
+    "vol_ratio20": 49277,
+    "amount_ratio5": 49728,
+    "amount_ratio20": 49277,
+    "bias5": 49761,
+    "bias10": 49578,
+    "bias20": 49302,
+    "bias30": 49053,
+    "bias60": 48370,
+    "macd_dif_pct": 49153,
+    "macd_dea_pct": 48974,
+    "macd_hist_pct": 48974,
+    "kdj_j": 49615
+  },
+  "vendor": {
+    "start": "20211108",
+    "end": "20261204",
+    "expected_days": 1232,
+    "completed_days": 1232,
+    "rows": 3905127,
+    "prior_ohlcv_mismatch": 0,
+    "old_missing_from_new": 0,
+    "new_missing_from_old": 0,
+    "missing_or_zero_amount": 0,
+    "dates_and_sha256_digest": "b4460a65dbd1040703ca696fe921b634f68fbd8eebdd8fa2c62f233403ad2624"
+  },
+  "events": {
+    "targets": 587,
+    "days": 288,
+    "counts": {
+      "limit_list_d_raw": 23325,
+      "daily_basic_raw": 1225520,
+      "opens_missing_before": 523,
+      "first_missing_before": 525,
+      "last_missing_before": 587,
+      "seal_ratio_missing_before": 584,
+      "turnover_missing_before": 510,
+      "turnover_available_after": 510,
+      "recovered_daily_basic": 510,
+      "limit_list_ths_raw": 18581
+    }
+  },
+  "old": {
+    "account": {
+      "first": "20220104",
+      "last": "20261204",
+      "bars": 1192,
+      "start_nav": 1.0,
+      "end_nav": 0.04255505350250158,
+      "known_marks": 1192,
+      "return": -0.9574449464974985,
+      "max_drawdown": 0.9638706475425832,
+      "drawdown_peak": "20220104",
+      "drawdown_trough": "20260728",
+      "complete_marks": true
+    },
+    "yearly": {
+      "2022": {
+        "first": "20220104",
+        "last": "20221230",
+        "bars": 242,
+        "start_nav": 1.0,
+        "end_nav": 0.3453745126691618,
+        "known_marks": 242,
+        "return": -0.6546254873308381,
+        "max_drawdown": 0.6761065675661455,
+        "drawdown_peak": "20220104",
+        "drawdown_trough": "20221101",
+        "complete_marks": true
+      },
+      "2023": {
+        "first": "20230103",
+        "last": "20231229",
+        "bars": 242,
+        "start_nav": 0.3453745126691618,
+        "end_nav": 0.19967766633244452,
+        "known_marks": 242,
+        "return": -0.42185176089204346,
+        "max_drawdown": 0.4969070185815435,
+        "drawdown_peak": "20230420",
+        "drawdown_trough": "20231215",
+        "complete_marks": true
+      },
+      "2024": {
+        "first": "20240102",
+        "last": "20241231",
+        "bars": 242,
+        "start_nav": 0.19967766633244452,
+        "end_nav": 0.11345842809780157,
+        "known_marks": 242,
+        "return": -0.43179209682416875,
+        "max_drawdown": 0.49711713380134925,
+        "drawdown_peak": "20240116",
+        "drawdown_trough": "20240920",
+        "complete_marks": true
+      },
+      "2025": {
+        "first": "20250102",
+        "last": "20251231",
+        "bars": 243,
+        "start_nav": 0.11345842809780157,
+        "end_nav": 0.04414362764974476,
+        "known_marks": 243,
+        "return": -0.6109268532110035,
+        "max_drawdown": 0.6567739017947374,
+        "drawdown_peak": "20250207",
+        "drawdown_trough": "20251231",
+        "complete_marks": true
+      },
+      "2026": {
+        "first": "20260105",
+        "last": "20261204",
+        "bars": 223,
+        "start_nav": 0.04414362764974476,
+        "end_nav": 0.04255505350250158,
+        "known_marks": 223,
+        "return": -0.03598648846550723,
+        "max_drawdown": 0.3615678912196073,
+        "drawdown_peak": "20260617",
+        "drawdown_trough": "20260728",
+        "complete_marks": true
+      }
+    },
+    "top2": {
+      "seats": 2384,
+      "closed": 2356,
+      "nonfills": 24,
+      "unknown": 4,
+      "winning_trades": 972,
+      "closed_win_rate": 0.41256366723259763,
+      "closed_mean": -0.004640261087995043,
+      "mean_known_seat": -0.004593468539208539,
+      "worst_trade": -0.6417549019607842
+    },
+    "vs_pool": {
+      "days": 1190,
+      "tech": -0.00459346853920854,
+      "peer": -0.009069414741661319,
+      "mean_difference": 0.00447594620245278,
+      "wins": 619
+    }
+  },
+  "new": {
+    "account": {
+      "first": "20220104",
+      "last": "20261204",
+      "bars": 1192,
+      "start_nav": 1.0,
+      "end_nav": 0.031199993501404358,
+      "known_marks": 1192,
+      "return": -0.9688000064985957,
+      "max_drawdown": 0.9705348805969594,
+      "drawdown_peak": "20220104",
+      "drawdown_trough": "20261027",
+      "complete_marks": true
+    },
+    "yearly": {
+      "2022": {
+        "first": "20220104",
+        "last": "20221230",
+        "bars": 242,
+        "start_nav": 1.0,
+        "end_nav": 0.296802071806372,
+        "known_marks": 242,
+        "return": -0.703197928193628,
+        "max_drawdown": 0.7220871813387302,
+        "drawdown_peak": "20220104",
+        "drawdown_trough": "20221025",
+        "complete_marks": true
+      },
+      "2023": {
+        "first": "20230103",
+        "last": "20231229",
+        "bars": 242,
+        "start_nav": 0.296802071806372,
+        "end_nav": 0.161708970312876,
+        "known_marks": 242,
+        "return": -0.45516225904793606,
+        "max_drawdown": 0.5030463780221559,
+        "drawdown_peak": "20230116",
+        "drawdown_trough": "20231215",
+        "complete_marks": true
+      },
+      "2024": {
+        "first": "20240102",
+        "last": "20241231",
+        "bars": 242,
+        "start_nav": 0.161708970312876,
+        "end_nav": 0.09279089189863947,
+        "known_marks": 242,
+        "return": -0.42618587132731844,
+        "max_drawdown": 0.4931869934030564,
+        "drawdown_peak": "20240116",
+        "drawdown_trough": "20240920",
+        "complete_marks": true
+      },
+      "2025": {
+        "first": "20250102",
+        "last": "20251231",
+        "bars": 243,
+        "start_nav": 0.09279089189863947,
+        "end_nav": 0.03944043030905033,
+        "known_marks": 243,
+        "return": -0.5749536457507785,
+        "max_drawdown": 0.6094058481577703,
+        "drawdown_peak": "20250207",
+        "drawdown_trough": "20251231",
+        "complete_marks": true
+      },
+      "2026": {
+        "first": "20260105",
+        "last": "20261204",
+        "bars": 223,
+        "start_nav": 0.03944043030905033,
+        "end_nav": 0.031199993501404358,
+        "known_marks": 223,
+        "return": -0.20893374496867634,
+        "max_drawdown": 0.33088608563845623,
+        "drawdown_peak": "20260617",
+        "drawdown_trough": "20261027",
+        "complete_marks": true
+      }
+    },
+    "top2": {
+      "seats": 2384,
+      "closed": 2354,
+      "nonfills": 26,
+      "unknown": 4,
+      "winning_trades": 971,
+      "closed_win_rate": 0.4124893797790994,
+      "closed_mean": -0.004911283795025333,
+      "mean_known_seat": -0.004857631114911611,
+      "worst_trade": -0.6417549019607842
+    },
+    "strict": {
+      "seats": 2384,
+      "closed": 2341,
+      "nonfills": 26,
+      "unknown": 17,
+      "winning_trades": 971,
+      "closed_win_rate": 0.41478000854335756,
+      "closed_mean": -0.003618042460879618,
+      "mean_known_seat": -0.0035783005496067537,
+      "worst_trade": -0.23158618331053343
+    },
+    "delayed_seats": 13,
+    "open_positions": 2,
+    "vs_pool": {
+      "days": 1190,
+      "tech": -0.004857631114911611,
+      "peer": -0.009069414741661319,
+      "mean_difference": 0.004211783626749709,
+      "wins": 615
+    },
+    "by_rank": {
+      "1": {
+        "seats": 1192,
+        "closed": 1176,
+        "nonfills": 14,
+        "unknown": 2,
+        "winning_trades": 495,
+        "closed_win_rate": 0.42091836734693877,
+        "closed_mean": -0.003319712128226648,
+        "mean_known_seat": -0.0032806566914239813,
+        "worst_trade": -0.6417549019607842,
+        "median_closed": -0.008483627109095723
+      },
+      "2": {
+        "seats": 1192,
+        "closed": 1178,
+        "nonfills": 12,
+        "unknown": 2,
+        "winning_trades": 476,
+        "closed_win_rate": 0.40407470288624786,
+        "closed_mean": -0.006500153302797195,
+        "mean_known_seat": -0.0064346055383992405,
+        "worst_trade": -0.3359285714285715,
+        "median_closed": -0.012146586991118254
+      },
+      "3": {
+        "seats": 1192,
+        "closed": 1173,
+        "nonfills": 17,
+        "unknown": 2,
+        "winning_trades": 509,
+        "closed_win_rate": 0.4339300937766411,
+        "closed_mean": -0.002077158953969409,
+        "mean_known_seat": -0.002047485254626989,
+        "worst_trade": -0.231423076923077,
+        "median_closed": -0.0072367268746579795
+      },
+      "4": {
+        "seats": 1192,
+        "closed": 1178,
+        "nonfills": 12,
+        "unknown": 2,
+        "winning_trades": 509,
+        "closed_win_rate": 0.43208828522920206,
+        "closed_mean": -0.00048083326280821086,
+        "mean_known_seat": -0.00047598452402359024,
+        "worst_trade": -0.2251896551724138,
+        "median_closed": -0.008832339709088862
+      },
+      "5": {
+        "seats": 1192,
+        "closed": 1170,
+        "nonfills": 20,
+        "unknown": 2,
+        "winning_trades": 463,
+        "closed_win_rate": 0.3957264957264957,
+        "closed_mean": -0.0029755015300318905,
+        "mean_known_seat": -0.002925493100955724,
+        "worst_trade": -0.26821362348699457,
+        "median_closed": -0.012613890717577344
+      },
+      "6": {
+        "seats": 1192,
+        "closed": 1168,
+        "nonfills": 22,
+        "unknown": 2,
+        "winning_trades": 475,
+        "closed_win_rate": 0.4066780821917808,
+        "closed_mean": -0.004911760946477015,
+        "mean_known_seat": -0.004820955281920297,
+        "worst_trade": -0.20676415094339623,
+        "median_closed": -0.011674695740365112
+      },
+      "7": {
+        "seats": 1192,
+        "closed": 1156,
+        "nonfills": 34,
+        "unknown": 2,
+        "winning_trades": 473,
+        "closed_win_rate": 0.4091695501730104,
+        "closed_mean": -0.004632613257897144,
+        "mean_known_seat": -0.004500252879100082,
+        "worst_trade": -0.27053982300884954,
+        "median_closed": -0.012420911066706671
+      },
+      "8": {
+        "seats": 1192,
+        "closed": 1161,
+        "nonfills": 29,
+        "unknown": 2,
+        "winning_trades": 495,
+        "closed_win_rate": 0.4263565891472868,
+        "closed_mean": -0.0018064202289892243,
+        "mean_known_seat": -0.0017623982234088145,
+        "worst_trade": -0.250876811594203,
+        "median_closed": -0.011064551422319487
+      },
+      "9": {
+        "seats": 1190,
+        "closed": 1157,
+        "nonfills": 31,
+        "unknown": 2,
+        "winning_trades": 489,
+        "closed_win_rate": 0.4226447709593777,
+        "closed_mean": -0.0035720003062415387,
+        "mean_known_seat": -0.003478791544041633,
+        "worst_trade": -0.2877744405182568,
+        "median_closed": -0.01026923076923086
+      },
+      "10": {
+        "seats": 1184,
+        "closed": 1146,
+        "nonfills": 36,
+        "unknown": 2,
+        "winning_trades": 470,
+        "closed_win_rate": 0.41012216404886565,
+        "closed_mean": -0.006004940737494343,
+        "mean_known_seat": -0.005822049141428525,
+        "worst_trade": -0.22861764705882354,
+        "median_closed": -0.012344080488059624
+      }
+    }
+  },
+  "features_sha256": "3440f9c06dd91f3fd5a895923c09b9b0d8f75e1f7f7b51b8ec733eb26d986ce6",
+  "labels_sha256": "5c01357ba963b22213ffe1d297435d1c7be350e8b5dea976bcd7447a9c889fbf",
+  "current_fit": {
+    "promotion": {
+      "observations": 49746,
+      "dates": 1211,
+      "first_signal": "20211206",
+      "last_signal": "20261203",
+      "last_label_available": "20261204"
+    },
+    "fill": {
+      "observations": 49852,
+      "dates": 1211,
+      "first_signal": "20211206",
+      "last_signal": "20261203",
+      "last_label_available": "20261204"
+    },
+    "profit_if_filled": {
+      "observations": 46036,
+      "dates": 1210,
+      "first_signal": "20211206",
+      "last_signal": "20261202",
+      "last_label_available": "20261204"
+    }
+  },
+  "paired_old_new": {
+    "ranking_changes": {
+      "scored_days": 1192,
+      "profit_full_order_changed": 1045,
+      "promotion_full_order_changed": 843,
+      "top2_order_changed": 119,
+      "top2_membership_changed": 71,
+      "top10_order_changed": 705,
+      "top10_membership_changed": 201
+    },
+    "equal_top2": {
+      "nominal_slots": 2,
+      "scored_days": 1192,
+      "rank_present_days": 1192,
+      "matured_rank_present_days": 1190,
+      "changed_membership_days": 71,
+      "changed_immature_days": 0,
+      "changed_unknown_among_matured": 0,
+      "paired_changed_days": 71,
+      "paired_replaced_stocks_per_version": 72,
+      "removed_old_mean_per_replaced_stock": -0.004349817410326555,
+      "added_new_mean_per_replaced_stock": -0.013081858107178103,
+      "delta_per_replaced_stock": -0.008732040696851549,
+      "delta_per_nominal_seat_on_changed_days": -0.0044275135927697995,
+      "changed_day_win_tie_loss": {
+        "wins": 34,
+        "ties": 0,
+        "losses": 37
+      },
+      "all_distinguishable_days": 1190,
+      "delta_per_nominal_seat_all_distinguishable_days": -0.00026416257570307204,
+      "both_whole_baskets_known_days": 1190,
+      "old_whole_basket_mean": -0.00459346853920854,
+      "new_whole_basket_mean": -0.004857631114911611,
+      "ci95": {
+        "changed_days": {
+          "low": -0.015486932933290601,
+          "high": 0.005813738124024054,
+          "valid_replicates": 5000
+        },
+        "all_distinguishable_days": {
+          "low": -0.0009580375128515714,
+          "high": 0.0003384884952923314,
+          "valid_replicates": 5000
+        },
+        "per_replaced_stock": {
+          "low": -0.0303638016900904,
+          "high": 0.011532430308479334,
+          "valid_replicates": 5000
+        }
+      }
+    },
+    "bootstrap": "5000 次配对循环移动块自助法，块长 20 个连续已打分 D，固定种子 20261206。每次连同无换股、待结及不可比日一起抽样，再按相同规则计算分子与分母。区间为 2.5% 与 97.5% 分位，未校正多重比较。总体与各年度分别在相应已打分日期内抽样，各席位均给区间。"
+  },
+  "complete_cases_only_fit": {
+    "rule": "20/20 known, all candidates scored and evaluated",
+    "account": {
+      "first": "20220104",
+      "last": "20261204",
+      "bars": 1192,
+      "start_nav": 1.0,
+      "end_nav": 0.041409822241827335,
+      "known_marks": 1192,
+      "return": -0.9585901777581727,
+      "max_drawdown": 0.960570113536185,
+      "drawdown_peak": "20220106",
+      "drawdown_trough": "20261027",
+      "complete_marks": true
+    },
+    "yearly": {
+      "2022": {
+        "first": "20220104",
+        "last": "20221230",
+        "bars": 242,
+        "start_nav": 1.0,
+        "end_nav": 0.3980618020684757,
+        "known_marks": 242,
+        "return": -0.6019381979315244,
+        "max_drawdown": 0.6764964767607711,
+        "drawdown_peak": "20220106",
+        "drawdown_trough": "20221101",
+        "complete_marks": true
+      },
+      "2023": {
+        "first": "20230103",
+        "last": "20231229",
+        "bars": 242,
+        "start_nav": 0.3980618020684757,
+        "end_nav": 0.22963377453559147,
+        "known_marks": 242,
+        "return": -0.42312029603863066,
+        "max_drawdown": 0.5134632423338832,
+        "drawdown_peak": "20230117",
+        "drawdown_trough": "20231205",
+        "complete_marks": true
+      },
+      "2024": {
+        "first": "20240102",
+        "last": "20241231",
+        "bars": 242,
+        "start_nav": 0.22963377453559147,
+        "end_nav": 0.11940031923499123,
+        "known_marks": 242,
+        "return": -0.4800402533274343,
+        "max_drawdown": 0.5277898424333654,
+        "drawdown_peak": "20240116",
+        "drawdown_trough": "20240920",
+        "complete_marks": true
+      },
+      "2025": {
+        "first": "20250102",
+        "last": "20251231",
+        "bars": 243,
+        "start_nav": 0.11940031923499123,
+        "end_nav": 0.05913336129060129,
+        "known_marks": 243,
+        "return": -0.5047470419721308,
+        "max_drawdown": 0.5943058143209229,
+        "drawdown_peak": "20250207",
+        "drawdown_trough": "20251121",
+        "complete_marks": true
+      },
+      "2026": {
+        "first": "20260105",
+        "last": "20261204",
+        "bars": 223,
+        "start_nav": 0.05913336129060129,
+        "end_nav": 0.041409822241827335,
+        "known_marks": 223,
+        "return": -0.29972148820822997,
+        "max_drawdown": 0.3175212585901821,
+        "drawdown_peak": "20260302",
+        "drawdown_trough": "20261027",
+        "complete_marks": true
+      }
+    },
+    "top2": {
+      "seats": 2384,
+      "closed": 2354,
+      "nonfills": 26,
+      "unknown": 4,
+      "winning_trades": 980,
+      "closed_win_rate": 0.4163126593033135,
+      "closed_mean": -0.004161398946986373,
+      "mean_known_seat": -0.004115938286220975,
+      "worst_trade": -0.6417549019607842
+    },
+    "vs_pool": {
+      "days": 1190,
+      "tech": -0.004115938286220976,
+      "peer": -0.009069414741661319,
+      "mean_difference": 0.004953476455440343,
+      "wins": 620
+    },
+    "profit_fit_n": 44174,
+    "primary_rank1_2": {
+      "1": {
+        "seats": 1192,
+        "closed": 1176,
+        "nonfills": 14,
+        "unknown": 2,
+        "winning_trades": 499,
+        "closed_win_rate": 0.42431972789115646,
+        "closed_mean": -0.00223105300067075,
+        "mean_known_seat": -0.0022048053183099177,
+        "worst_trade": -0.6417549019607842
+      },
+      "2": {
+        "seats": 1192,
+        "closed": 1178,
+        "nonfills": 12,
+        "unknown": 2,
+        "winning_trades": 481,
+        "closed_win_rate": 0.4083191850594228,
+        "closed_mean": -0.006088467565719117,
+        "mean_known_seat": -0.006027071254132033,
+        "worst_trade": -0.3359285714285715
+      }
+    }
+  }
+}

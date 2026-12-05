@@ -112,10 +112,24 @@ def matched_days(daily,peer,arm="tech"):
                 mean_difference=avg([a-b for a,b in paired]),wins=sum(a>b+1e-12 for a,b in paired))
 
 
+def complete_training_view(rows):
+    # Full D cross sections are unchanged, including in the training-period design matrix.
+    # Hide immature/absent-feature rows' labels from the experiment; score and evaluate
+    # the entire roster against untouched outcomes. Do not mutate original nested objects.
+    view=[]
+    for r in rows:
+        if all(r['f'].get(k) is not None and math.isfinite(r['f'][k]) for k in model.FEATURES):
+            view.append(r)
+        else:
+            view.append({**r,'promoted':None,'aux_net':None,'outcome':{**r['outcome'],'filled':None,'slot_return':None,'status':'EXCLUDED_FROM_FIT'}})
+    return view
+
+
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     for name in ["features","outcomes","out"]:
         p.add_argument("--"+name,type=Path,required=True)
+    p.add_argument("--train-complete-only",action="store_true",help="Fit only on 20/20 observed rows, continue scoring and evaluating every candidate")
     a=p.parse_args();a.out.mkdir(exist_ok=True,parents=True)
     F=load_rows(a.features);O=load_rows(a.outcomes)
     if set(F)!=set(O):
@@ -124,7 +138,7 @@ def main():
     for r in rows:
         if set(model.FEATURES)-r["f"].keys():raise ValueError("missing column")
     with threadpool_limits(limits=1):
-        ranks,folds=model.scoring(rows)
+        ranks,folds=model.scoring(complete_training_view(rows) if a.train_complete_only else rows)
     schedule,eventual,ranks_full,daily,per_rank,realized_by_rank=compare(ranks,{(r["date"],r["ts_code"]):r for r in rows})
     write_lines(a.out/"schedule.jsonl",schedule)
     write_lines(a.out/"schedule-actual-exit.jsonl",eventual)
@@ -147,6 +161,7 @@ def main():
         take=[d for d in daily if d["D"][:4]==year]
         result["year_of_signal"][year]=dict(signal_days=len(take),strict=summary([s for d in schedule if d["D"].startswith(year) for s in d["seats"]]),
                                               versus_same_day_all=matched_days(take,"pool"),eventual_versus_pool=matched_days(take,"actual_pool","actual_exit"))
+    if a.train_complete_only:result["training_subset"]="20/20 known, all candidates scored and evaluated"
     dump(a.out/"backtest.json",result)
     print(scored[0],scored[-1],len(scored),result["strict_top2"],flush=True)
 
