@@ -12,6 +12,7 @@ from .gate_v2 import _read
 from .models import day,quarter
 from .profit_v2 import infer_day
 from .score_day import infer
+from .exit_policy import planned_exit_fields
 from .shadow_v2 import _digest,settle,write_once
 
 CST=timezone(timedelta(hours=8))
@@ -52,7 +53,7 @@ def make_list(d,sessions,pool,rows,v1,v2,clock=None):
     for k,r in enumerate(results,1):
         r.update(profit_rank=k,selected_for_research=(k<=2 and r['order_score']>0))
     return dict(schema='dc30-exit-list-v1',mode='RESEARCH_ONLY',method='fixed_50_50_positive_top2',
-                default_model_changed=False,signal_date=d,planned_entry=t,planned_exit=u,pool_size=len(codes),
+                default_model_changed=False,signal_date=d,planned_entry=t,planned_exit=u,**planned_exit_fields(u),pool_size=len(codes),
                 roundtrip_cost_fraction=.0045,selected_count=sum(r['selected_for_research'] for r in results),
                 created_at=stamp.isoformat(timespec='seconds'),timing='CAPTURED_BEFORE_ENTRY' if local<t+'0915' else 'HISTORICAL_REPLAY',
                 latest_training_labels=[v1['latest_training_label'],v2['latest_training_label']],

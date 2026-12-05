@@ -45,3 +45,18 @@ class RankTest(unittest.TestCase):
         self.assertEqual(m.ret(r,'aux'),0)
     def test_forbid_label_timestamp_leak(self):
         with self.assertRaises(ValueError):m.scoring([row('20260106','A',1,'20260106')])
+
+    def test_afternoon_comparison_does_not_rebrand_legacy_weights(self):
+        rows=[]
+        for n in list(range(22))+[32,34]:
+            d=dt.date(2026,1,1)+dt.timedelta(days=n);fmt=lambda n:(d+dt.timedelta(days=n)).strftime('%Y%m%d')
+            for j in range(3):
+                r=row(fmt(0),str(j),float(j),fmt(2));r['outcome'].update(planned_exit_clock='13:01',T=fmt(1),U=fmt(2),exit_date=fmt(2),exit_bar_end='13:02:00')
+                rows.append(r)
+        out,fold=m.scoring(rows,clock='13:01')
+        self.assertIn('tech_1301',fold['202602']['training']);self.assertNotIn('tech_10',fold['202602']['training'])
+        scores=next(iter(out.values()));self.assertEqual(sorted(z['tech_1301_rank'] for z in scores),[1,2,3])
+        self.assertEqual(m.evaluate(out,rows,clock='13:01')['1301']['universe'],6)
+        with self.assertRaisesRegex(ValueError,'does not match'):m.scoring(rows,clock='10:00')
+        rows[0]['outcome']['exit_bar_end']='10:01:00'
+        with self.assertRaisesRegex(ValueError,'execution evidence'):m.scoring(rows,clock='13:01')

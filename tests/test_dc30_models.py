@@ -89,4 +89,14 @@ class ModelTests(unittest.TestCase):
         self.assertTrue(any(x['candidate_top10'] for x in p))
         self.assertFalse(any(x['execution_status']=='TRADE' for x in p))
         self.assertTrue(any(x['execution_status']=='NO_TRADE_NONPOSITIVE' for x in p))
+    def test_afternoon_target_requires_matching_evidence_and_mature_dates(self):
+        x=deepcopy(next(r for r in self.rows if r['fill_label']==1))
+        x.update(planned_exit_clock='13:01',U=x['exit_date'],exit_bar_end='13:02:00')
+        y=prepare([x],NAMES,day('20261207'))
+        self.assertEqual(y['r'][0],x['net_return'])
+        with self.assertRaisesRegex(ValueError,'execution evidence'):
+            prepare([dict(x,exit_bar_end='13:01:00')],NAMES,day('20261207'))
+        with self.assertRaisesRegex(ValueError,'matching planned_exit_clock'):
+            prepare([dict(x,planned_exit_clock='10:00')],NAMES,day('20261207'))
+        self.assertTrue(np.isnan(prepare([x],NAMES,day(x['fill_known_date']),profit_target_clock='13:01')['r'][0]))
 if __name__=='__main__':unittest.main()

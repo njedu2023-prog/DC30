@@ -39,8 +39,8 @@ class Panel(unittest.TestCase):
         with p.open('w',newline='',encoding='utf-8-sig') as f:
             w=csv.DictWriter(f,fieldnames=list(rs[0]));w.writeheader();w.writerows(rs)
         _daily_file.cache_clear()
-    def runpanel(self):
-        o=self.root/'panel.gz';a=build_panel(self.root,o,self.root/'a.json',start='20261202',end='20261202')
+    def runpanel(self,**kw):
+        o=self.root/'panel.gz';a=build_panel(self.root,o,self.root/'a.json',start='20261202',end='20261202',**kw)
         with gzip.open(o,'rt') as f:
             return a,{r['ts_code']:r for r in map(json.loads,f)}
     def test_full_pool_with_known_nonfill_and_independent_aux(self):
@@ -56,6 +56,17 @@ class Panel(unittest.TestCase):
         self.assertEqual(coverage['T_bought_but_exit_unknown']['all_rows'],1);self.assertEqual(coverage['confirmed_T_nonfills']['all_rows'],1)
         self.assertTrue(audit['dates']['20261202']['pool_complete_under_snapshots'])
         self.assertEqual(audit['counts']['absent_from_confirming_limit_list'],1)
+    def test_panel_labels_clock_identity_and_audit(self):
+        c=self.cs[0];u=self.days[-1]
+        bars=[dict(ts_code=c,trade_time='2026-12-04 '+t,open=10.6,high=10.6,low=10.6,close=10.6,vol=2)
+              for t in ['10:01:00','13:02:00']]
+        self.w(u,'minute/1min/'+c+'.csv',bars)
+        for mode,clk,end in [(None,'13:01','13:02'),('10:00','10:00','10:01'),('by-exit-date','10:00','10:01')]:
+            audit,rows=self.runpanel(**({'exit_clock':mode} if mode else {}));o=rows[c]['outcome']
+            self.assertEqual(audit['exit_clock'],mode or '13:01')
+            self.assertTrue(all(r['outcome']['planned_exit_clock']==clk for r in rows.values()))
+            self.assertEqual((o['exit_time'],o['first_exit_bar_end']),(end+':00',end))
+            self.assertEqual(audit['u_close_limit_coverage_bias']['verified_'+clk.replace(':','')+'_exits']['all_rows'],1)
     def test_absent_prev_not_known_unsealed(self):
         p=self.raw/'2026'/'20261201'/'daily.csv'
         with p.open(encoding='utf-8-sig') as f:r=list(csv.DictReader(f))[1:]

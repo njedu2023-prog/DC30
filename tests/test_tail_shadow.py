@@ -39,7 +39,7 @@ class TestTailShadow(unittest.TestCase):
     def test_immutable_base_and_same_ledger_for_both(self):
         orig=copy.deepcopy(self.base)
         f=self.result();self.assertEqual(orig,self.base)
-        events=[dict(date='20261204',T='20261207',U='20261208',ts_code=c,fill_label=1,fill_known_date='20261207',exit_date='20261208',net_return=p) for c,p in [('A',-.11),('B',.03)]]
+        events=[dict(date='20261204',T='20261207',U='20261208',ts_code=c,fill_label=1,fill_known_date='20261207',exit_date='20261208',planned_exit_clock='13:01',exit_bar_end='13:02:00',net_return=p) for c,p in [('A',-.11),('B',.03)]]
         r=settle_pair(f,events,'20261207')
         self.assertEqual([0,0],[v['known_slots'] for v in r['arms'].values()])
         r=settle_pair(f,events,'20261208')

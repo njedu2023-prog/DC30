@@ -1,16 +1,24 @@
 """Price a D-day list from the pinned a-share-top3-data tree, without network access.
 
 slot_return is decimal net on equal notional. An unknown return is always None.
-10:00 is an instruction time: the first eligible bar has an END stamp of 10:01.
+The scheduled exit is an instruction time. At 13:01 the first eligible bar ends at 13:02.
 A sparse source must never advance the clock over an unobserved sell opportunity.
 """
 import csv
 import math
+import sys
 from datetime import date, datetime, timedelta
 from functools import lru_cache
 from pathlib import Path
 
+src = str(Path(__file__).resolve().parents[1] / 'src')
+if src not in sys.path:
+    sys.path.insert(0, src)
+from dc30.exit_policy import CURRENT_EXIT_CLOCK, LEGACY_EXIT_CLOCK, TIMEZONE, first_bar_end, policy_for_exit_date
+
 COST = .0045
+DATED_POLICY = 'by-exit-date'
+EXIT_POLICIES = (CURRENT_EXIT_CLOCK, LEGACY_EXIT_CLOCK, DATED_POLICY)
 
 
 def _num(v):
@@ -104,10 +112,19 @@ def _next(ds, d, allow_calendar_gaps):
     return n
 
 
-def _sell_grid():
-    for a,b in [(601,690),(781,900)]:  # 10:01..11:30 and 13:01..15:00
-        for m in range(a,b+1):
-            yield f'{m//60:02}:{m%60:02}:00'
+def _sell_grid(clock=CURRENT_EXIT_CLOCK):
+    first = first_bar_end(clock)
+    # Frozen morning research treated each provider timestamp up to 15:00 as
+    # a minute-open proxy. Preserve that exact historical replay when requested.
+    legacy = clock == LEGACY_EXIT_CLOCK
+    for a, b in ((571, 690), (781, 900 if legacy else 897)):
+        for m in range(a, b+1):
+            tm = f'{m//60:02}:{m%60:02}'
+            if tm >= first:
+                yield tm + ':00'
+    if not legacy:
+        # 14:57–15:00 is one closing auction. Its confirmed match is at 15:00.
+        yield '15:00:00'
 
 
 def _bars(path, d, code):
@@ -130,7 +147,7 @@ def _between(x, lo, hi):
 
 
 def label_day(repo_root, D, codes, *, calendar=None, cost=COST, asof=None,
-              calendar_verified=False):
+              calendar_verified=False, exit_clock=CURRENT_EXIT_CLOCK):
     """Return {ts_code: outcome} for every input code, without censoring failures.
 
     Accept the checkout root or its data/raw/ directory. The optional calendar
@@ -144,6 +161,8 @@ def label_day(repo_root, D, codes, *, calendar=None, cost=COST, asof=None,
     If no sell opportunity is verifiable through U, return unknown, do not
     assume an overnight sale or a particular price.
     """
+    if exit_clock not in EXIT_POLICIES:
+        raise ValueError('unknown DC30 exit policy: ' + str(exit_clock))
     root = _raw(repo_root)
     if not (0 <= cost < 1):
         raise ValueError('invalid round-trip cost')
@@ -153,6 +172,11 @@ def label_day(repo_root, D, codes, *, calendar=None, cost=COST, asof=None,
     ds = sorted(set(map(str,calendar))) if calendar is not None else _calendar(root)
     T = _next(ds, D, calendar_verified)
     U = _next(ds, T, calendar_verified)
+    # Fixed clock = homogeneous labels for retraining; dated policy = ledger.
+    # Without U a dated instruction is still unknown and no sale may settle.
+    clock = ((policy_for_exit_date(U) if U else None)
+             if exit_clock == DATED_POLICY else exit_clock)
+    first = first_bar_end(clock) if clock else None
     def file(d,f):
         if d is None or (asof and d>str(asof)):
             return {}
@@ -163,7 +187,8 @@ def label_day(repo_root, D, codes, *, calendar=None, cost=COST, asof=None,
     for code in codes:
         o = dict(date=D,ts_code=code,T=T,U=U,status='T_DATE_UNKNOWN',known_date=None,
                  slot_return=None,net_return=None,gross_return=None,filled=None,entry_price=None,exit_price=None,
-                 exit_date=None,exit_time=None,reference_multiplier=None,reference_origin=None)
+                 exit_date=None,exit_time=None,exit_bar_end=None,planned_exit_clock=clock,
+                 first_exit_bar_end=first,exit_timezone=TIMEZONE,reference_multiplier=None,reference_origin=None)
         ans[code] = o
         def fail(s):
             o['status']=s
@@ -204,7 +229,7 @@ def label_day(repo_root, D, codes, *, calendar=None, cost=COST, asof=None,
         if not uv or not low_limit or not high_limit or low_limit>=high_limit or not slow or not shi:
             fail('U_TRADE_OR_LIMIT_UNKNOWN'); continue
         bars = _bars(_dir(root,U)/'minute'/'1min'/(code+'.csv'),U,code)
-        for tm in _sell_grid():
+        for tm in _sell_grid(clock):
             b=bars.get(tm)
             if not b:
                 fail('U_MINUTE_GAP');break
@@ -213,7 +238,12 @@ def label_day(repo_root, D, codes, *, calendar=None, cost=COST, asof=None,
                 fail('U_MINUTE_INVALID');break
             if bv==0:
                 continue
-            px=_positive(b.get('open'))
+            auction = clock != LEGACY_EXIT_CLOCK and tm == '15:00:00'
+            px=_positive(b.get('close' if auction else 'open'))
+            if auction:
+                official=_positive(sell.get('close'))
+                if px is None or official is None or abs(px-official)>1e-7:
+                    fail('U_CLOSING_AUCTION_UNVERIFIED');break
             if not _between(px,low_limit,high_limit) or not _between(px,slow,shi) or not _between(px,_positive(b.get('low')),_positive(b.get('high'))):
                 fail('U_MINUTE_INVALID');break
             if px<=low_limit+1e-7:
@@ -222,7 +252,7 @@ def label_day(repo_root, D, codes, *, calendar=None, cost=COST, asof=None,
             # close divided by today's ex-right reference, applied to exit price.
             factor = tc/ref
             gross = px*factor/op-1
-            o.update(status='CLOSED',known_date=U,exit_date=U,exit_time=tm,
+            o.update(status='CLOSED',known_date=U,exit_date=U,exit_time=tm,exit_bar_end=tm,
                      exit_price=px,reference_multiplier=factor,gross_return=gross,
                      net_return=gross-cost,slot_return=gross-cost)
             break

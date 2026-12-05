@@ -10,6 +10,7 @@ from pathlib import Path
 
 from .exit_list import CST, settle_list
 from .models import day, quarter
+from .exit_policy import planned_exit_fields
 from .shadow_v2 import _digest, write_once
 
 RULE='bad_risk_q80_cash_no_refill_v1'
@@ -61,7 +62,7 @@ def freeze(b,risks,latest_label,clock=None):
     if not any(r['ready'] for r in rows):status='UNTRAINED'
     elif cut is None:status='NO_CROSS_SECTIONAL_VETO'
     else:status='ACTIVE'
-    return dict(schema='dc30-tail-shadow-v1',mode='RESEARCH_ONLY',rule=RULE,signal_date=d,planned_entry=t,planned_exit=u,
+    return dict(schema='dc30-tail-shadow-v1',mode='RESEARCH_ONLY',rule=RULE,signal_date=d,planned_entry=t,planned_exit=u,**planned_exit_fields(u),
                 created_at=stamp.isoformat(timespec='seconds'),timing='CAPTURED_BEFORE_ENTRY' if local<t+'0915' and b['timing']=='CAPTURED_BEFORE_ENTRY' else 'HISTORICAL_REPLAY',
                 baseline_digest=_digest(b),latest_label_date=latest_label,quarter_start=rows[0]['cutoff'],
                 pool_size=len(rows),risk_threshold=cut,risk_status=status,baseline_count=sum(r['baseline_selected'] for r in marked),

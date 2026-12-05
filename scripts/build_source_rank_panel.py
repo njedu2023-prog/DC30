@@ -18,10 +18,10 @@ from pathlib import Path
 
 try:
     from .dclose_technicals import compute_dclose
-    from .source_rank_outcome import label_day, _calendar, _next, _raw, _dir, _daily_file, reference, cents, matched_limit_pair
+    from .source_rank_outcome import CURRENT_EXIT_CLOCK, DATED_POLICY, EXIT_POLICIES, first_bar_end, label_day, _calendar, _next, _raw, _dir, _daily_file, reference, cents, matched_limit_pair
 except ImportError:
     from dclose_technicals import compute_dclose
-    from source_rank_outcome import label_day, _calendar, _next, _raw, _dir, _daily_file, reference, cents, matched_limit_pair
+    from source_rank_outcome import CURRENT_EXIT_CLOCK, DATED_POLICY, EXIT_POLICIES, first_bar_end, label_day, _calendar, _next, _raw, _dir, _daily_file, reference, cents, matched_limit_pair
 
 TECH_KEYS = ('vol_ratio5','vol_ratio20','amount_ratio5','amount_ratio20','bias5','bias10','bias20','bias30','bias60','macd_dif_pct','macd_dea_pct','macd_hist_pct','kdj_k','kdj_d','kdj_j','large_order_net_volume')
 BARS=('trade_date','open','high','low','close','pre_close','vol','amount')
@@ -132,7 +132,8 @@ def make_f(r,ref,limitrow,base,tech):
     f.update({k:tech.get(k) for k in TECH_KEYS})
     return f
 
-def build_panel(root,out,audit,*,start=None,end=None):
+def build_panel(root,out,audit,*,start=None,end=None,exit_clock=CURRENT_EXIT_CLOCK):
+    if exit_clock not in EXIT_POLICIES:raise ValueError('unknown DC30 exit policy')
     root=_raw(root);out=Path(out);audit=Path(audit)
     if root.name!='raw' and not any(root.glob('????/????????/daily.csv')):raise ValueError('expected repository or data/raw')
     dates=_calendar(root)
@@ -190,7 +191,7 @@ def build_panel(root,out,audit,*,start=None,end=None):
                 eligible[c]=r_l
             emit=(not start or d>=start)
             if emit:
-                outcomes=label_day(root,d,sorted(picks),calendar=dates)
+                outcomes=label_day(root,d,sorted(picks),calendar=dates,exit_clock=exit_clock)
                 required=bool(prices and limits and equities and adj and pday and plimits)
                 share_known=required and not unresolved
                 vol_total=sum(pos(prices[c].get('vol')) or 0 for c in picks) if share_known else None
@@ -212,7 +213,7 @@ def build_panel(root,out,audit,*,start=None,end=None):
                     status[o['status']]+=1
                     groups=['all_confirmed_D_candidates']
                     if o.get('filled') is True:
-                        groups+=['confirmed_T_buys', 'verified_1000_exits' if o['status']=='CLOSED' else 'T_bought_but_exit_unknown']
+                        groups+=['confirmed_T_buys', ('verified_'+o['planned_exit_clock'].replace(':','')+'_exits') if o['status']=='CLOSED' else 'T_bought_but_exit_unknown']
                     elif o.get('filled') is False:groups+=['confirmed_T_nonfills']
                     else:groups+=['T_fill_unknown']
                     for g in groups:
@@ -234,10 +235,11 @@ def build_panel(root,out,audit,*,start=None,end=None):
         for k in ('unknown_U_close','U_close_known','U_close_at_limit'):g.setdefault(k,0)
         g['rate_given_U_known']=g['U_close_at_limit']/g['U_close_known'] if g['U_close_known'] else None
     au=dict(u_close_limit_coverage_bias={g:dict(z) for g,z in u_bias.items()},source='a-share-top3-data only; external market calls disabled',date_count=len(per),
+            exit_clock=exit_clock,first_exit_bar_end=first_bar_end(exit_clock) if exit_clock!=DATED_POLICY else None,
             first_date=min(per,default=None),last_date=max(per,default=None),counts=dict(allstats),
             status_counts=dict(status),features_nonnull=dict(feature_n),calendar_boundaries=breakdates,
             complete_source_pool_dates=sum(x['pool_complete_under_snapshots'] for x in per.values()),
-            fields=dict(first_last='calendar minutes from 09:30; auction -5 allowed',turnover='fraction',vol='original daily.vol, lots',amount='original daily.amount, thousands of CNY',seal_ratio='CNY / CNY',log_amount='ln(1 + daily.amount * 1000)',large_order_net_volume='unavailable; no tick size/direction or stock-level size-class flow',indicators='up to 120 issuer daily rows; price series linked to signal date through verified reference closes. Unexplained missing market weekdays reset history. EMA needs warmup after a reset.',primary='10:01 ending minute open or provably deferred; unknown not zero',aux='separate next-open net, never replaces primary'),
+            fields=dict(first_last='calendar minutes from 09:30; auction -5 allowed',turnover='fraction',vol='original daily.vol, lots',amount='original daily.amount, thousands of CNY',seal_ratio='CNY / CNY',log_amount='ln(1 + daily.amount * 1000)',large_order_net_volume='unavailable; no tick size/direction or stock-level size-class flow',indicators='up to 120 issuer daily rows; price series linked to signal date through verified reference closes. Unexplained missing market weekdays reset history. EMA needs warmup after a reset.',primary='first_exit_bar_end from outcome: minute open or verified later opportunity; unknown remains null',aux='separate next-open net, never replaces primary'),
             sha256=digest,dates=per)
     manifest=root.parent.parent/'manifest.json'
     if manifest.is_file():
@@ -249,7 +251,9 @@ def build_panel(root,out,audit,*,start=None,end=None):
 
 def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--root',required=True);p.add_argument('--out',required=True)
-    p.add_argument('--audit',required=True);p.add_argument('--start');p.add_argument('--end');a=p.parse_args()
-    r=build_panel(a.root,a.out,a.audit,start=a.start,end=a.end)
+    p.add_argument('--audit',required=True);p.add_argument('--start');p.add_argument('--end');
+    p.add_argument('--exit-clock',choices=EXIT_POLICIES,default=CURRENT_EXIT_CLOCK,
+                   help='Fixed current clock for training, by-exit-date for historical ledger rules, or an explicit historical clock for replay.');a=p.parse_args()
+    r=build_panel(a.root,a.out,a.audit,start=a.start,end=a.end,exit_clock=a.exit_clock)
     print(json.dumps({k:r[k] for k in ['first_date','last_date','counts','status_counts','complete_source_pool_dates','sha256']},ensure_ascii=False))
 if __name__=='__main__':main()

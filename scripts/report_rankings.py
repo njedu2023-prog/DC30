@@ -7,7 +7,25 @@ import json
 import math
 import random
 import statistics
+import sys
 from pathlib import Path
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'src'))
+from dc30.exit_policy import EFFECTIVE_DATE, planned_exit_fields, exit_evidence_matches
+
+def published_return(row, cutoff):
+    value=dated(row['net_return'],row.get('exit_date'),cutoff)
+    u=row.get('U')
+    if value is not None:
+        if u and not exit_evidence_matches(row,u):return None
+        if not u and row['exit_date']>=EFFECTIVE_DATE:return None
+    return value
+
+def displayed_exit(row):
+    u=row.get('U')
+    fields=planned_exit_fields(u) if u else {}
+    return [fields.get('planned_exit_clock'),fields.get('exit_timezone'),fields.get('first_exit_bar_end'),
+            row.get('profit_model_target_exit_clock') or '未标注']
+
 
 def read_rows(path):
     with (gzip.open(path, 'rt', encoding='utf8') if str(path).endswith('.gz') else open(path, encoding='utf8')) as f:
@@ -48,7 +66,7 @@ def measures(groups, choose, cutoff, uncertainty=False):
         if picked: has_signal+=1
         allrs=[]; day=[]
         for v in vs:
-            a=dated(v['net_return'],v.get('exit_date'),cutoff)
+            a=published_return(v,cutoff)
             if a is not None: allrs.append(float(a))
         for v in picked:
             y=dated(v.get('promotion_label'),v.get('promotion_known_date'),cutoff)
@@ -57,7 +75,7 @@ def measures(groups, choose, cutoff, uncertainty=False):
             if fill is None:pending+=1; continue
             if not fill:no_fill+=1;continue
             attempts+=1
-            a=dated(v['net_return'],v.get('exit_date'),cutoff)
+            a=published_return(v,cutoff)
             if a is None:pending_exit+=1; continue
             a=float(a);closed+=1;wins+=a>0;rets.append(a);day.append(a)
         f=len(picked)/len(vs)
@@ -86,7 +104,7 @@ def report(data, forecasts, out, cutoff):
         inputs.add(key)
         p=pred[key]
         if p.get('profit_rank') is None:continue
-        gr[r['date']].append({**p,**{k:r.get(k) for k in ('name','T','U','net_return','exit_date','fill_label','fill_known_date','promotion_label','promotion_known_date')}})
+        gr[r['date']].append({**p,**{k:r.get(k) for k in ('name','T','U','net_return','exit_date','fill_label','fill_known_date','promotion_label','promotion_known_date','planned_exit_clock','exit_bar_end','exit_clock')}})
     assert set(pred)==inputs and n==len(inputs)
     if cutoff not in gr:raise ValueError('as-of date has no complete ranking')
     for vs in gr.values():
@@ -104,17 +122,17 @@ def report(data, forecasts, out, cutoff):
     for d,vs in sorted(gr.items()):
         parts=[]
         for sel in (selectors['dual'],selectors['without_promotion']):
-            rr=[dated(v['net_return'],v.get('exit_date'),cutoff) for v in vs if sel(v)]
+            rr=[published_return(v,cutoff) for v in vs if sel(v)]
             pr=[float(r) for r in rr if r is not None];parts+= [sum(pr),len(pr)]
         byday.append(parts)
     du=stats['all']['dual']; base=stats['all']['without_promotion']
-    ablation={'mean_delta_closed':du['mean_closed']-base['mean_closed'],'interval_95pct_block':block_interval(byday)}
+    ablation={'mean_delta_closed':du['mean_closed']-base['mean_closed'] if None not in (du['mean_closed'],base['mean_closed']) else None,'interval_95pct_block':block_interval(byday)}
     latest=sorted(gr[cutoff],key=lambda r:r['profit_rank'])
     fields=['date','T','U','profit_rank','ts_code','name','promotion_rank','p_promotion','p_fill','expected_net_if_filled','order_score','candidate_top10']
     out=Path(out);out.mkdir(exist_ok=True,parents=True)
     with (out/f'ranking-{cutoff}.csv').open('w',encoding='utf-8-sig',newline='') as f:
-        w=csv.writer(f);w.writerow(['信号日','计划买入日','计划退出日','盈利名次','股票代码','当日简称','晋级名次','晋级模型估计值','开盘可买模型估计值','买到后的预期净收益','盈利分','前十观察'])
-        for v in latest:w.writerow([v.get(k) for k in fields])
+        w=csv.writer(f);w.writerow(['信号日','计划买入日','计划退出日','盈利名次','股票代码','当日简称','晋级名次','晋级模型估计值','开盘可买模型估计值','买到后的预期净收益','盈利分','前十观察','计划退出时刻','退出时区','首根一分钟线结束时刻','盈利模型训练目标时刻'])
+        for v in latest:w.writerow([v.get(k) for k in fields]+displayed_exit(v))
     meta=dict(as_of=cutoff,source_rows=n,scored_rows=sum(map(len,gr.values())),warmup_unscored=n-sum(map(len,gr.values())),
               first_scored=min(gr),last_scored=max(gr),asof_pool=len(latest),ablation=ablation,segments=stats)
     (out/'evaluation.json').write_text(json.dumps(meta,ensure_ascii=False,indent=2)+'\n')

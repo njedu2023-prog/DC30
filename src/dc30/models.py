@@ -20,6 +20,7 @@ import numpy as np
 from sklearn.ensemble import HistGradientBoostingClassifier as Classifier
 from sklearn.ensemble import HistGradientBoostingRegressor as Regressor
 from threadpoolctl import threadpool_limits
+from .exit_policy import CURRENT_EXIT_CLOCK, LEGACY_EXIT_CLOCK, exit_evidence_matches, policy_for_exit_date
 
 # Published D-only names, never 'all numeric columns' from a label table.
 BASE_FEATURES = frozenset("""
@@ -76,7 +77,21 @@ def rank_pool(values,codes):
     pct=np.empty(n); pct[seq]=1.-np.repeat((left+right-1)/2,right-left)/(n-1)
     return r,pct
 
-def prepare(rows,names,as_of):
+def require_profit_label_clock(row, clock):
+    """An actual sell timestamp can differ from the instruction. Never infer the fit target from it."""
+    tag=row.get('planned_exit_clock')
+    if tag is None and clock==LEGACY_EXIT_CLOCK:
+        # Untagged frozen legacy labels are accepted only when known before the cutover.
+        if policy_for_exit_date(row['exit_date'])==LEGACY_EXIT_CLOCK:return
+    if tag!=clock:raise ValueError(f'Profit target {clock} requires matching planned_exit_clock on realized labels')
+    if clock==CURRENT_EXIT_CLOCK:
+        u=row.get('U'); t=row.get('fill_known_date')
+        if not u or not t or not day(t)<day(u) or not exit_evidence_matches(row,u,instruction_clock=clock):
+            raise ValueError('13:01 realized label needs the scheduled U and valid execution evidence')
+
+def prepare(rows,names,as_of,*,profit_target_clock=None):
+    clock=policy_for_exit_date(str(as_of)) if profit_target_clock is None else profit_target_clock
+    if clock not in (CURRENT_EXIT_CLOCK,LEGACY_EXIT_CLOCK):raise ValueError('Unknown profit target clock')
     rows=sorted((r for r in rows if day(r['date'])<=as_of),key=lambda x:(x['date'],x['ts_code']))
     if not rows: raise ValueError('No signals on or before as_of')
     names=list(names)
@@ -97,6 +112,8 @@ def prepare(rows,names,as_of):
             if np.isfinite(value) and (when<=d or (val_i in ('p','f') and value not in (0,1))):
                 raise ValueError(f'Invalid chronology or target ({label}, {known}) for {key}')
             if when>as_of: value=np.nan
+            if val_i=='r' and np.isfinite(value) and fields['f'][-1]==1:
+                require_profit_label_clock(row,clock)
             fields[val_i].append(value);fields[known_i].append(when)
         if (np.isfinite(fields['r'][-1]) and fields['f'][-1]!=1 and
             not (fields['f'][-1]==0 and fields['r'][-1]==0)):
@@ -129,8 +146,9 @@ def snapshot_mask(mask, d, when):
             'latest_signal_date':str(d[mask].max()) if mask.any() else None,
             'latest_label_available':str(when[mask].max()) if mask.any() else None}
 
-def run(rows, feature_names, as_of, conf=Config()):
-    asof=day(as_of); earliest_eval=day(conf.eval_start); a=prepare(rows,feature_names,asof)
+def run(rows, feature_names, as_of, conf=Config(), *, profit_target_clock=None):
+    asof=day(as_of); earliest_eval=day(conf.eval_start); clock=policy_for_exit_date(as_of) if profit_target_clock is None else profit_target_clock
+    a=prepare(rows,feature_names,asof,profit_target_clock=clock)
     d,c,x=a['d'],a['c'],a['x']; n=len(d); q=quarter(d); folds=[]; recent=None
     prob,pr_pct,fill,reg,baseline=(np.full(n,np.nan) for _ in range(5))
     pr_rank,rank,brank=(np.zeros(n,dtype=int) for _ in range(3));oof_block=np.zeros(n,dtype=int)
@@ -163,14 +181,14 @@ def run(rows, feature_names, as_of, conf=Config()):
                 rank[jj]=rank_pool(fill[jj]*reg[jj],c[jj])[0]
                 brank[jj]=rank_pool(fill[jj]*baseline[jj],c[jj])[0]
             meta.update(return_fit=True,return_training_clip_low=float(lo),return_training_clip_high=float(hi))
-            recent={'quarter':int(fq),'promotion_classifier':ps,'fill_classifier':fs,
+            recent={'quarter':int(fq),'profit_model_target_exit_clock':clock,'promotion_classifier':ps,'fill_classifier':fs,
                     'conditional_regressor':model,'conditional_regressor_without_promotion':base_model}
         folds.append(meta)
     def f(v):return float(v) if np.isfinite(v) else None
     pred=[]
     for i in range(n):
         score=f(fill[i]*reg[i]);bscore=f(fill[i]*baseline[i]);k=int(rank[i]) or None; top=k is not None and k<=conf.top_k
-        t={'date':str(d[i]),'ts_code':str(c[i]),'fold':int(q[i]),'status':'SCORED' if k else 'WARMUP',
+        t={'date':str(d[i]),'profit_model_target_exit_clock':clock,'ts_code':str(c[i]),'fold':int(q[i]),'status':'SCORED' if k else 'WARMUP',
            'p_promotion':f(prob[i]),'promotion_rank':int(pr_rank[i]) or None,'promotion_percentile':f(pr_pct[i]),'p_fill':f(fill[i]),
            'n_missing_d_features':int(np.isnan(x[i]).sum()),'expected_net_if_filled':f(reg[i]),'order_score':score,'profit_rank':k,
            'baseline_expected_net_if_filled':f(baseline[i]),'baseline_score':bscore,'baseline_rank':int(brank[i]) or None,
@@ -198,12 +216,13 @@ def summarise(pred,a,conf):
 def cli(argv=None):
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--input',type=Path,required=True);p.add_argument('--out',type=Path,required=True)
     p.add_argument('--as-of',required=True);p.add_argument('--manifest',type=Path,help='JSON array of registered D-only feature names (or object with features).')
+    p.add_argument('--profit-target-clock', choices=(CURRENT_EXIT_CLOCK,LEGACY_EXIT_CLOCK), help='Instruction represented by the supplied net-return labels. Defaults to the policy at --as-of. Explicit 10:00 reproduces the legacy experiment.')
     ns=p.parse_args(argv);data=read_jsonl(ns.input);names=json.loads(ns.manifest.read_text()) if ns.manifest else sorted(BASE_FEATURES)
     if isinstance(names,dict):names=names['features']
     conf=Config()
-    with threadpool_limits(limits=1):pred,folds,artifact,a=run(data,names,ns.as_of,conf)
+    with threadpool_limits(limits=1):pred,folds,artifact,a=run(data,names,ns.as_of,conf,profit_target_clock=ns.profit_target_clock)
     ns.out.mkdir(parents=True,exist_ok=True)
-    summary=summarise(pred,a,conf);summary.update(as_of=ns.as_of,feature_names=names,config=asdict(conf),input_sha256=hashlib.sha256(ns.input.read_bytes()).hexdigest(),
+    summary=summarise(pred,a,conf);summary.update(as_of=ns.as_of,profit_model_target_exit_clock=ns.profit_target_clock or policy_for_exit_date(ns.as_of),feature_names=names,config=asdict(conf),input_sha256=hashlib.sha256(ns.input.read_bytes()).hexdigest(),
        method='Quarterly expanding windows; mature labels strictly before quarter; OOF promotion and within-day tie-adjusted percentile; score = estimated P(fill) times expected net return given fill; candidate top10 includes negative scores; TRADE requires a positive score.')
     def dump(name,value):(ns.out/name).write_text(json.dumps(value,ensure_ascii=False,allow_nan=False,indent=2)+'\n',encoding='utf8')
     tmp=ns.out/'predictions.tmp.gz'

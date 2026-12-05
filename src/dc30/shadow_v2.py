@@ -6,6 +6,7 @@ import hashlib
 import json
 from pathlib import Path
 import joblib
+from .exit_policy import planned_exit_fields, exit_evidence_matches
 from .gate_v2 import _read,apply_gate,order_outcome,parse_date
 from .profit_v2 import infer_day
 
@@ -34,19 +35,32 @@ def freeze(bundle,model_digest,inputs,state,d,buy_date,exit_date,expected,now=No
     if stamp_local<d+'1500':raise ValueError('Signal day has not closed')
     before=stamp_local<buy_date+'0915'
     return dict(schema='dc30-shadow-v2.1',model_variant='conditional_v2',mode='SHADOW_ONLY',signal_date=d,
-                planned_entry=buy_date,planned_exit=exit_date,created_at=stamp.isoformat(timespec='seconds'),
+                planned_entry=buy_date,planned_exit=exit_date,**planned_exit_fields(exit_date),created_at=stamp.isoformat(timespec='seconds'),
                 timing='CAPTURED_BEFORE_ENTRY' if before else 'HISTORICAL_REPLAY',
                 training_labels_through=bundle['latest_training_label'],model_sha256=model_digest,
                 features_sha256=_digest(sorted(features,key=lambda r:r['ts_code'])),gate_state_sha256=_digest(state),
                 gate_state=state,pool_size=len(ranks),selected_count=sum(r['eligible_trade'] for r in ranks),
                 decision='SHADOW_WATCH' if any(r['eligible_trade'] for r in ranks) else 'NO_TRADE',rows=ranks)
 
+def _ledger_event(r):
+    """Accept normalized ledger rows and the single-source label builder's panel."""
+    if 'outcome' not in r:
+        return r
+    o=r['outcome']
+    if o.get('date')!=r['date'] or o.get('ts_code')!=r['ts_code']:
+        raise ValueError('Outcome identity disagrees with its panel row')
+    return dict(date=r['date'],ts_code=r['ts_code'],T=o['T'],U=o['U'],
+                fill_label=o['filled'],fill_known_date=o['T'] if o['filled'] is not None else None,
+                exit_date=o.get('exit_date'),exit_bar_end=o.get('exit_time'),
+                planned_exit_clock=o.get('planned_exit_clock'),net_return=o.get('net_return'))
+
 def settle(frozen,ledger,as_of,arm='gated'):
     if arm not in ('gated','raw-positive','full-top10','cash'):
         raise ValueError('Unknown shadow portfolio')
     parse_date(as_of); d=frozen['signal_date']
     if frozen.get('schema')!='dc30-shadow-v2.1' or as_of<d:raise ValueError('Wrong freeze or cutoff date')
-    rows=[r for r in ledger if r['date']==d]
+    plan=planned_exit_fields(frozen['planned_exit'])
+    rows=[_ledger_event(r) for r in ledger if r['date']==d]
     ix={r['ts_code']:r for r in rows}
     if len(ix)!=len(rows):raise ValueError('Duplicate ledger event')
     out=[];net=[]
@@ -62,13 +76,16 @@ def settle(frozen,ledger,as_of,arm='gated'):
                 raise ValueError('Execution calendar disagrees with frozen signal')
             outcome=order_outcome(ev)
             if outcome is not None and outcome[0]<=as_of:
-                when,realized=outcome
-                status='CLOSED' if ev['fill_label']==1 else 'NO_FILL'
+                if ev['fill_label']==1 and not exit_evidence_matches(ev,frozen['planned_exit']):
+                    status='UNVERIFIED_EXIT_POLICY'
+                else:
+                    when,realized=outcome
+                    status='CLOSED' if ev['fill_label']==1 else 'NO_FILL'
             elif ev.get('fill_label')==1 and ev.get('fill_known_date')<=as_of:
                 status='OPEN_PENDING_EXIT'
         if realized is not None:net.append(realized)
         out.append(dict(ts_code=c,profit_rank=r['profit_rank'],status=status,date_known=when,net_per_order=realized))
-    return dict(schema='dc30-shadow-settlement-v2.1',signal_date=d,as_of_market_close=as_of,
+    return dict(schema='dc30-shadow-settlement-v2.1',signal_date=d,as_of_market_close=as_of,**plan,
                 freeze_sha256=_digest(frozen),arm=arm,mode='SIMULATED_EXECUTION_ONLY',rows=out,
                 selected=len(out),closed=sum(v['status']=='CLOSED' for v in out),known_slots=len(net),
                 average_net_per_known_order=sum(net)/len(net) if net else None)
