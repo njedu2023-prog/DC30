@@ -1,0 +1,75 @@
+{
+  "inputs_sha256": {
+    "features.jsonl.gz": "3440f9c06dd91f3fd5a895923c09b9b0d8f75e1f7f7b51b8ec733eb26d986ce6",
+    "full-rankings.jsonl.gz": "58051bb7218834d6ca42eb34559fba1fa8e9f6bd2fad3532dcdaf5cc5bd354fb",
+    "monthly-weights.json": "4f6f8c8ce1ea3dc44a8fd718896a39b086d1e2e1ef3d4af5708ebaf22ea69b49",
+    "outcomes.jsonl.gz": "5c01357ba963b22213ffe1d297435d1c7be350e8b5dea976bcd7447a9c889fbf",
+    "labels.jsonl.gz": "9d61f4b52cf3917e9c73fc5274f0c896b668cb1846f5503ff21e44f3770a803e"
+  },
+  "exports_sha256": {
+    "full-rankings.jsonl.gz": "58051bb7218834d6ca42eb34559fba1fa8e9f6bd2fad3532dcdaf5cc5bd354fb",
+    "features.jsonl.gz": "3440f9c06dd91f3fd5a895923c09b9b0d8f75e1f7f7b51b8ec733eb26d986ce6",
+    "backtest.json": "4a450ee6eef9a995a7ea63171e3d8dee78374fceaec8b7843d052934075b3755",
+    "outcomes.jsonl.gz": "5c01357ba963b22213ffe1d297435d1c7be350e8b5dea976bcd7447a9c889fbf",
+    "exit-panel.jsonl.gz": "686c878069b2575d10281333d3d46f49a26276c4b935b0014a27ee6cd80965f0",
+    "afternoon_results": "9d61f4b52cf3917e9c73fc5274f0c896b668cb1846f5503ff21e44f3770a803e",
+    "rows.jsonl.gz": "282843bf5dd846c7f5bcac363c8539d2b12591d204a5ac4c39443e2357ddd02a",
+    "dates.json": "23a64976623e587d7a3a09673e93641043d3b7da5306b92db3bac992dd281899",
+    "五年逐日与分名次明细.zip": "2629ab7719113aa7f9904250f83f6e4f23c11ab72e260c3524c729e8f9cc2870"
+  },
+  "export_checks": {
+    "security_rows": 48884,
+    "individual_ranks": 568,
+    "calendar_days": 1212,
+    "decimal_rtn_7pct_rounding_verified": true,
+    "daily_and_rank_statistics_recalculated_both_clocks": true
+  },
+  "afternoon_repricing": {
+    "direct 13:01": 44620,
+    "closed exact match": 45368,
+    "later-day exact match": 431,
+    "confirmed suspended observations": 185
+  },
+  "prior_top2_check": {
+    "10:00": 2384,
+    "13:01": 2384
+  },
+  "closed_and_cash_by_clock": {
+    "10": {
+      "candidates": 48884,
+      "known": 48807,
+      "closed": 45368,
+      "cash": 3439,
+      "delayed": 255,
+      "unknown": 77,
+      "wins": 17903,
+      "win_rate": 0.39461735143713633,
+      "closed_mean": -0.008021080205945453,
+      "median": -0.014500000000000065,
+      "worst": -0.6417549019607842,
+      "best": 0.3379855491329479,
+      "seat_mean": -0.0074559052345633476
+    },
+    "13": {
+      "candidates": 48884,
+      "known": 48807,
+      "closed": 45368,
+      "cash": 3439,
+      "delayed": 431,
+      "unknown": 77,
+      "wins": 18637,
+      "win_rate": 0.41079615588079704,
+      "closed_mean": -0.006773845435150804,
+      "median": -0.01335583719597416,
+      "worst": -0.6417549019607842,
+      "best": 0.33220520231213885,
+      "seat_mean": -0.0062965521278079304
+    }
+  },
+  "coverage": {
+    "complete_days": 1190,
+    "last_complete_D": "20261202",
+    "10": -0.009069414741661319,
+    "13": -0.007880317716836654
+  }
+}
