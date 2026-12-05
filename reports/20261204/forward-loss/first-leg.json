@@ -1,0 +1,60 @@
+{
+  "returns": "fractions; descriptive counterfactual T-close mark, no T-sale or U execution assumed; overnight break-even is cost-inclusive and value-weighted on T close",
+  "data_head": "4f2e677b933deda1ff67fe3229ca004b5172c9ed",
+  "inputs_sha256": {
+    "ranks": "0f3bc91ad115d9eff33e9971644f7988745c44bccc939c5ab5d7596036a0d947",
+    "panel": "6cb4c4a2c90cd695e79e991f87bd7fec987bfbcc8d22f3f338e0e3486893e1d6"
+  },
+  "periods": {
+    "all": {
+      "first": "20260803",
+      "last": "20261202",
+      "common_days": 56,
+      "arms": {
+        "old": {
+          "first_leg_after_full_roundtrip_charge": 0.0018539553587810164,
+          "capital_at_T_close_per_seat": 0.952541455358781,
+          "filled_share": 0.9464285714285714,
+          "gross_T_close_to_exit_needed_for_break_even": -0.0019463251161942468
+        },
+        "new": {
+          "first_leg_after_full_roundtrip_charge": 0.00461034513063643,
+          "capital_at_T_close_per_seat": 1.0001415951306363,
+          "filled_share": 0.9910714285714286,
+          "gross_T_close_to_exit_needed_for_break_even": -0.004609692420635937
+        },
+        "two_branch": {
+          "first_leg_after_full_roundtrip_charge": 3.8522121831933845e-05,
+          "capital_at_T_close_per_seat": 1.004538522121832,
+          "filled_share": 1.0,
+          "gross_T_close_to_exit_needed_for_break_even": -3.834807823055473e-05
+        }
+      }
+    },
+    "from_october": {
+      "first": "20261009",
+      "last": "20261202",
+      "common_days": 27,
+      "arms": {
+        "old": {
+          "first_leg_after_full_roundtrip_charge": 0.007445803494258375,
+          "capital_at_T_close_per_seat": 0.937538396086851,
+          "filled_share": 0.9259259259259259,
+          "gross_T_close_to_exit_needed_for_break_even": -0.007941865128229496
+        },
+        "new": {
+          "first_leg_after_full_roundtrip_charge": 0.007090993067479133,
+          "capital_at_T_close_per_seat": 1.0115909930674791,
+          "filled_share": 1.0,
+          "gross_T_close_to_exit_needed_for_break_even": -0.0070097431828420025
+        },
+        "two_branch": {
+          "first_leg_after_full_roundtrip_charge": -1.6222550205908698e-05,
+          "capital_at_T_close_per_seat": 1.0044837774497941,
+          "filled_share": 1.0,
+          "gross_T_close_to_exit_needed_for_break_even": 1.6150136587665826e-05
+        }
+      }
+    }
+  }
+}

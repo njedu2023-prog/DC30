@@ -1,0 +1,532 @@
+{
+  "model": "two-branch-open-close-loss-half-v1",
+  "source": {
+    "sha256": "482b394d3b08db2ba44ce4d3a716a5bb071594e3976c30998701f6ed3a8d1fe3",
+    "repository": "njedu2023-prog/a-share-top3-data",
+    "head": "4f2e677b933deda1ff67fe3229ca004b5172c9ed",
+    "algorithm": "For D, first ancestor while traversing first-parent from pinned head with committer timestamp <= 23:59:59 Asia/Shanghai on D. Only the five named CSVs and minute/1min/*.csv in that historical tree. Missing stays missing.",
+    "time_evidence": "Git committer timestamps on the pinned first-parent history; independent push/reception timestamps are not available. The file evidence is its actual Git blob SHA-1."
+  },
+  "asof": "20261204",
+  "dates": 61,
+  "first": "20260803",
+  "last": "20261204",
+  "raw_complete_pool_days": 153,
+  "raw_complete_pool_rows": 7368,
+  "raw_T_status": {
+    "unsealed": 5785,
+    "sealed": 1002,
+    "cash": 281,
+    "unknown": 300
+  },
+  "scored_rows": 2817,
+  "verified_T_daily_files": 145,
+  "panel_sha256": "6cb4c4a2c90cd695e79e991f87bd7fec987bfbcc8d22f3f338e0e3486893e1d6",
+  "old_ranks_sha256": "a4d191bb08c32ffc6945869011023e0eea85acec2361d5c50eae0fd27e899916",
+  "stats": {
+    "all": {
+      "old": {
+        "exit_1301": {
+          "rank_days": 61,
+          "first": "20260803",
+          "last": "20261204",
+          "identical_pairs": 0,
+          "nominated_per_arm": 122,
+          "known_seats": {
+            "old": 12,
+            "new": 9
+          },
+          "own_complete_dates": {
+            "old": 2,
+            "new": 0
+          },
+          "own_complete_mean": {
+            "old": 0.08008433648175502,
+            "new": null
+          },
+          "paired_complete_dates": 0,
+          "paired_absolute": {
+            "old": null,
+            "new": null
+          }
+        },
+        "T_loss_per_seat": {
+          "rank_days": 61,
+          "first": "20260803",
+          "last": "20261204",
+          "identical_pairs": 0,
+          "nominated_per_arm": 122,
+          "known_seats": {
+            "old": 114,
+            "new": 114
+          },
+          "own_complete_dates": {
+            "old": 57,
+            "new": 57
+          },
+          "own_complete_mean": {
+            "old": -0.013005604828689225,
+            "new": -0.017247293933575863
+          },
+          "paired_complete_dates": 57,
+          "paired_absolute": {
+            "old": -0.013005604828689225,
+            "new": -0.017247293933575863
+          }
+        },
+        "changed_days": 61,
+        "identified_changed_net_delta": {
+          "n": 0,
+          "mean": null
+        },
+        "T_components_on_common": {
+          "old": {
+            "common_days": 57,
+            "seats": 114,
+            "no_fill": 6,
+            "filled_sealed": 13,
+            "unsealed": 95,
+            "unsealed_mean_signed": -0.0024077209829372003,
+            "unsealed_mean_loss": -0.015606725794427071,
+            "unsealed_le_minus_5": 10,
+            "unsealed_tail_rate": 0.10526315789473684
+          },
+          "new": {
+            "common_days": 57,
+            "seats": 114,
+            "no_fill": 1,
+            "filled_sealed": 19,
+            "unsealed": 94,
+            "unsealed_mean_signed": -0.004050753078943297,
+            "unsealed_mean_loss": -0.020916930940719666,
+            "unsealed_le_minus_5": 19,
+            "unsealed_tail_rate": 0.20212765957446807
+          }
+        }
+      },
+      "two_branch": {
+        "exit_1301": {
+          "rank_days": 61,
+          "first": "20260803",
+          "last": "20261204",
+          "identical_pairs": 3,
+          "nominated_per_arm": 122,
+          "known_seats": {
+            "two_branch": 16,
+            "new": 9
+          },
+          "own_complete_dates": {
+            "two_branch": 1,
+            "new": 0
+          },
+          "own_complete_mean": {
+            "two_branch": 0.09760931996187489,
+            "new": null
+          },
+          "paired_complete_dates": 0,
+          "paired_absolute": {
+            "two_branch": null,
+            "new": null
+          }
+        },
+        "T_loss_per_seat": {
+          "rank_days": 61,
+          "first": "20260803",
+          "last": "20261204",
+          "identical_pairs": 3,
+          "nominated_per_arm": 122,
+          "known_seats": {
+            "two_branch": 114,
+            "new": 114
+          },
+          "own_complete_dates": {
+            "two_branch": 57,
+            "new": 57
+          },
+          "own_complete_mean": {
+            "two_branch": -0.022454024692856636,
+            "new": -0.017247293933575863
+          },
+          "paired_complete_dates": 57,
+          "paired_absolute": {
+            "two_branch": -0.022454024692856636,
+            "new": -0.017247293933575863
+          }
+        },
+        "changed_days": 58,
+        "identified_changed_net_delta": {
+          "n": 0,
+          "mean": null
+        },
+        "T_components_on_common": {
+          "two_branch": {
+            "common_days": 57,
+            "seats": 114,
+            "no_fill": 0,
+            "filled_sealed": 22,
+            "unsealed": 92,
+            "unsealed_mean_signed": -0.013389298044083828,
+            "unsealed_mean_loss": -0.027823465380278876,
+            "unsealed_le_minus_5": 23,
+            "unsealed_tail_rate": 0.25
+          },
+          "new": {
+            "common_days": 57,
+            "seats": 114,
+            "no_fill": 1,
+            "filled_sealed": 19,
+            "unsealed": 94,
+            "unsealed_mean_signed": -0.004050753078943297,
+            "unsealed_mean_loss": -0.020916930940719666,
+            "unsealed_le_minus_5": 19,
+            "unsealed_tail_rate": 0.20212765957446807
+          }
+        }
+      }
+    },
+    "later": {
+      "old": {
+        "exit_1301": {
+          "rank_days": 30,
+          "first": "20261009",
+          "last": "20261204",
+          "identical_pairs": 0,
+          "nominated_per_arm": 60,
+          "known_seats": {
+            "old": 7,
+            "new": 4
+          },
+          "own_complete_dates": {
+            "old": 2,
+            "new": 0
+          },
+          "own_complete_mean": {
+            "old": 0.08008433648175502,
+            "new": null
+          },
+          "paired_complete_dates": 0,
+          "paired_absolute": {
+            "old": null,
+            "new": null
+          }
+        },
+        "T_loss_per_seat": {
+          "rank_days": 30,
+          "first": "20261009",
+          "last": "20261204",
+          "identical_pairs": 0,
+          "nominated_per_arm": 60,
+          "known_seats": {
+            "old": 56,
+            "new": 56
+          },
+          "own_complete_dates": {
+            "old": 28,
+            "new": 28
+          },
+          "own_complete_mean": {
+            "old": -0.011941473504270644,
+            "new": -0.01916797519558348
+          },
+          "paired_complete_dates": 28,
+          "paired_absolute": {
+            "old": -0.011941473504270644,
+            "new": -0.01916797519558348
+          }
+        },
+        "changed_days": 30,
+        "identified_changed_net_delta": {
+          "n": 0,
+          "mean": null
+        },
+        "T_components_on_common": {
+          "old": {
+            "common_days": 28,
+            "seats": 56,
+            "no_fill": 4,
+            "filled_sealed": 9,
+            "unsealed": 43,
+            "unsealed_mean_signed": -0.0018114108987721076,
+            "unsealed_mean_loss": -0.01555168642416642,
+            "unsealed_le_minus_5": 6,
+            "unsealed_tail_rate": 0.13953488372093023
+          },
+          "new": {
+            "common_days": 28,
+            "seats": 56,
+            "no_fill": 0,
+            "filled_sealed": 12,
+            "unsealed": 44,
+            "unsealed_mean_signed": -0.009002922211379761,
+            "unsealed_mean_loss": -0.024395604794378977,
+            "unsealed_le_minus_5": 11,
+            "unsealed_tail_rate": 0.25
+          }
+        }
+      },
+      "two_branch": {
+        "exit_1301": {
+          "rank_days": 30,
+          "first": "20261009",
+          "last": "20261204",
+          "identical_pairs": 3,
+          "nominated_per_arm": 60,
+          "known_seats": {
+            "two_branch": 11,
+            "new": 4
+          },
+          "own_complete_dates": {
+            "two_branch": 1,
+            "new": 0
+          },
+          "own_complete_mean": {
+            "two_branch": 0.09760931996187489,
+            "new": null
+          },
+          "paired_complete_dates": 0,
+          "paired_absolute": {
+            "two_branch": null,
+            "new": null
+          }
+        },
+        "T_loss_per_seat": {
+          "rank_days": 30,
+          "first": "20261009",
+          "last": "20261204",
+          "identical_pairs": 3,
+          "nominated_per_arm": 60,
+          "known_seats": {
+            "two_branch": 56,
+            "new": 56
+          },
+          "own_complete_dates": {
+            "two_branch": 28,
+            "new": 28
+          },
+          "own_complete_mean": {
+            "two_branch": -0.027024635743831182,
+            "new": -0.01916797519558348
+          },
+          "paired_complete_dates": 28,
+          "paired_absolute": {
+            "two_branch": -0.027024635743831182,
+            "new": -0.01916797519558348
+          }
+        },
+        "changed_days": 27,
+        "identified_changed_net_delta": {
+          "n": 0,
+          "mean": null
+        },
+        "T_components_on_common": {
+          "two_branch": {
+            "common_days": 28,
+            "seats": 56,
+            "no_fill": 0,
+            "filled_sealed": 13,
+            "unsealed": 43,
+            "unsealed_mean_signed": -0.020024327546884782,
+            "unsealed_mean_loss": -0.03519487445708247,
+            "unsealed_le_minus_5": 13,
+            "unsealed_tail_rate": 0.3023255813953488
+          },
+          "new": {
+            "common_days": 28,
+            "seats": 56,
+            "no_fill": 0,
+            "filled_sealed": 12,
+            "unsealed": 44,
+            "unsealed_mean_signed": -0.009002922211379761,
+            "unsealed_mean_loss": -0.024395604794378977,
+            "unsealed_le_minus_5": 11,
+            "unsealed_tail_rate": 0.25
+          }
+        }
+      }
+    },
+    "mature": {
+      "old": {
+        "exit_1301": {
+          "rank_days": 59,
+          "first": "20260803",
+          "last": "20261202",
+          "identical_pairs": 0,
+          "nominated_per_arm": 118,
+          "known_seats": {
+            "old": 12,
+            "new": 9
+          },
+          "own_complete_dates": {
+            "old": 2,
+            "new": 0
+          },
+          "own_complete_mean": {
+            "old": 0.08008433648175502,
+            "new": null
+          },
+          "paired_complete_dates": 0,
+          "paired_absolute": {
+            "old": null,
+            "new": null
+          }
+        },
+        "T_loss_per_seat": {
+          "rank_days": 59,
+          "first": "20260803",
+          "last": "20261202",
+          "identical_pairs": 0,
+          "nominated_per_arm": 118,
+          "known_seats": {
+            "old": 112,
+            "new": 112
+          },
+          "own_complete_dates": {
+            "old": 56,
+            "new": 56
+          },
+          "own_complete_mean": {
+            "old": -0.01230342492316452,
+            "new": -0.01647329861813699
+          },
+          "paired_complete_dates": 56,
+          "paired_absolute": {
+            "old": -0.01230342492316452,
+            "new": -0.01647329861813699
+          }
+        },
+        "changed_days": 59,
+        "identified_changed_net_delta": {
+          "n": 0,
+          "mean": null
+        },
+        "T_components_on_common": {
+          "old": {
+            "common_days": 56,
+            "seats": 112,
+            "no_fill": 6,
+            "filled_sealed": 13,
+            "unsealed": 93,
+            "unsealed_mean_signed": -0.0013341734871278334,
+            "unsealed_mean_loss": -0.014817027864456196,
+            "unsealed_le_minus_5": 9,
+            "unsealed_tail_rate": 0.0967741935483871
+          },
+          "new": {
+            "common_days": 56,
+            "seats": 112,
+            "no_fill": 1,
+            "filled_sealed": 19,
+            "unsealed": 92,
+            "unsealed_mean_signed": -0.0028216165893952673,
+            "unsealed_mean_loss": -0.02005445049164503,
+            "unsealed_le_minus_5": 17,
+            "unsealed_tail_rate": 0.18478260869565216
+          }
+        }
+      },
+      "two_branch": {
+        "exit_1301": {
+          "rank_days": 59,
+          "first": "20260803",
+          "last": "20261202",
+          "identical_pairs": 3,
+          "nominated_per_arm": 118,
+          "known_seats": {
+            "two_branch": 16,
+            "new": 9
+          },
+          "own_complete_dates": {
+            "two_branch": 1,
+            "new": 0
+          },
+          "own_complete_mean": {
+            "two_branch": 0.09760931996187489,
+            "new": null
+          },
+          "paired_complete_dates": 0,
+          "paired_absolute": {
+            "two_branch": null,
+            "new": null
+          }
+        },
+        "T_loss_per_seat": {
+          "rank_days": 59,
+          "first": "20260803",
+          "last": "20261202",
+          "identical_pairs": 3,
+          "nominated_per_arm": 118,
+          "known_seats": {
+            "two_branch": 112,
+            "new": 112
+          },
+          "own_complete_dates": {
+            "two_branch": 56,
+            "new": 56
+          },
+          "own_complete_mean": {
+            "two_branch": -0.02126084384989454,
+            "new": -0.01647329861813699
+          },
+          "paired_complete_dates": 56,
+          "paired_absolute": {
+            "two_branch": -0.02126084384989454,
+            "new": -0.01647329861813699
+          }
+        },
+        "changed_days": 56,
+        "identified_changed_net_delta": {
+          "n": 0,
+          "mean": null
+        },
+        "T_components_on_common": {
+          "two_branch": {
+            "common_days": 56,
+            "seats": 112,
+            "no_fill": 0,
+            "filled_sealed": 22,
+            "unsealed": 90,
+            "unsealed_mean_signed": -0.011703012402869375,
+            "unsealed_mean_loss": -0.026457939013202092,
+            "unsealed_le_minus_5": 21,
+            "unsealed_tail_rate": 0.23333333333333334
+          },
+          "new": {
+            "common_days": 56,
+            "seats": 112,
+            "no_fill": 1,
+            "filled_sealed": 19,
+            "unsealed": 92,
+            "unsealed_mean_signed": -0.0028216165893952673,
+            "unsealed_mean_loss": -0.02005445049164503,
+            "unsealed_le_minus_5": 17,
+            "unsealed_tail_rate": 0.18478260869565216
+          }
+        }
+      }
+    }
+  },
+  "conditional_aux_diagnostic": {
+    "all": {
+      "days": 57,
+      "verified_unsealed": 2103,
+      "rank_correlation": {
+        "n": 57,
+        "mean": 0.16834715706973016
+      },
+      "predicted_least_risky_fifth_T_downside": -0.01743948254963641,
+      "predicted_riskiest_fifth_T_downside": -0.034815834010949634,
+      "interpretation": "Historical auxiliary diagnostic only. Conditioning on realized T branch; equal days and floor(N/5) within each known branch, not investable returns."
+    },
+    "later": {
+      "days": 28,
+      "verified_unsealed": 970,
+      "rank_correlation": {
+        "n": 28,
+        "mean": 0.23105338397518865
+      },
+      "predicted_least_risky_fifth_T_downside": -0.016758574346825043,
+      "predicted_riskiest_fifth_T_downside": -0.041090759657092725,
+      "interpretation": "Historical auxiliary diagnostic only. Conditioning on realized T branch; equal days and floor(N/5) within each known branch, not investable returns."
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "version":"loss_rank_1301_v1",
+  "single_candidate":true,
+  "features":"same 20 D-close percentile features and 20 missing flags and same Ridge lambda 0.25 as prior frozen two_branch",
+  "loss_aux":"among confirmed T fills that do not finish T at the upper limit, loss=min(T close / T open - 1,0); known only on T close. Fit the signed nonpositive value, no clipping of observed losses and no cost on this diagnostic.",
+  "correction":"At each D, take the model's predicted auxiliary loss (bounded to [-1,0]), subtract its full D pool arithmetic mean, and add one half of this spread times predicted fill and predicted nonpromotion given fill to the unchanged previous two-branch 13:01 score.",
+  "fit":"Expanding monthly fit. Each label must be known strictly before the month's first complete D. Equal weight per available training date, at least 40 observations /10 dates. Retain the original two_branch formula, original historical technical ranking and all candidates independently of score.",
+  "primary":"On common fully evaluable top-two dates, seat arithmetic mean (nonfill zero) at 13:01 with existing 0.45% cost. Compute each pairwise and joint contrast. October 2026 onward is a predeclared later historical segment, not an untouched holdout.",
+  "secondary":"Coverage and actual T open-close signed downside among bought unsealed nominees; separately common both-arms fully T-observed dates loss per planned seat (zero contribution for sealed/nonfill). Count loss <= -5% among bought unsealed. These are never counted as realizable T+1 returns.",
+  "promotion":"Do not replace default weights on this research result."
+}

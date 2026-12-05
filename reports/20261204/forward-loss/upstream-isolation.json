@@ -1,0 +1,51 @@
+{
+  "repository": "njedu2023-prog/a-share-top3-data",
+  "verified_at": "2026-12-06T06:10:40+08:00",
+  "main_before": "4f2e677b933deda1ff67fe3229ca004b5172c9ed",
+  "main_deployment_and_after_first_run": "fff6f77a7e00a81730d94d2c7ebbcc15b6e5e172",
+  "original_tracked_files_unchanged": 15434,
+  "original_raw_and_latest_files_unchanged": 15309,
+  "main_added_files": [
+    ".github/workflows/dc30_exit_archive.yml",
+    "scripts/dc30_exit_archive.py",
+    "scripts/dc30_exit_archive_publish.py"
+  ],
+  "main_original_files_removed_or_changed": 0,
+  "original_workflows_unchanged": [
+    ".github/workflows/daily_fetch.yml",
+    ".github/workflows/monitor_wp_data.yml",
+    ".github/workflows/orchestrate_top10_chain.yml",
+    ".github/workflows/publish_wp_close_truth.yml",
+    ".github/workflows/run_wp_data_10min.yml"
+  ],
+  "workflow_state": "active",
+  "workflow_runs_for_deployment_at_check": [
+    {
+      "name": "DC30 independent exit evidence",
+      "event": "push",
+      "status": "success",
+      "url": "https://github.com/njedu2023-prog/a-share-top3-data/actions/runs/47575166983"
+    }
+  ],
+  "archive_branch": "dc30-minute-archive",
+  "archive_first_data_commit": "87e7ed1078c01dac888374c6c3223ea1eb310335",
+  "archive_added_files": 70,
+  "archive_added_minute_csvs": 61,
+  "archive_all_changes_under": "data/dc30_exit_archive/",
+  "first_run_provider_calls": 5,
+  "dc20_read_path_evidence": {
+    "revision": "a49849d3bd700877c421fca6840f78064082bb64",
+    "files": [
+      "scripts/sync_market_raw.py",
+      "forward/input_acceptance.py",
+      "forward/inputs.py"
+    ]
+  },
+  "limits": {
+    "regular_schedule_Beijing": "Mon-Fri 22:43 (Actions may queue)",
+    "per_call_spacing_seconds": 6,
+    "normal_persisted_daily_request_budget": 42,
+    "timeout_minutes": 25
+  },
+  "scope": "Git trees and repository-visible Actions triggers checked. Shared runner and quote-provider quota, platform availability and external consumers are not guaranteed isolated."
+}
