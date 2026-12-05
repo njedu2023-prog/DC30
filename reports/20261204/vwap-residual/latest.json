@@ -1,0 +1,190 @@
+{
+ "D": "20261204",
+ "model": "dc30-vwap-residual-v1",
+ "rows": [
+  {
+   "ts_code": "600895.SH",
+   "name": "张江高科",
+   "profit_rank": 1,
+   "score": 4.992457435979867e-05,
+   "old_rank": 3,
+   "promotion_rank": 23
+  },
+  {
+   "ts_code": "600410.SH",
+   "name": "华胜天成",
+   "profit_rank": 2,
+   "score": -0.003067413731695467,
+   "old_rank": 19,
+   "promotion_rank": 15
+  },
+  {
+   "ts_code": "600120.SH",
+   "name": "浙江东方",
+   "profit_rank": 3,
+   "score": -0.003521084107090174,
+   "old_rank": 7,
+   "promotion_rank": 19
+  },
+  {
+   "ts_code": "600156.SH",
+   "name": "华升股份",
+   "profit_rank": 4,
+   "score": -0.00356704324914045,
+   "old_rank": 16,
+   "promotion_rank": 21
+  },
+  {
+   "ts_code": "002889.SZ",
+   "name": "东方嘉盛",
+   "profit_rank": 5,
+   "score": -0.004497439903586236,
+   "old_rank": 11,
+   "promotion_rank": 17
+  },
+  {
+   "ts_code": "600839.SH",
+   "name": "四川长虹",
+   "profit_rank": 6,
+   "score": -0.004810575081102416,
+   "old_rank": 12,
+   "promotion_rank": 18
+  },
+  {
+   "ts_code": "002959.SZ",
+   "name": "小熊电器",
+   "profit_rank": 7,
+   "score": -0.006006893743146138,
+   "old_rank": 8,
+   "promotion_rank": 22
+  },
+  {
+   "ts_code": "600571.SH",
+   "name": "信雅达",
+   "profit_rank": 8,
+   "score": -0.0060938217845633285,
+   "old_rank": 10,
+   "promotion_rank": 11
+  },
+  {
+   "ts_code": "600371.SH",
+   "name": "万向德农",
+   "profit_rank": 9,
+   "score": -0.006221561765917962,
+   "old_rank": 18,
+   "promotion_rank": 16
+  },
+  {
+   "ts_code": "002026.SZ",
+   "name": "山东威达",
+   "profit_rank": 10,
+   "score": -0.006756405809293948,
+   "old_rank": 13,
+   "promotion_rank": 6
+  },
+  {
+   "ts_code": "603919.SH",
+   "name": "金徽酒",
+   "profit_rank": 11,
+   "score": -0.00693941897921331,
+   "old_rank": 1,
+   "promotion_rank": 20
+  },
+  {
+   "ts_code": "000628.SZ",
+   "name": "高新发展",
+   "profit_rank": 12,
+   "score": -0.00707221093565963,
+   "old_rank": 20,
+   "promotion_rank": 8
+  },
+  {
+   "ts_code": "605018.SH",
+   "name": "长华集团",
+   "profit_rank": 13,
+   "score": -0.007442369206141506,
+   "old_rank": 22,
+   "promotion_rank": 14
+  },
+  {
+   "ts_code": "000066.SZ",
+   "name": "中国长城",
+   "profit_rank": 14,
+   "score": -0.007673095460801351,
+   "old_rank": 9,
+   "promotion_rank": 9
+  },
+  {
+   "ts_code": "600171.SH",
+   "name": "上海贝岭",
+   "profit_rank": 15,
+   "score": -0.008074624755844301,
+   "old_rank": 6,
+   "promotion_rank": 12
+  },
+  {
+   "ts_code": "000417.SZ",
+   "name": "合百集团",
+   "profit_rank": 16,
+   "score": -0.008082601570926802,
+   "old_rank": 4,
+   "promotion_rank": 13
+  },
+  {
+   "ts_code": "002086.SZ",
+   "name": "东方海洋",
+   "profit_rank": 17,
+   "score": -0.008671640177950617,
+   "old_rank": 23,
+   "promotion_rank": 4
+  },
+  {
+   "ts_code": "603038.SH",
+   "name": "华立股份",
+   "profit_rank": 18,
+   "score": -0.010895211232668105,
+   "old_rank": 2,
+   "promotion_rank": 5
+  },
+  {
+   "ts_code": "002042.SZ",
+   "name": "华孚时尚",
+   "profit_rank": 19,
+   "score": -0.011918349697278827,
+   "old_rank": 14,
+   "promotion_rank": 10
+  },
+  {
+   "ts_code": "002855.SZ",
+   "name": "捷荣技术",
+   "profit_rank": 20,
+   "score": -0.013660041310410218,
+   "old_rank": 5,
+   "promotion_rank": 7
+  },
+  {
+   "ts_code": "002298.SZ",
+   "name": "中电鑫龙",
+   "profit_rank": 21,
+   "score": -0.014344172958891389,
+   "old_rank": 17,
+   "promotion_rank": 3
+  },
+  {
+   "ts_code": "000521.SZ",
+   "name": "长虹美菱",
+   "profit_rank": 22,
+   "score": -0.017800511476480263,
+   "old_rank": 21,
+   "promotion_rank": 2
+  },
+  {
+   "ts_code": "603838.SH",
+   "name": "四通股份",
+   "profit_rank": 23,
+   "score": -0.019985135180085007,
+   "old_rank": 15,
+   "promotion_rank": 1
+  }
+ ]
+}

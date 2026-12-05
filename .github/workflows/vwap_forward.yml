@@ -1,0 +1,52 @@
+name: DC30 prospective profit ranking comparison
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/vwap_forward.yml'
+      - 'research/vwap_forward.py'
+  schedule:
+    - cron: '35 15 * * 1-5'
+permissions:
+  contents: write
+concurrency:
+  group: dc30-vwap-forward
+  cancel-in-progress: false
+jobs:
+  observe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: njedu2023-prog/a-share-top3-data
+          path: upstream
+          ref: main
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /data/raw/20??/????????/daily.csv
+            /data/raw/20??/????????/stk_limit.csv
+            /data/raw/20??/????????/stock_basic.csv
+            /data/raw/20??/????????/daily_basic.csv
+            /data/raw/20??/????????/limit_list_d.csv
+      - uses: actions/checkout@v4
+        with:
+          repository: njedu2023-prog/a-share-top3-data
+          path: minute_archive
+          ref: dc30-minute-archive
+          persist-credentials: false
+          sparse-checkout: data/dc30_exit_archive
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install numpy==2.3.5 threadpoolctl==3.6.0
+      - name: Compare fixed model and baseline
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OPENBLAS_NUM_THREADS: '1'
+        run: python -B research/vwap_forward.py --source upstream --archive minute_archive --publish

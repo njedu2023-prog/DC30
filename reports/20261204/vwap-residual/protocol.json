@@ -1,0 +1,7 @@
+{
+  "id": "dc30-vwap-residual-v1",
+  "inputs": "Only official a-share-top3-data dated snapshots, prior DC30 source-only panel and frozen incumbent ranks. No five-year offline alternative-source files used.",
+  "score": "Ridge day-balanced fit of dense U whole-session VWAP net seat return plus half of a separate Ridge estimate of the exact 13:01 return minus the VWAP return. Same 20 D-close percentile features and missing indicators as incumbent. No hyperparameter search. Both lambda 0.25. Nonfills zero on both targets. No daily-VWAP target on a U locked at its lower limit. Need complete earlier training dates and all labels dated strictly before month start. Historical archive of 12/02 used only for evaluation.",
+  "comparison": "Fixed common incumbent dates. Report complete top-two exact paired days for both arms, coverage, descriptive daily proxy diagnostics and separate freshly recovered entire 12/02 cohort. Freeze latest D before T. Report losses as observed, stop this experiment without promoting weights absent independent forward evidence.",
+  "cost": 0.0045
+}
