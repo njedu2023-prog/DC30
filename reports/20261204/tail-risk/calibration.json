@@ -1,0 +1,126 @@
+{
+  "asof": "20261204",
+  "groups": {
+    "all_closed": {
+      "bad": {
+        "10_to_20": {
+          "n": 10705,
+          "events": 1614,
+          "average_risk": 0.13268404463835448,
+          "observed_rate": 0.15077066791219057,
+          "brier": 0.1272539207740795,
+          "brier_past_frequency": 0.1329211453974375
+        },
+        "20_to_30": {
+          "n": 745,
+          "events": 191,
+          "average_risk": 0.22664474377594906,
+          "observed_rate": 0.2563758389261745,
+          "brier": 0.18978941697980675,
+          "brier_past_frequency": 0.22101395534642768
+        },
+        "30_or_more": {
+          "n": 14,
+          "events": 1,
+          "average_risk": 0.3111658062123911,
+          "observed_rate": 0.07142857142857142,
+          "brier": 0.12477933909045034,
+          "brier_past_frequency": 0.06599731204366287
+        },
+        "all": {
+          "n": 46294,
+          "events": 3790,
+          "average_risk": 0.08034495327181607,
+          "observed_rate": 0.08186806065580852,
+          "brier": 0.07263003641828682,
+          "brier_past_frequency": 0.0752044037275529
+        },
+        "under10": {
+          "n": 34830,
+          "events": 1984,
+          "average_risk": 0.06103646033625647,
+          "observed_rate": 0.056962388745334484,
+          "brier": 0.053314431744600245,
+          "brier_past_frequency": 0.05435005585937598
+        }
+      },
+      "delay": {
+        "all": {
+          "n": 46294,
+          "events": 520,
+          "average_risk": 0.008294229072559217,
+          "observed_rate": 0.011232557134833888,
+          "brier": 0.011017462598351608,
+          "brier_past_frequency": 0.01111431242108781
+        }
+      },
+      "loss9": {
+        "all": {
+          "n": 46294,
+          "events": 3601,
+          "average_risk": 0.07750540249521516,
+          "observed_rate": 0.07778545815872467,
+          "brier": 0.06947210011145806,
+          "brier_past_frequency": 0.07177038426286278
+        }
+      }
+    },
+    "original_positive_two": {
+      "bad": {
+        "10_to_20": {
+          "n": 142,
+          "events": 22,
+          "average_risk": 0.126161542177469,
+          "observed_rate": 0.15492957746478872,
+          "brier": 0.13177600996492567,
+          "brier_past_frequency": 0.13618734196977847
+        },
+        "20_to_30": {
+          "n": 9,
+          "events": 2,
+          "average_risk": 0.218058383872705,
+          "observed_rate": 0.2222222222222222,
+          "brier": 0.179997238873858,
+          "brier_past_frequency": 0.19327535975949597
+        },
+        "all": {
+          "n": 900,
+          "events": 76,
+          "average_risk": 0.07408860636513093,
+          "observed_rate": 0.08444444444444445,
+          "brier": 0.07574796082875633,
+          "brier_past_frequency": 0.07734360276326907
+        },
+        "under10": {
+          "n": 749,
+          "events": 52,
+          "average_risk": 0.06248635685522415,
+          "observed_rate": 0.06942590120160214,
+          "brier": 0.06387315912015559,
+          "brier_past_frequency": 0.06479460839706029
+        }
+      },
+      "delay": {
+        "all": {
+          "n": 900,
+          "events": 21,
+          "average_risk": 0.010139588529441643,
+          "observed_rate": 0.023333333333333334,
+          "brier": 0.022799087779454455,
+          "brier_past_frequency": 0.0229961701851076
+        }
+      },
+      "loss9": {
+        "all": {
+          "n": 900,
+          "events": 70,
+          "average_risk": 0.07123069706095583,
+          "observed_rate": 0.07777777777777778,
+          "brier": 0.07015828038170872,
+          "brier_past_frequency": 0.07179822480844412
+        }
+      }
+    }
+  },
+  "description": "Only ready, realized filled proxies. Brier is mean squared probability error. Historical reference uses each forecast quarter matured training frequency. Fixed bins are absolute probability intervals."
+}

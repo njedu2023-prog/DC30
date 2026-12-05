@@ -1,0 +1,13 @@
+{
+  "verified_at": "2026-12-06T02:27:05+08:00",
+  "original_freeze_sha256": "05e6f31cbf4fc4612f6553d97f412ae46cad40e02a8fce6d68a1e647ae5ac0b3",
+  "same_probability_and_selection_rows": 23,
+  "identical_both_settlement_arms": true,
+  "independent_freeze_input_sha256": {
+    "baseline": "01c7d923b761cec7f2d008b85878ec9633d79f791abd20d87e0500261a51d525",
+    "risk": "1227749be49459a97e9583f99570809320b7891659f6b89d32ba94440ec3bbb5",
+    "model": "bdc05d87d71cb9bac3dc9df1e56e586bf79030fd44a14d47236366c08906e58d",
+    "features": "44bc810f3add4a5e523a509c8daef97280bd7894405877b01878fc69b1b7221e",
+    "audit": "a3776e8d509bb5a992ff1404173117251948950934d855598d927255467783c2"
+  }
+}

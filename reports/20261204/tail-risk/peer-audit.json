@@ -1,0 +1,63 @@
+{
+  "method": "Date-effective Shenwan L1 industry using both current and former membership intervals. No fallback or current-industry fill.",
+  "dates": [
+    "20200701",
+    "20261204"
+  ],
+  "days": 1561,
+  "rows": 61318,
+  "latest_rows": 23,
+  "features": [
+    "peer_sealed_count",
+    "peer_broken_count",
+    "peer_seal_rate",
+    "peer_log_amount_vs_median"
+  ],
+  "provenance_by_segment": {
+    "warm": {
+      "rows": 11443,
+      "industry_unique": 11430,
+      "zero_observed_peers": 1141,
+      "industry_boundary": 4,
+      "industry_gap": 9
+    },
+    "evaluation": {
+      "rows": 49875,
+      "industry_unique": 49776,
+      "zero_observed_peers": 3854,
+      "industry_boundary": 20,
+      "industry_gap": 79
+    }
+  },
+  "missing_by_segment": {
+    "warm": {
+      "peer_sealed_count": 13,
+      "peer_broken_count": 13,
+      "peer_seal_rate": 1154,
+      "peer_log_amount_vs_median": 1486
+    },
+    "evaluation": {
+      "peer_sealed_count": 99,
+      "peer_broken_count": 99,
+      "peer_seal_rate": 3953,
+      "peer_log_amount_vs_median": 4875
+    }
+  },
+  "touch_tape_industry_resolution": {
+    "unique": 118968,
+    "gap": 635,
+    "boundary": 123
+  },
+  "cutover": "20211213",
+  "legacy_versions": "SW2014 through 20211210; SW2021 from 20211213. Using the index-series activation date.",
+  "membership_edges": "In-date and out-date treated as unknown on the boundary day; require unique matching industry, no future membership to fill unclassified days.",
+  "metric": "Counts among other regular non-ST mainboard limit touches (first or later boards). Ratio U/(U+Z) on known classified peers, no peers gives null. Log ratio is ln(own CNY / median observed other touched-peer CNY), no own or other valid amount gives null.",
+  "data_boundary": "D official close or afterwards, before T auction. Historical vendor interval data can be revised and exact vintage is not supplied.",
+  "source_sha256": {
+    "warm_target": "a2d4963421cb253d8d47ed9b60909174896febde61b79145a78edf7b3b732508",
+    "main_target": "f97ecf1f1866f829bd564ca1b306e6b83e5975f8986d6bf83780d52e01e430bc",
+    "neutral_D_tape": "8e815642e67a715914972db0d30391937e5ea8a7bcc04b23a155eb4f93309dc8",
+    "historical_memberships": "083794985009212dee3b98e91a3a1bb3653a69f271a6b54481720bc074dbcbc1"
+  },
+  "peer_sha256": "3daffb56f576bf1159fb0bff545a016e199ea414fdd25ce9216ad0b2f0357a0e"
+}

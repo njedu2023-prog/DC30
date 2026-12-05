@@ -1,0 +1,26 @@
+{
+  "as_of": "20261204",
+  "model_scope": "P(loss9 or delayed exit | filled, closed, D information)",
+  "read_only_scores": {
+    "risk": {
+      "file": "risk-latest.jsonl.gz",
+      "sha256": "c31eb35a1f529bced046d8fb4d65f925ccfce75c9a8295af67873895960fd547",
+      "rows": 23,
+      "model_file": "risk-latest.joblib",
+      "model_sha256": "bdc05d87d71cb9bac3dc9df1e56e586bf79030fd44a14d47236366c08906e58d",
+      "first_eligible_signal": "20261008",
+      "latest_training_label": "20260930",
+      "checked_d_only_score": "all rows identical"
+    },
+    "risk-core": {
+      "file": "risk-core-latest.jsonl.gz",
+      "sha256": "84715cd70b6f7309f40e9cab759be48e2389175bd48cb3b2a95dd2c69f51580e",
+      "rows": 23,
+      "model_file": "risk-core-latest.joblib",
+      "model_sha256": "82bddd068275df93a38e87af98b90beb5c368d7ddb0c4b3b336aa10410042fce",
+      "first_eligible_signal": "20261008",
+      "latest_training_label": "20260930",
+      "checked_d_only_score": "all rows identical"
+    }
+  }
+}

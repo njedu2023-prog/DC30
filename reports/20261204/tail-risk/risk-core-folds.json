@@ -1,0 +1,401 @@
+[
+  {
+    "quarter": 20214,
+    "ready": true,
+    "cutoff": "20211008",
+    "latest_training_signal": "20210928",
+    "latest_training_label": "20210930",
+    "rows": 9065,
+    "days": 306,
+    "class_counts": [
+      8314,
+      696,
+      16,
+      39
+    ],
+    "base_bad": 0.08284611141753999,
+    "prior_dated_settlements_not_mature_at_boundary": 74,
+    "prior_rows_without_closed_conditional_label_asof": 455,
+    "predicted_rows": 991
+  },
+  {
+    "quarter": 20221,
+    "ready": true,
+    "cutoff": "20220104",
+    "latest_training_signal": "20211229",
+    "latest_training_label": "20211231",
+    "rows": 11790,
+    "days": 367,
+    "class_counts": [
+      10840,
+      873,
+      27,
+      50
+    ],
+    "base_bad": 0.08057675996607294,
+    "prior_dated_settlements_not_mature_at_boundary": 78,
+    "prior_rows_without_closed_conditional_label_asof": 566,
+    "predicted_rows": 2469
+  },
+  {
+    "quarter": 20222,
+    "ready": true,
+    "cutoff": "20220401",
+    "latest_training_signal": "20220329",
+    "latest_training_label": "20220331",
+    "rows": 14065,
+    "days": 425,
+    "class_counts": [
+      12888,
+      1069,
+      35,
+      73
+    ],
+    "base_bad": 0.08368290081763242,
+    "prior_dated_settlements_not_mature_at_boundary": 86,
+    "prior_rows_without_closed_conditional_label_asof": 752,
+    "predicted_rows": 3297
+  },
+  {
+    "quarter": 20223,
+    "ready": true,
+    "cutoff": "20220701",
+    "latest_training_signal": "20220628",
+    "latest_training_label": "20220630",
+    "rows": 17185,
+    "days": 484,
+    "class_counts": [
+      15722,
+      1312,
+      48,
+      103
+    ],
+    "base_bad": 0.08513238289205703,
+    "prior_dated_settlements_not_mature_at_boundary": 90,
+    "prior_rows_without_closed_conditional_label_asof": 925,
+    "predicted_rows": 2673
+  },
+  {
+    "quarter": 20224,
+    "ready": true,
+    "cutoff": "20221010",
+    "latest_training_signal": "20220928",
+    "latest_training_label": "20220930",
+    "rows": 19821,
+    "days": 549,
+    "class_counts": [
+      18128,
+      1535,
+      49,
+      109
+    ],
+    "base_bad": 0.08541445941173503,
+    "prior_dated_settlements_not_mature_at_boundary": 34,
+    "prior_rows_without_closed_conditional_label_asof": 1018,
+    "predicted_rows": 2244
+  },
+  {
+    "quarter": 20231,
+    "ready": true,
+    "cutoff": "20230103",
+    "latest_training_signal": "20221228",
+    "latest_training_label": "20221230",
+    "rows": 21901,
+    "days": 609,
+    "class_counts": [
+      20027,
+      1662,
+      94,
+      118
+    ],
+    "base_bad": 0.08556686909273549,
+    "prior_dated_settlements_not_mature_at_boundary": 59,
+    "prior_rows_without_closed_conditional_label_asof": 1157,
+    "predicted_rows": 1304
+  },
+  {
+    "quarter": 20232,
+    "ready": true,
+    "cutoff": "20230403",
+    "latest_training_signal": "20230329",
+    "latest_training_label": "20230331",
+    "rows": 23154,
+    "days": 668,
+    "class_counts": [
+      21235,
+      1706,
+      95,
+      118
+    ],
+    "base_bad": 0.08287984797443207,
+    "prior_dated_settlements_not_mature_at_boundary": 39,
+    "prior_rows_without_closed_conditional_label_asof": 1228,
+    "predicted_rows": 1674
+  },
+  {
+    "quarter": 20233,
+    "ready": true,
+    "cutoff": "20230703",
+    "latest_training_signal": "20230628",
+    "latest_training_label": "20230630",
+    "rows": 24718,
+    "days": 727,
+    "class_counts": [
+      22714,
+      1780,
+      100,
+      124
+    ],
+    "base_bad": 0.08107452059228093,
+    "prior_dated_settlements_not_mature_at_boundary": 84,
+    "prior_rows_without_closed_conditional_label_asof": 1293,
+    "predicted_rows": 1315
+  },
+  {
+    "quarter": 20234,
+    "ready": true,
+    "cutoff": "20231009",
+    "latest_training_signal": "20230926",
+    "latest_training_label": "20230928",
+    "rows": 25989,
+    "days": 791,
+    "class_counts": [
+      23909,
+      1848,
+      105,
+      127
+    ],
+    "base_bad": 0.0800338604794336,
+    "prior_dated_settlements_not_mature_at_boundary": 40,
+    "prior_rows_without_closed_conditional_label_asof": 1381,
+    "predicted_rows": 1618
+  },
+  {
+    "quarter": 20241,
+    "ready": true,
+    "cutoff": "20240102",
+    "latest_training_signal": "20231227",
+    "latest_training_label": "20231229",
+    "rows": 27427,
+    "days": 851,
+    "class_counts": [
+      25229,
+      1956,
+      105,
+      137
+    ],
+    "base_bad": 0.08014000802129288,
+    "prior_dated_settlements_not_mature_at_boundary": 75,
+    "prior_rows_without_closed_conditional_label_asof": 1526,
+    "predicted_rows": 2782
+  },
+  {
+    "quarter": 20242,
+    "ready": true,
+    "cutoff": "20240401",
+    "latest_training_signal": "20240327",
+    "latest_training_label": "20240329",
+    "rows": 29993,
+    "days": 909,
+    "class_counts": [
+      27618,
+      2102,
+      111,
+      162
+    ],
+    "base_bad": 0.07918514320008002,
+    "prior_dated_settlements_not_mature_at_boundary": 94,
+    "prior_rows_without_closed_conditional_label_asof": 1723,
+    "predicted_rows": 1831
+  },
+  {
+    "quarter": 20243,
+    "ready": true,
+    "cutoff": "20240701",
+    "latest_training_signal": "20240626",
+    "latest_training_label": "20240628",
+    "rows": 31794,
+    "days": 968,
+    "class_counts": [
+      29288,
+      2207,
+      116,
+      183
+    ],
+    "base_bad": 0.07881990312637605,
+    "prior_dated_settlements_not_mature_at_boundary": 35,
+    "prior_rows_without_closed_conditional_label_asof": 1812,
+    "predicted_rows": 2437
+  },
+  {
+    "quarter": 20244,
+    "ready": true,
+    "cutoff": "20241008",
+    "latest_training_signal": "20240926",
+    "latest_training_label": "20240930",
+    "rows": 33528,
+    "days": 1032,
+    "class_counts": [
+      30910,
+      2300,
+      125,
+      193
+    ],
+    "base_bad": 0.07808398950131233,
+    "prior_dated_settlements_not_mature_at_boundary": 142,
+    "prior_rows_without_closed_conditional_label_asof": 2408,
+    "predicted_rows": 3811
+  },
+  {
+    "quarter": 20251,
+    "ready": true,
+    "cutoff": "20250102",
+    "latest_training_signal": "20241227",
+    "latest_training_label": "20241231",
+    "rows": 37060,
+    "days": 1093,
+    "class_counts": [
+      33978,
+      2713,
+      147,
+      222
+    ],
+    "base_bad": 0.08316243928764167,
+    "prior_dated_settlements_not_mature_at_boundary": 59,
+    "prior_rows_without_closed_conditional_label_asof": 2770,
+    "predicted_rows": 2564
+  },
+  {
+    "quarter": 20252,
+    "ready": true,
+    "cutoff": "20250401",
+    "latest_training_signal": "20250327",
+    "latest_training_label": "20250331",
+    "rows": 39450,
+    "days": 1150,
+    "class_counts": [
+      36199,
+      2858,
+      152,
+      241
+    ],
+    "base_bad": 0.08240811153358682,
+    "prior_dated_settlements_not_mature_at_boundary": 43,
+    "prior_rows_without_closed_conditional_label_asof": 2960,
+    "predicted_rows": 2506
+  },
+  {
+    "quarter": 20253,
+    "ready": true,
+    "cutoff": "20250701",
+    "latest_training_signal": "20250626",
+    "latest_training_label": "20250630",
+    "rows": 41706,
+    "days": 1210,
+    "class_counts": [
+      38312,
+      2974,
+      160,
+      260
+    ],
+    "base_bad": 0.08137917805591521,
+    "prior_dated_settlements_not_mature_at_boundary": 81,
+    "prior_rows_without_closed_conditional_label_asof": 3172,
+    "predicted_rows": 2674
+  },
+  {
+    "quarter": 20254,
+    "ready": true,
+    "cutoff": "20251009",
+    "latest_training_signal": "20250926",
+    "latest_training_label": "20250930",
+    "rows": 44222,
+    "days": 1276,
+    "class_counts": [
+      40681,
+      3112,
+      161,
+      268
+    ],
+    "base_bad": 0.08007326669983267,
+    "prior_dated_settlements_not_mature_at_boundary": 70,
+    "prior_rows_without_closed_conditional_label_asof": 3341,
+    "predicted_rows": 2429
+  },
+  {
+    "quarter": 20261,
+    "ready": true,
+    "cutoff": "20260105",
+    "latest_training_signal": "20251229",
+    "latest_training_label": "20251231",
+    "rows": 46504,
+    "days": 1336,
+    "class_counts": [
+      42776,
+      3273,
+      169,
+      286
+    ],
+    "base_bad": 0.0801651470841218,
+    "prior_dated_settlements_not_mature_at_boundary": 69,
+    "prior_rows_without_closed_conditional_label_asof": 3489,
+    "predicted_rows": 2602
+  },
+  {
+    "quarter": 20262,
+    "ready": true,
+    "cutoff": "20260401",
+    "latest_training_signal": "20260327",
+    "latest_training_label": "20260331",
+    "rows": 48940,
+    "days": 1392,
+    "class_counts": [
+      45016,
+      3430,
+      183,
+      311
+    ],
+    "base_bad": 0.08017981201471189,
+    "prior_dated_settlements_not_mature_at_boundary": 83,
+    "prior_rows_without_closed_conditional_label_asof": 3641,
+    "predicted_rows": 3484
+  },
+  {
+    "quarter": 20263,
+    "ready": true,
+    "cutoff": "20260701",
+    "latest_training_signal": "20260626",
+    "latest_training_label": "20260630",
+    "rows": 52225,
+    "days": 1452,
+    "class_counts": [
+      48066,
+      3644,
+      189,
+      326
+    ],
+    "base_bad": 0.07963618956438487,
+    "prior_dated_settlements_not_mature_at_boundary": 175,
+    "prior_rows_without_closed_conditional_label_asof": 3748,
+    "predicted_rows": 3232
+  },
+  {
+    "quarter": 20264,
+    "ready": true,
+    "cutoff": "20261008",
+    "latest_training_signal": "20260928",
+    "latest_training_label": "20260930",
+    "rows": 55429,
+    "days": 1517,
+    "class_counts": [
+      50961,
+      3906,
+      204,
+      358
+    ],
+    "base_bad": 0.08060762416785437,
+    "prior_dated_settlements_not_mature_at_boundary": 69,
+    "prior_rows_without_closed_conditional_label_asof": 3882,
+    "predicted_rows": 1938
+  }
+]

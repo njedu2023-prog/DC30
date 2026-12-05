@@ -1,0 +1,53 @@
+{
+  "schema": "dc30-tail-settlement-v1",
+  "mode": "SIMULATED_EXECUTION_ONLY",
+  "signal_date": "20261204",
+  "asof": "20261204",
+  "freeze_digest": "dad325df42a1e337629373c8ae2cdd73cf8ae97b09ca5bd3b0cdedf72d84c91a",
+  "arms": {
+    "baseline": {
+      "rows": [
+        {
+          "ts_code": "605018.SH",
+          "profit_rank": 1,
+          "status": "PENDING_ENTRY",
+          "date_known": null,
+          "net_per_order": null
+        },
+        {
+          "ts_code": "600156.SH",
+          "profit_rank": 2,
+          "status": "PENDING_ENTRY",
+          "date_known": null,
+          "net_per_order": null
+        }
+      ],
+      "selected": 2,
+      "closed": 0,
+      "known_slots": 0,
+      "average_net_per_known_order": null
+    },
+    "risk_veto": {
+      "rows": [
+        {
+          "ts_code": "605018.SH",
+          "profit_rank": 1,
+          "status": "PENDING_ENTRY",
+          "date_known": null,
+          "net_per_order": null
+        },
+        {
+          "ts_code": "600156.SH",
+          "profit_rank": 2,
+          "status": "PENDING_ENTRY",
+          "date_known": null,
+          "net_per_order": null
+        }
+      ],
+      "selected": 2,
+      "closed": 0,
+      "known_slots": 0,
+      "average_net_per_known_order": null
+    }
+  }
+}

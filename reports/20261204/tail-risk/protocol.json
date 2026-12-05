@@ -1,0 +1,13 @@
+{
+  "protocol": "dc30-downside-check-v1",
+  "recorded_at": "2026-12-06T02:20:28+08:00",
+  "last_D": "20261204",
+  "baseline_commit": "b8dcf255c086f4aa5e3053ec776e5092d7ccafb5",
+  "baseline_freeze_sha256": "01c7d923b761cec7f2d008b85878ec9633d79f791abd20d87e0500261a51d525",
+  "rule_sha256": "52384d57378e01564b537251b871ab364603c6ad7d1965dcf7111a330fba664f",
+  "loss_cut": -0.09,
+  "day_risk_quantile": 0.8,
+  "min_D_universe": 5,
+  "max_original_positions": 2,
+  "refill": false
+}

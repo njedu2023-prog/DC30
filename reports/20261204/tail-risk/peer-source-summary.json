@@ -1,0 +1,32 @@
+{
+  "raw_fetch": {
+    "files": 262,
+    "manifest_sha256": "195529e922e7831f3591f90fd4f29d864bc111e5b947f8dbcf6c425bd2f67ba3"
+  },
+  "membership_fetch": {
+    "index_member": {
+      "files": 56,
+      "manifest_sha256": "b51b4fd3040d8f528e9d96f76982151c4c0e5559ca6d04556adaa59ee0092e6b"
+    },
+    "index_member_all": {
+      "files": 64,
+      "manifest_sha256": "e08233b8868ba7dea6e9d5144a86edbf3efcfa5183dc3d3aeb74eccb8872d2ec"
+    }
+  },
+  "vendor_events": 131625,
+  "vendor_distinct_stocks_with_industry": 5534,
+  "vendor_stocks_exhibiting_a_changed_literal_industry": 3829,
+  "raw_market": {
+    "tape_event_agrees": 110272,
+    "U": 81546,
+    "Z": 38180,
+    "vendor_class_mismatch": 759,
+    "amount_missing": 9454,
+    "missing_vendor_event": 8695
+  },
+  "membership_intervals": {
+    "SW2014": 7558,
+    "SW2021": 7932
+  },
+  "data_quality_note": "Eligibility from actual D price, trading volume and statutory limits. Amount supplied only for date/code matching vendor U/Z records. Industry strings on that table not used."
+}

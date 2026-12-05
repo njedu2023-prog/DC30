@@ -1,0 +1,128 @@
+{
+  "p_bad": {
+    "settled": 46294,
+    "events": 3790,
+    "observed_rate": 0.08186806065580852,
+    "mean_predicted": 0.08084872567092853,
+    "auc": 0.677829502435158,
+    "average_precision": 0.16141664128402047,
+    "brier": 0.07264314837113861,
+    "fold_prior_brier": 0.0752044037275529,
+    "realized_in_cross_sectional_union_risk_quintiles": [
+      {
+        "quintile": 1,
+        "settled": 10081,
+        "events": 344,
+        "observed_rate": 0.0341235988493205
+      },
+      {
+        "quintile": 2,
+        "settled": 9480,
+        "events": 519,
+        "observed_rate": 0.054746835443037975
+      },
+      {
+        "quintile": 3,
+        "settled": 9457,
+        "events": 690,
+        "observed_rate": 0.0729618272179338
+      },
+      {
+        "quintile": 4,
+        "settled": 9245,
+        "events": 952,
+        "observed_rate": 0.10297458085451595
+      },
+      {
+        "quintile": 5,
+        "settled": 8031,
+        "events": 1285,
+        "observed_rate": 0.16000498069978833
+      }
+    ]
+  },
+  "p_loss9": {
+    "settled": 46294,
+    "events": 3601,
+    "observed_rate": 0.07778545815872467,
+    "mean_predicted": 0.07798213627660205,
+    "auc": 0.674591369848863,
+    "average_precision": 0.15170091356255996,
+    "brier": 0.06948911896832605,
+    "fold_prior_brier": 0.07177038426286278,
+    "realized_in_cross_sectional_union_risk_quintiles": [
+      {
+        "quintile": 1,
+        "settled": 10081,
+        "events": 323,
+        "observed_rate": 0.03204047217537943
+      },
+      {
+        "quintile": 2,
+        "settled": 9480,
+        "events": 488,
+        "observed_rate": 0.05147679324894515
+      },
+      {
+        "quintile": 3,
+        "settled": 9457,
+        "events": 651,
+        "observed_rate": 0.0688378978534419
+      },
+      {
+        "quintile": 4,
+        "settled": 9245,
+        "events": 905,
+        "observed_rate": 0.09789075175770687
+      },
+      {
+        "quintile": 5,
+        "settled": 8031,
+        "events": 1234,
+        "observed_rate": 0.15365458846968
+      }
+    ]
+  },
+  "p_delay": {
+    "settled": 46294,
+    "events": 520,
+    "observed_rate": 0.011232557134833888,
+    "mean_predicted": 0.008345424855623274,
+    "auc": 0.7231202378911776,
+    "average_precision": 0.03401242474692926,
+    "brier": 0.011018811640596317,
+    "fold_prior_brier": 0.011114312421087808,
+    "realized_in_cross_sectional_union_risk_quintiles": [
+      {
+        "quintile": 1,
+        "settled": 10081,
+        "events": 48,
+        "observed_rate": 0.004761432397579605
+      },
+      {
+        "quintile": 2,
+        "settled": 9480,
+        "events": 65,
+        "observed_rate": 0.006856540084388186
+      },
+      {
+        "quintile": 3,
+        "settled": 9457,
+        "events": 81,
+        "observed_rate": 0.00856508406471397
+      },
+      {
+        "quintile": 4,
+        "settled": 9245,
+        "events": 126,
+        "observed_rate": 0.013628988642509464
+      },
+      {
+        "quintile": 5,
+        "settled": 8031,
+        "events": 200,
+        "observed_rate": 0.024903498941601297
+      }
+    ]
+  }
+}

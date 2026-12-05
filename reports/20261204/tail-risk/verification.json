@@ -1,0 +1,35 @@
+{
+  "implementation": "Independent SQL windows over two score archives, settled ledger and model risk scores",
+  "verified": {
+    "baseline": {
+      "days": 1212,
+      "seats": 2420,
+      "closed": 900,
+      "bad": 76,
+      "per_seat": 0.0005800090926987602,
+      "active": 572,
+      "strong": 225,
+      "champ": 24
+    },
+    "main": {
+      "days": 1212,
+      "seats": 2420,
+      "closed": 780,
+      "bad": 55,
+      "per_seat": 0.0005783025675359504,
+      "active": 572,
+      "strong": 196,
+      "champ": 21
+    },
+    "core": {
+      "days": 1212,
+      "seats": 2420,
+      "closed": 788,
+      "bad": 55,
+      "per_seat": 0.0006475902916789256,
+      "active": 572,
+      "strong": 197,
+      "champ": 21
+    }
+  }
+}
