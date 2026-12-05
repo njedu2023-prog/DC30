@@ -1,0 +1,24 @@
+{
+  "daily.csv": {
+    "blobs": 235,
+    "rows_including_revisions": 1286386,
+    "trade_dates": 210,
+    "first_date": "20260122",
+    "last_date": "20261204",
+    "older_than_2026": 0,
+    "years": [
+      "2026"
+    ]
+  },
+  "stk_limit.csv": {
+    "blobs": 211,
+    "rows_including_revisions": 1481980,
+    "trade_dates": 210,
+    "first_date": "20260122",
+    "last_date": "20261204",
+    "older_than_2026": 0,
+    "years": [
+      "2026"
+    ]
+  }
+}
