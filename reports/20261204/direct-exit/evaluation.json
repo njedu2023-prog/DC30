@@ -1,0 +1,2934 @@
+{
+  "window": [
+    "20211206",
+    "20261204"
+  ],
+  "days": 1212,
+  "pool_n": 49875,
+  "complete_dates": 1210,
+  "excluded_dates": [
+    "20261203",
+    "20261204"
+  ],
+  "recent_starts": "20260914",
+  "draws": 2000,
+  "policies": {
+    "forced2": {
+      "v1": {
+        "overall": {
+          "days": 1212,
+          "picking_days": 1212,
+          "picks": 2424,
+          "known_no_fill": 34,
+          "pending_entry": 2,
+          "pending_exit": 2,
+          "unresolved": 0,
+          "closed": 2386,
+          "wins": 1047,
+          "win_rate": 0.43880972338642077,
+          "avg_closed_net": -0.0011822979321672255,
+          "median_closed_net": -0.009424452659,
+          "avg_known_order": -0.0011656871347731405,
+          "mature_days": 1210,
+          "reserved_opportunities": 2420,
+          "mature_picks": 2420,
+          "avg_reserved": -0.0011656871347731405,
+          "matched_random_avg_reserved": -0.009006450208047667,
+          "delay_trades": 36,
+          "delayed_avg": -0.12538097222705555,
+          "cross_day": 16,
+          "delay_share_all_losses": 0.07287864823407336,
+          "tail_worst5trades": 120,
+          "tail_worst5mean": -0.14261892050590835,
+          "tail_worst5share": 0.26933944049676156
+        },
+        "annual": {
+          "2021": {
+            "days": 20,
+            "picking_days": 20,
+            "picks": 40,
+            "closed": 39,
+            "win_rate": 0.5641025641025641,
+            "avg_closed_net": 0.01266145000353846,
+            "mature_days": 20,
+            "reserved_opportunities": 40,
+            "avg_reserved": 0.01234491375345
+          },
+          "2022": {
+            "days": 242,
+            "picking_days": 242,
+            "picks": 484,
+            "closed": 476,
+            "win_rate": 0.4432773109243697,
+            "avg_closed_net": -0.005403422937205882,
+            "mature_days": 242,
+            "reserved_opportunities": 484,
+            "avg_reserved": -0.005314110161384297
+          },
+          "2023": {
+            "days": 242,
+            "picking_days": 242,
+            "picks": 484,
+            "closed": 481,
+            "win_rate": 0.42203742203742206,
+            "avg_closed_net": -0.0034127903872619545,
+            "mature_days": 242,
+            "reserved_opportunities": 484,
+            "avg_reserved": -0.003391636727836777
+          },
+          "2024": {
+            "days": 242,
+            "picking_days": 242,
+            "picks": 484,
+            "closed": 473,
+            "win_rate": 0.427061310782241,
+            "avg_closed_net": 0.0005640215866173361,
+            "mature_days": 242,
+            "reserved_opportunities": 484,
+            "avg_reserved": 0.0005512029141942149
+          },
+          "2025": {
+            "days": 243,
+            "picking_days": 243,
+            "picks": 486,
+            "closed": 481,
+            "win_rate": 0.4407484407484408,
+            "avg_closed_net": 0.0024511608340166318,
+            "mature_days": 243,
+            "reserved_opportunities": 486,
+            "avg_reserved": 0.002425943129962963
+          },
+          "2026": {
+            "days": 223,
+            "picking_days": 223,
+            "picks": 446,
+            "closed": 436,
+            "win_rate": 0.4518348623853211,
+            "avg_closed_net": -0.00125451489343578,
+            "mature_days": 221,
+            "reserved_opportunities": 442,
+            "avg_reserved": -0.0012374852794977376
+          }
+        },
+        "recent": {
+          "days": 54,
+          "picking_days": 54,
+          "picks": 108,
+          "closed": 104,
+          "win_rate": 0.4519230769230769,
+          "avg_closed_net": -0.005311915280490385,
+          "mature_days": 52,
+          "reserved_opportunities": 104,
+          "avg_reserved": -0.005311915280490385
+        },
+        "ci_vs_cash": {
+          "estimate": -0.0011656871347731405,
+          "low": -0.004272444729445473,
+          "high": 0.0019261414204831701,
+          "n_dates": 1210
+        },
+        "ci_vs_blend": {
+          "estimate": -9.572359048553714e-05,
+          "low": -0.0023148300264204127,
+          "high": 0.0020024089075345434,
+          "n_dates": 1210
+        },
+        "ci_vs_same_date_random": {
+          "estimate": 0.007840763073274528,
+          "low": 0.005111731156145189,
+          "high": 0.010461382526387805,
+          "n_dates": 1210
+        }
+      },
+      "v2": {
+        "overall": {
+          "days": 1212,
+          "picking_days": 1212,
+          "picks": 2424,
+          "known_no_fill": 53,
+          "pending_entry": 2,
+          "pending_exit": 2,
+          "unresolved": 0,
+          "closed": 2367,
+          "wins": 1002,
+          "win_rate": 0.4233206590621039,
+          "avg_closed_net": -0.004451856606298268,
+          "median_closed_net": -0.011642857143,
+          "avg_known_order": -0.0043543572674,
+          "mature_days": 1210,
+          "reserved_opportunities": 2420,
+          "mature_picks": 2420,
+          "avg_reserved": -0.0043543572674,
+          "matched_random_avg_reserved": -0.009006450208047667,
+          "delay_trades": 42,
+          "delayed_avg": -0.13636649022,
+          "cross_day": 20,
+          "delay_share_all_losses": 0.08887227163562307,
+          "tail_worst5trades": 119,
+          "tail_worst5mean": -0.1526202895530336,
+          "tail_worst5share": 0.26283787755130605
+        },
+        "annual": {
+          "2021": {
+            "days": 20,
+            "picking_days": 20,
+            "picks": 40,
+            "closed": 39,
+            "win_rate": 0.46153846153846156,
+            "avg_closed_net": -0.0004437665539743593,
+            "mature_days": 20,
+            "reserved_opportunities": 40,
+            "avg_reserved": -0.0004326723901250003
+          },
+          "2022": {
+            "days": 242,
+            "picking_days": 242,
+            "picks": 484,
+            "closed": 474,
+            "win_rate": 0.42616033755274263,
+            "avg_closed_net": -0.005863380248915613,
+            "mature_days": 242,
+            "reserved_opportunities": 484,
+            "avg_reserved": -0.0057422360288966945
+          },
+          "2023": {
+            "days": 242,
+            "picking_days": 242,
+            "picks": 484,
+            "closed": 479,
+            "win_rate": 0.3883089770354906,
+            "avg_closed_net": -0.00986411516529645,
+            "mature_days": 242,
+            "reserved_opportunities": 484,
+            "avg_reserved": -0.009762213149126031
+          },
+          "2024": {
+            "days": 242,
+            "picking_days": 242,
+            "picks": 484,
+            "closed": 464,
+            "win_rate": 0.43103448275862066,
+            "avg_closed_net": 0.00037254530086422395,
+            "mature_days": 242,
+            "reserved_opportunities": 484,
+            "avg_reserved": 0.0003571508669442147
+          },
+          "2025": {
+            "days": 243,
+            "picking_days": 243,
+            "picks": 486,
+            "closed": 474,
+            "win_rate": 0.4177215189873418,
+            "avg_closed_net": -0.00414937580443249,
+            "mature_days": 243,
+            "reserved_opportunities": 486,
+            "avg_reserved": -0.004046922080866255
+          },
+          "2026": {
+            "days": 223,
+            "picking_days": 223,
+            "picks": 446,
+            "closed": 437,
+            "win_rate": 0.45308924485125857,
+            "avg_closed_net": -0.002796661733729977,
+            "mature_days": 221,
+            "reserved_opportunities": 442,
+            "avg_reserved": -0.0027650252887782803
+          }
+        },
+        "recent": {
+          "days": 54,
+          "picking_days": 54,
+          "picks": 108,
+          "closed": 103,
+          "win_rate": 0.4368932038834951,
+          "avg_closed_net": -0.0067395046732621365,
+          "mature_days": 52,
+          "reserved_opportunities": 104,
+          "avg_reserved": -0.006674701743711538
+        },
+        "ci_vs_cash": {
+          "estimate": -0.0043543572674,
+          "low": -0.007616889267055115,
+          "high": -0.001152207142334358,
+          "n_dates": 1210
+        },
+        "ci_vs_blend": {
+          "estimate": -0.0032843937231123964,
+          "low": -0.00563230526271377,
+          "high": -0.0010850446625787129,
+          "n_dates": 1210
+        },
+        "ci_vs_same_date_random": {
+          "estimate": 0.004652092940647667,
+          "low": 0.0018363284827305048,
+          "high": 0.007524121767618951,
+          "n_dates": 1210
+        }
+      },
+      "blend": {
+        "overall": {
+          "days": 1212,
+          "picking_days": 1212,
+          "picks": 2424,
+          "known_no_fill": 41,
+          "pending_entry": 2,
+          "pending_exit": 2,
+          "unresolved": 0,
+          "closed": 2379,
+          "wins": 1066,
+          "win_rate": 0.44808743169398907,
+          "avg_closed_net": -0.0010884034372324505,
+          "median_closed_net": -0.007378018476,
+          "avg_known_order": -0.0010699635442876032,
+          "mature_days": 1210,
+          "reserved_opportunities": 2420,
+          "mature_picks": 2420,
+          "avg_reserved": -0.0010699635442876032,
+          "matched_random_avg_reserved": -0.009006450208047667,
+          "delay_trades": 41,
+          "delayed_avg": -0.13097335127617074,
+          "cross_day": 19,
+          "delay_share_all_losses": 0.09107562900021945,
+          "tail_worst5trades": 119,
+          "tail_worst5mean": -0.14643381067979833,
+          "tail_worst5share": 0.2814676175558661
+        },
+        "annual": {
+          "2021": {
+            "days": 20,
+            "picking_days": 20,
+            "picks": 40,
+            "closed": 39,
+            "win_rate": 0.5641025641025641,
+            "avg_closed_net": 0.012329106810205126,
+            "mature_days": 20,
+            "reserved_opportunities": 40,
+            "avg_reserved": 0.012020879139949998
+          },
+          "2022": {
+            "days": 242,
+            "picking_days": 242,
+            "picks": 484,
+            "closed": 473,
+            "win_rate": 0.44820295983086683,
+            "avg_closed_net": -0.004062925215283298,
+            "mature_days": 242,
+            "reserved_opportunities": 484,
+            "avg_reserved": -0.003970586005845041
+          },
+          "2023": {
+            "days": 242,
+            "picking_days": 242,
+            "picks": 484,
+            "closed": 481,
+            "win_rate": 0.4282744282744283,
+            "avg_closed_net": -0.003603338425808732,
+            "mature_days": 242,
+            "reserved_opportunities": 484,
+            "avg_reserved": -0.0035810036835
+          },
+          "2024": {
+            "days": 242,
+            "picking_days": 242,
+            "picks": 484,
+            "closed": 473,
+            "win_rate": 0.4799154334038055,
+            "avg_closed_net": 0.0034279079928202956,
+            "mature_days": 242,
+            "reserved_opportunities": 484,
+            "avg_reserved": 0.0033500009929834707
+          },
+          "2025": {
+            "days": 243,
+            "picking_days": 243,
+            "picks": 486,
+            "closed": 477,
+            "win_rate": 0.429769392033543,
+            "avg_closed_net": -0.0003822108488867927,
+            "mature_days": 243,
+            "reserved_opportunities": 486,
+            "avg_reserved": -0.00037513287020370394
+          },
+          "2026": {
+            "days": 223,
+            "picking_days": 223,
+            "picks": 446,
+            "closed": 436,
+            "win_rate": 0.44495412844036697,
+            "avg_closed_net": -0.001959319813798165,
+            "mature_days": 221,
+            "reserved_opportunities": 442,
+            "avg_reserved": -0.0019327227122533936
+          }
+        },
+        "recent": {
+          "days": 54,
+          "picking_days": 54,
+          "picks": 108,
+          "closed": 104,
+          "win_rate": 0.4423076923076923,
+          "avg_closed_net": -0.00584754372398077,
+          "mature_days": 52,
+          "reserved_opportunities": 104,
+          "avg_reserved": -0.00584754372398077
+        },
+        "ci_vs_cash": {
+          "estimate": -0.0010699635442876034,
+          "low": -0.0038898485619877896,
+          "high": 0.0018965661125145685,
+          "n_dates": 1210
+        },
+        "ci_vs_blend": {
+          "estimate": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "n_dates": 1210
+        },
+        "ci_vs_same_date_random": {
+          "estimate": 0.007936486663760064,
+          "low": 0.005300645418814892,
+          "high": 0.01066736238656778,
+          "n_dates": 1210
+        }
+      },
+      "direct": {
+        "overall": {
+          "days": 1212,
+          "picking_days": 1212,
+          "picks": 2424,
+          "known_no_fill": 31,
+          "pending_entry": 2,
+          "pending_exit": 2,
+          "unresolved": 0,
+          "closed": 2389,
+          "wins": 1008,
+          "win_rate": 0.42193386354123064,
+          "avg_closed_net": -0.0034572087302201762,
+          "median_closed_net": -0.010524096386,
+          "avg_known_order": -0.0034129221721057854,
+          "mature_days": 1210,
+          "reserved_opportunities": 2420,
+          "mature_picks": 2420,
+          "avg_reserved": -0.0034129221721057854,
+          "matched_random_avg_reserved": -0.009006450208047667,
+          "delay_trades": 29,
+          "delayed_avg": -0.13654545253527586,
+          "cross_day": 18,
+          "delay_share_all_losses": 0.06430487190398056,
+          "tail_worst5trades": 120,
+          "tail_worst5mean": -0.1431119592763583,
+          "tail_worst5share": 0.2725326632845911
+        },
+        "annual": {
+          "2021": {
+            "days": 20,
+            "picking_days": 20,
+            "picks": 40,
+            "closed": 39,
+            "win_rate": 0.48717948717948717,
+            "avg_closed_net": 0.004364640725846154,
+            "mature_days": 20,
+            "reserved_opportunities": 40,
+            "avg_reserved": 0.0042555247077
+          },
+          "2022": {
+            "days": 242,
+            "picking_days": 242,
+            "picks": 484,
+            "closed": 477,
+            "win_rate": 0.44234800838574423,
+            "avg_closed_net": -0.0038222953961006287,
+            "mature_days": 242,
+            "reserved_opportunities": 484,
+            "avg_reserved": -0.003767014264338843
+          },
+          "2023": {
+            "days": 242,
+            "picking_days": 242,
+            "picks": 484,
+            "closed": 481,
+            "win_rate": 0.3908523908523909,
+            "avg_closed_net": -0.0036501082376070686,
+            "mature_days": 242,
+            "reserved_opportunities": 484,
+            "avg_reserved": -0.0036274835997706614
+          },
+          "2024": {
+            "days": 242,
+            "picking_days": 242,
+            "picks": 484,
+            "closed": 477,
+            "win_rate": 0.4129979035639413,
+            "avg_closed_net": -0.00431642630763522,
+            "mature_days": 242,
+            "reserved_opportunities": 484,
+            "avg_reserved": -0.00425399865442562
+          },
+          "2025": {
+            "days": 243,
+            "picking_days": 243,
+            "picks": 486,
+            "closed": 479,
+            "win_rate": 0.430062630480167,
+            "avg_closed_net": -0.0036266800503820464,
+            "mature_days": 243,
+            "reserved_opportunities": 486,
+            "avg_reserved": -0.003574443917969136
+          },
+          "2026": {
+            "days": 223,
+            "picking_days": 223,
+            "picks": 446,
+            "closed": 436,
+            "win_rate": 0.4288990825688073,
+            "avg_closed_net": -0.0024184417103211013,
+            "mature_days": 221,
+            "reserved_opportunities": 442,
+            "avg_reserved": -0.002385612184841629
+          }
+        },
+        "recent": {
+          "days": 54,
+          "picking_days": 54,
+          "picks": 108,
+          "closed": 103,
+          "win_rate": 0.4368932038834951,
+          "avg_closed_net": -0.007353836678990292,
+          "mature_days": 52,
+          "reserved_opportunities": 104,
+          "avg_reserved": -0.007283126710923077
+        },
+        "ci_vs_cash": {
+          "estimate": -0.0034129221721057854,
+          "low": -0.005901958665394078,
+          "high": -0.0008111081847403034,
+          "n_dates": 1210
+        },
+        "ci_vs_blend": {
+          "estimate": -0.0023429586278181816,
+          "low": -0.004934921579310307,
+          "high": 0.00024368445468834707,
+          "n_dates": 1210
+        },
+        "ci_vs_same_date_random": {
+          "estimate": 0.005593528035941883,
+          "low": 0.0035193813571010343,
+          "high": 0.007632731477478917,
+          "n_dates": 1210
+        }
+      },
+      "legs": {
+        "overall": {
+          "days": 1212,
+          "picking_days": 1212,
+          "picks": 2424,
+          "known_no_fill": 29,
+          "pending_entry": 2,
+          "pending_exit": 2,
+          "unresolved": 0,
+          "closed": 2391,
+          "wins": 984,
+          "win_rate": 0.411543287327478,
+          "avg_closed_net": -0.005537785788790464,
+          "median_closed_net": -0.010602877071,
+          "avg_known_order": -0.005471423892974381,
+          "mature_days": 1210,
+          "reserved_opportunities": 2420,
+          "mature_picks": 2420,
+          "avg_reserved": -0.005471423892974381,
+          "matched_random_avg_reserved": -0.009006450208047667,
+          "delay_trades": 30,
+          "delayed_avg": -0.14826796431763334,
+          "cross_day": 14,
+          "delay_share_all_losses": 0.07098130297687663,
+          "tail_worst5trades": 120,
+          "tail_worst5mean": -0.13993687933674168,
+          "tail_worst5share": 0.2651656262543539
+        },
+        "annual": {
+          "2021": {
+            "days": 20,
+            "picking_days": 20,
+            "picks": 40,
+            "closed": 39,
+            "win_rate": 0.4358974358974359,
+            "avg_closed_net": 0.006656382361846154,
+            "mature_days": 20,
+            "reserved_opportunities": 40,
+            "avg_reserved": 0.006489972802800001
+          },
+          "2022": {
+            "days": 242,
+            "picking_days": 242,
+            "picks": 484,
+            "closed": 477,
+            "win_rate": 0.4276729559748428,
+            "avg_closed_net": -0.006041627380377359,
+            "mature_days": 242,
+            "reserved_opportunities": 484,
+            "avg_reserved": -0.005954248471983472
+          },
+          "2023": {
+            "days": 242,
+            "picking_days": 242,
+            "picks": 484,
+            "closed": 483,
+            "win_rate": 0.39337474120082816,
+            "avg_closed_net": -0.006400125245492753,
+            "mature_days": 242,
+            "reserved_opportunities": 484,
+            "avg_reserved": -0.006386901846225207
+          },
+          "2024": {
+            "days": 242,
+            "picking_days": 242,
+            "picks": 484,
+            "closed": 479,
+            "win_rate": 0.4196242171189979,
+            "avg_closed_net": -0.0021675698106617958,
+            "mature_days": 242,
+            "reserved_opportunities": 484,
+            "avg_reserved": -0.002145177560551653
+          },
+          "2025": {
+            "days": 243,
+            "picking_days": 243,
+            "picks": 486,
+            "closed": 476,
+            "win_rate": 0.37815126050420167,
+            "avg_closed_net": -0.009164150823609244,
+            "mature_days": 243,
+            "reserved_opportunities": 486,
+            "avg_reserved": -0.008975588049460905
+          },
+          "2026": {
+            "days": 223,
+            "picking_days": 223,
+            "picks": 446,
+            "closed": 437,
+            "win_rate": 0.43935926773455375,
+            "avg_closed_net": -0.004867108118425629,
+            "mature_days": 221,
+            "reserved_opportunities": 442,
+            "avg_reserved": -0.0048120503342805425
+          }
+        },
+        "recent": {
+          "days": 54,
+          "picking_days": 54,
+          "picks": 108,
+          "closed": 104,
+          "win_rate": 0.4423076923076923,
+          "avg_closed_net": -0.007656262732365384,
+          "mature_days": 52,
+          "reserved_opportunities": 104,
+          "avg_reserved": -0.007656262732365384
+        },
+        "ci_vs_cash": {
+          "estimate": -0.005471423892974381,
+          "low": -0.00811628004716378,
+          "high": -0.0026186081265049893,
+          "n_dates": 1210
+        },
+        "ci_vs_blend": {
+          "estimate": -0.004401460348686777,
+          "low": -0.007070439504397085,
+          "high": -0.001712133286500862,
+          "n_dates": 1210
+        },
+        "ci_vs_same_date_random": {
+          "estimate": 0.0035350263150732866,
+          "low": 0.0012282824864564771,
+          "high": 0.005829030885700791,
+          "n_dates": 1210
+        }
+      }
+    },
+    "positive2": {
+      "v1": {
+        "overall": {
+          "days": 1212,
+          "picking_days": 771,
+          "picks": 1268,
+          "known_no_fill": 15,
+          "pending_entry": 0,
+          "pending_exit": 0,
+          "unresolved": 0,
+          "closed": 1253,
+          "wins": 590,
+          "win_rate": 0.47086991221069435,
+          "avg_closed_net": 0.0014587257683351955,
+          "median_closed_net": -0.0045,
+          "avg_known_order": 0.0014414695486782334,
+          "mature_days": 1210,
+          "reserved_opportunities": 2420,
+          "mature_picks": 1268,
+          "avg_reserved": 0.0007552823916214875,
+          "matched_random_avg_reserved": -0.0035397118106018353,
+          "delay_trades": 17,
+          "delayed_avg": -0.13206969386117648,
+          "cross_day": 7,
+          "delay_share_all_losses": 0.07399914668373916,
+          "tail_worst5trades": 63,
+          "tail_worst5mean": -0.14243666616592063,
+          "tail_worst5share": 0.2814345331628669
+        },
+        "annual": {
+          "2021": {
+            "days": 20,
+            "picking_days": 20,
+            "picks": 36,
+            "closed": 35,
+            "win_rate": 0.5714285714285714,
+            "avg_closed_net": 0.014331954813,
+            "mature_days": 20,
+            "reserved_opportunities": 40,
+            "avg_reserved": 0.012540460461375
+          },
+          "2022": {
+            "days": 242,
+            "picking_days": 209,
+            "picks": 374,
+            "closed": 366,
+            "win_rate": 0.4344262295081967,
+            "avg_closed_net": -0.0076622517253797815,
+            "mature_days": 242,
+            "reserved_opportunities": 484,
+            "avg_reserved": -0.0057941820898533055
+          },
+          "2023": {
+            "days": 242,
+            "picking_days": 127,
+            "picks": 183,
+            "closed": 182,
+            "win_rate": 0.4945054945054945,
+            "avg_closed_net": 0.0009065442707912087,
+            "mature_days": 242,
+            "reserved_opportunities": 484,
+            "avg_reserved": 0.00034089061422314045
+          },
+          "2024": {
+            "days": 242,
+            "picking_days": 117,
+            "picks": 182,
+            "closed": 181,
+            "win_rate": 0.4530386740331492,
+            "avg_closed_net": 0.001662748322701657,
+            "mature_days": 242,
+            "reserved_opportunities": 484,
+            "avg_reserved": 0.0006218129058037188
+          },
+          "2025": {
+            "days": 243,
+            "picking_days": 131,
+            "picks": 201,
+            "closed": 199,
+            "win_rate": 0.507537688442211,
+            "avg_closed_net": 0.01594999753430653,
+            "mature_days": 243,
+            "reserved_opportunities": 486,
+            "avg_reserved": 0.0065309660685740735
+          },
+          "2026": {
+            "days": 223,
+            "picking_days": 167,
+            "picks": 292,
+            "closed": 290,
+            "win_rate": 0.47586206896551725,
+            "avg_closed_net": 0.0016915554749586206,
+            "mature_days": 221,
+            "reserved_opportunities": 442,
+            "avg_reserved": 0.0011098440899049774
+          }
+        },
+        "recent": {
+          "days": 54,
+          "picking_days": 31,
+          "picks": 50,
+          "closed": 50,
+          "win_rate": 0.56,
+          "avg_closed_net": 0.0070968853892,
+          "mature_days": 52,
+          "reserved_opportunities": 104,
+          "avg_reserved": 0.0034119641294230773
+        },
+        "ci_vs_cash": {
+          "estimate": 0.0007552823916214875,
+          "low": -0.0014123540867224064,
+          "high": 0.0028779623847460752,
+          "n_dates": 1210
+        },
+        "ci_vs_blend": {
+          "estimate": 0.00017527329892272732,
+          "low": -0.0016868491614153722,
+          "high": 0.0020027838071448433,
+          "n_dates": 1210
+        },
+        "ci_vs_same_date_random": {
+          "estimate": 0.004294994202223323,
+          "low": 0.0023388845420307847,
+          "high": 0.006152795361691421,
+          "n_dates": 1210
+        }
+      },
+      "v2": {
+        "overall": {
+          "days": 1212,
+          "picking_days": 600,
+          "picks": 982,
+          "known_no_fill": 30,
+          "pending_entry": 2,
+          "pending_exit": 1,
+          "unresolved": 0,
+          "closed": 949,
+          "wins": 421,
+          "win_rate": 0.44362486828240255,
+          "avg_closed_net": -0.002658423015928346,
+          "median_closed_net": -0.010055555556,
+          "avg_known_order": -0.0025769595935812056,
+          "mature_days": 1210,
+          "reserved_opportunities": 2420,
+          "mature_picks": 979,
+          "avg_reserved": -0.0010424972901305785,
+          "matched_random_avg_reserved": -0.002730320449645926,
+          "delay_trades": 25,
+          "delayed_avg": -0.14650866584872,
+          "cross_day": 14,
+          "delay_share_all_losses": 0.131860804394359,
+          "tail_worst5trades": 48,
+          "tail_worst5mean": -0.17247486590347916,
+          "tail_worst5share": 0.2778830324924937
+        },
+        "annual": {
+          "2021": {
+            "days": 20,
+            "picking_days": 16,
+            "picks": 28,
+            "closed": 28,
+            "win_rate": 0.42857142857142855,
+            "avg_closed_net": -0.0014193910967857145,
+            "mature_days": 20,
+            "reserved_opportunities": 40,
+            "avg_reserved": -0.0009935737677500003
+          },
+          "2022": {
+            "days": 242,
+            "picking_days": 129,
+            "picks": 217,
+            "closed": 210,
+            "win_rate": 0.44761904761904764,
+            "avg_closed_net": -0.0070120682030190475,
+            "mature_days": 242,
+            "reserved_opportunities": 484,
+            "avg_reserved": -0.0030424262864338844
+          },
+          "2023": {
+            "days": 242,
+            "picking_days": 53,
+            "picks": 67,
+            "closed": 65,
+            "win_rate": 0.3076923076923077,
+            "avg_closed_net": -0.010668509543430769,
+            "mature_days": 242,
+            "reserved_opportunities": 484,
+            "avg_reserved": -0.0014327543808326446
+          },
+          "2024": {
+            "days": 242,
+            "picking_days": 102,
+            "picks": 168,
+            "closed": 155,
+            "win_rate": 0.4838709677419355,
+            "avg_closed_net": 0.008494947543219354,
+            "mature_days": 242,
+            "reserved_opportunities": 484,
+            "avg_reserved": 0.0027204893991714875
+          },
+          "2025": {
+            "days": 243,
+            "picking_days": 124,
+            "picks": 185,
+            "closed": 182,
+            "win_rate": 0.41208791208791207,
+            "avg_closed_net": -0.006767069884263737,
+            "mature_days": 243,
+            "reserved_opportunities": 486,
+            "avg_reserved": -0.0025341702035720165
+          },
+          "2026": {
+            "days": 223,
+            "picking_days": 176,
+            "picks": 317,
+            "closed": 309,
+            "win_rate": 0.4692556634304207,
+            "avg_closed_net": -0.0013016931997152103,
+            "mature_days": 221,
+            "reserved_opportunities": 442,
+            "avg_reserved": -0.0009100072369049773
+          }
+        },
+        "recent": {
+          "days": 54,
+          "picking_days": 37,
+          "picks": 68,
+          "closed": 64,
+          "win_rate": 0.484375,
+          "avg_closed_net": -0.0025533318727187504,
+          "mature_days": 52,
+          "reserved_opportunities": 104,
+          "avg_reserved": -0.001571281152442308
+        },
+        "ci_vs_cash": {
+          "estimate": -0.0010424972901305785,
+          "low": -0.003040234640832179,
+          "high": 0.0010295697685647012,
+          "n_dates": 1210
+        },
+        "ci_vs_blend": {
+          "estimate": -0.0016225063828293387,
+          "low": -0.003336138642113205,
+          "high": 3.90609170307852e-05,
+          "n_dates": 1210
+        },
+        "ci_vs_same_date_random": {
+          "estimate": 0.0016878231595153473,
+          "low": -0.00017232708287217945,
+          "high": 0.003680279076350448,
+          "n_dates": 1210
+        }
+      },
+      "blend": {
+        "overall": {
+          "days": 1212,
+          "picking_days": 574,
+          "picks": 916,
+          "known_no_fill": 13,
+          "pending_entry": 2,
+          "pending_exit": 1,
+          "unresolved": 0,
+          "closed": 900,
+          "wins": 444,
+          "win_rate": 0.49333333333333335,
+          "avg_closed_net": 0.0015595800048122219,
+          "median_closed_net": -0.0016193052819999999,
+          "avg_known_order": 0.0015373734987196054,
+          "mature_days": 1210,
+          "reserved_opportunities": 2420,
+          "mature_picks": 913,
+          "avg_reserved": 0.0005800090926987602,
+          "matched_random_avg_reserved": -0.0024201474813398296,
+          "delay_trades": 21,
+          "delayed_avg": -0.14348713214257142,
+          "cross_day": 12,
+          "delay_share_all_losses": 0.135123784787048,
+          "tail_worst5trades": 45,
+          "tail_worst5mean": -0.1639838253456889,
+          "tail_worst5share": 0.30409506812655895
+        },
+        "annual": {
+          "2021": {
+            "days": 20,
+            "picking_days": 19,
+            "picks": 35,
+            "closed": 34,
+            "win_rate": 0.5882352941176471,
+            "avg_closed_net": 0.017632068233235293,
+            "mature_days": 20,
+            "reserved_opportunities": 40,
+            "avg_reserved": 0.014987257998249997
+          },
+          "2022": {
+            "days": 242,
+            "picking_days": 165,
+            "picks": 257,
+            "closed": 252,
+            "win_rate": 0.49206349206349204,
+            "avg_closed_net": -0.001057084601686508,
+            "mature_days": 242,
+            "reserved_opportunities": 484,
+            "avg_reserved": -0.0005503828917871901
+          },
+          "2023": {
+            "days": 242,
+            "picking_days": 65,
+            "picks": 87,
+            "closed": 86,
+            "win_rate": 0.47674418604651164,
+            "avg_closed_net": -0.0025581513030232556,
+            "mature_days": 242,
+            "reserved_opportunities": 484,
+            "avg_reserved": -0.0004545475455785124
+          },
+          "2024": {
+            "days": 242,
+            "picking_days": 75,
+            "picks": 126,
+            "closed": 123,
+            "win_rate": 0.5203252032520326,
+            "avg_closed_net": 0.006941946543634145,
+            "mature_days": 242,
+            "reserved_opportunities": 484,
+            "avg_reserved": 0.0017641723654276856
+          },
+          "2025": {
+            "days": 243,
+            "picking_days": 90,
+            "picks": 129,
+            "closed": 128,
+            "win_rate": 0.5,
+            "avg_closed_net": 0.0026209906161093746,
+            "mature_days": 243,
+            "reserved_opportunities": 486,
+            "avg_reserved": 0.0006903020552716048
+          },
+          "2026": {
+            "days": 223,
+            "picking_days": 160,
+            "picks": 282,
+            "closed": 277,
+            "win_rate": 0.4729241877256318,
+            "avg_closed_net": 0.0003652411276425994,
+            "mature_days": 221,
+            "reserved_opportunities": 442,
+            "avg_reserved": 0.00022889545782126702
+          }
+        },
+        "recent": {
+          "days": 54,
+          "picking_days": 32,
+          "picks": 56,
+          "closed": 53,
+          "win_rate": 0.5283018867924528,
+          "avg_closed_net": 0.0011068160035849052,
+          "mature_days": 52,
+          "reserved_opportunities": 104,
+          "avg_reserved": 0.0005640504633653844
+        },
+        "ci_vs_cash": {
+          "estimate": 0.0005800090926987602,
+          "low": -0.001260410799066817,
+          "high": 0.002475072306358595,
+          "n_dates": 1210
+        },
+        "ci_vs_blend": {
+          "estimate": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "n_dates": 1210
+        },
+        "ci_vs_same_date_random": {
+          "estimate": 0.00300015657403859,
+          "low": 0.0012465190308356198,
+          "high": 0.004908583142522757,
+          "n_dates": 1210
+        }
+      },
+      "direct": {
+        "overall": {
+          "days": 1212,
+          "picking_days": 747,
+          "picks": 1354,
+          "known_no_fill": 21,
+          "pending_entry": 2,
+          "pending_exit": 0,
+          "unresolved": 0,
+          "closed": 1331,
+          "wins": 615,
+          "win_rate": 0.46205860255447034,
+          "avg_closed_net": -0.00010103388686551484,
+          "median_closed_net": -0.006208428246,
+          "avg_known_order": -9.946457353402386e-05,
+          "mature_days": 1210,
+          "reserved_opportunities": 2420,
+          "mature_picks": 1352,
+          "avg_reserved": -5.5568637776033165e-05,
+          "matched_random_avg_reserved": -0.0035938293143338595,
+          "delay_trades": 17,
+          "delayed_avg": -0.16707348056041177,
+          "cross_day": 12,
+          "delay_share_all_losses": 0.08515855055786713,
+          "tail_worst5trades": 67,
+          "tail_worst5mean": -0.15113338155585074,
+          "tail_worst5share": 0.2940475848918928
+        },
+        "annual": {
+          "2021": {
+            "days": 20,
+            "picking_days": 16,
+            "picks": 29,
+            "closed": 28,
+            "win_rate": 0.4642857142857143,
+            "avg_closed_net": 0.008710212001142857,
+            "mature_days": 20,
+            "reserved_opportunities": 40,
+            "avg_reserved": 0.0060971484008
+          },
+          "2022": {
+            "days": 242,
+            "picking_days": 148,
+            "picks": 268,
+            "closed": 261,
+            "win_rate": 0.5095785440613027,
+            "avg_closed_net": 0.0026533353597394636,
+            "mature_days": 242,
+            "reserved_opportunities": 484,
+            "avg_reserved": 0.0014308275390330577
+          },
+          "2023": {
+            "days": 242,
+            "picking_days": 85,
+            "picks": 142,
+            "closed": 140,
+            "win_rate": 0.4714285714285714,
+            "avg_closed_net": 0.0005447094179499997,
+            "mature_days": 242,
+            "reserved_opportunities": 484,
+            "avg_reserved": 0.00015756057544008255
+          },
+          "2024": {
+            "days": 242,
+            "picking_days": 149,
+            "picks": 274,
+            "closed": 270,
+            "win_rate": 0.4444444444444444,
+            "avg_closed_net": -0.0013890790980851853,
+            "mature_days": 242,
+            "reserved_opportunities": 484,
+            "avg_reserved": -0.0007748994968657026
+          },
+          "2025": {
+            "days": 243,
+            "picking_days": 148,
+            "picks": 255,
+            "closed": 252,
+            "win_rate": 0.4642857142857143,
+            "avg_closed_net": -0.00016726568000793694,
+            "mature_days": 243,
+            "reserved_opportunities": 486,
+            "avg_reserved": -8.673035259670805e-05
+          },
+          "2026": {
+            "days": 223,
+            "picking_days": 201,
+            "picks": 386,
+            "closed": 380,
+            "win_rate": 0.4368421052631579,
+            "avg_closed_net": -0.0019208936289736845,
+            "mature_days": 221,
+            "reserved_opportunities": 442,
+            "avg_reserved": -0.0016514470113348418
+          }
+        },
+        "recent": {
+          "days": 54,
+          "picking_days": 44,
+          "picks": 80,
+          "closed": 78,
+          "win_rate": 0.44871794871794873,
+          "avg_closed_net": -0.01122309214047436,
+          "mature_days": 52,
+          "reserved_opportunities": 104,
+          "avg_reserved": -0.00841731910535577
+        },
+        "ci_vs_cash": {
+          "estimate": -5.5568637776033144e-05,
+          "low": -0.002265386970246363,
+          "high": 0.002098333435418322,
+          "n_dates": 1210
+        },
+        "ci_vs_blend": {
+          "estimate": -0.0006355777304747933,
+          "low": -0.0027883426988266013,
+          "high": 0.0015793347988457451,
+          "n_dates": 1210
+        },
+        "ci_vs_same_date_random": {
+          "estimate": 0.003538260676557827,
+          "low": 0.0014855422932915103,
+          "high": 0.005527233189436373,
+          "n_dates": 1210
+        }
+      },
+      "legs": {
+        "overall": {
+          "days": 1212,
+          "picking_days": 802,
+          "picks": 1375,
+          "known_no_fill": 17,
+          "pending_entry": 0,
+          "pending_exit": 0,
+          "unresolved": 0,
+          "closed": 1358,
+          "wins": 603,
+          "win_rate": 0.44403534609720174,
+          "avg_closed_net": -0.0027548354588343153,
+          "median_closed_net": -0.0070789823745,
+          "avg_known_order": -0.0027207756749796363,
+          "mature_days": 1210,
+          "reserved_opportunities": 2420,
+          "mature_picks": 1375,
+          "avg_reserved": -0.0015458952698747936,
+          "matched_random_avg_reserved": -0.0038907107558373024,
+          "delay_trades": 19,
+          "delayed_avg": -0.17508679310547368,
+          "cross_day": 10,
+          "delay_share_all_losses": 0.09726777060526264,
+          "tail_worst5trades": 68,
+          "tail_worst5mean": -0.14376699645266178,
+          "tail_worst5share": 0.28584466110551565
+        },
+        "annual": {
+          "2021": {
+            "days": 20,
+            "picking_days": 19,
+            "picks": 35,
+            "closed": 34,
+            "win_rate": 0.4117647058823529,
+            "avg_closed_net": 0.004014684742058824,
+            "mature_days": 20,
+            "reserved_opportunities": 40,
+            "avg_reserved": 0.0034124820307500003
+          },
+          "2022": {
+            "days": 242,
+            "picking_days": 191,
+            "picks": 325,
+            "closed": 319,
+            "win_rate": 0.45768025078369906,
+            "avg_closed_net": -0.0030692940761755487,
+            "mature_days": 242,
+            "reserved_opportunities": 484,
+            "avg_reserved": -0.0020229438229338844
+          },
+          "2023": {
+            "days": 242,
+            "picking_days": 104,
+            "picks": 161,
+            "closed": 161,
+            "win_rate": 0.4782608695652174,
+            "avg_closed_net": 0.0014213941187577637,
+            "mature_days": 242,
+            "reserved_opportunities": 484,
+            "avg_reserved": 0.0004728191180165288
+          },
+          "2024": {
+            "days": 242,
+            "picking_days": 141,
+            "picks": 234,
+            "closed": 231,
+            "win_rate": 0.45021645021645024,
+            "avg_closed_net": 0.0004660996873852811,
+            "mature_days": 242,
+            "reserved_opportunities": 484,
+            "avg_reserved": 0.0002224566689793387
+          },
+          "2025": {
+            "days": 243,
+            "picking_days": 171,
+            "picks": 291,
+            "closed": 286,
+            "win_rate": 0.4090909090909091,
+            "avg_closed_net": -0.008012951852856642,
+            "mature_days": 243,
+            "reserved_opportunities": 486,
+            "avg_reserved": -0.004715440802298353
+          },
+          "2026": {
+            "days": 223,
+            "picking_days": 176,
+            "picks": 329,
+            "closed": 327,
+            "win_rate": 0.4434250764525994,
+            "avg_closed_net": -0.002884618578030581,
+            "mature_days": 221,
+            "reserved_opportunities": 442,
+            "avg_reserved": -0.002134095644832579
+          }
+        },
+        "recent": {
+          "days": 54,
+          "picking_days": 26,
+          "picks": 44,
+          "closed": 44,
+          "win_rate": 0.5909090909090909,
+          "avg_closed_net": 0.01781833505313636,
+          "mature_days": 52,
+          "reserved_opportunities": 104,
+          "avg_reserved": 0.007538526368634614
+        },
+        "ci_vs_cash": {
+          "estimate": -0.0015458952698747936,
+          "low": -0.0033625770559829876,
+          "high": 0.0003708335873034793,
+          "n_dates": 1210
+        },
+        "ci_vs_blend": {
+          "estimate": -0.0021259043625735537,
+          "low": -0.004057237524436444,
+          "high": -0.00020401027526629315,
+          "n_dates": 1210
+        },
+        "ci_vs_same_date_random": {
+          "estimate": 0.002344815485962509,
+          "low": 0.0008213870626641996,
+          "high": 0.004016550229282912,
+          "n_dates": 1210
+        }
+      }
+    },
+    "positive10": {
+      "v1": {
+        "overall": {
+          "days": 1212,
+          "picking_days": 771,
+          "picks": 2728,
+          "known_no_fill": 37,
+          "pending_entry": 0,
+          "pending_exit": 0,
+          "unresolved": 0,
+          "closed": 2691,
+          "wins": 1267,
+          "win_rate": 0.4708286882199926,
+          "avg_closed_net": 0.0008911165535960608,
+          "median_closed_net": -0.0045,
+          "avg_known_order": 0.000879030295354472,
+          "mature_days": 1210,
+          "reserved_opportunities": 12100,
+          "mature_picks": 2728,
+          "avg_reserved": 0.00019818137567991732,
+          "matched_random_avg_reserved": -0.001204163947470805,
+          "delay_trades": 34,
+          "delayed_avg": -0.13126086301414708,
+          "cross_day": 17,
+          "delay_share_all_losses": 0.07176521960825846,
+          "tail_worst5trades": 135,
+          "tail_worst5mean": -0.13926275659123705,
+          "tail_worst5share": 0.28300313072323896
+        },
+        "annual": {
+          "2021": {
+            "days": 20,
+            "picking_days": 20,
+            "picks": 121,
+            "closed": 119,
+            "win_rate": 0.40336134453781514,
+            "avg_closed_net": 0.0037544785993025203,
+            "mature_days": 20,
+            "reserved_opportunities": 200,
+            "avg_reserved": 0.0022339147665849995
+          },
+          "2022": {
+            "days": 242,
+            "picking_days": 209,
+            "picks": 792,
+            "closed": 778,
+            "win_rate": 0.4640102827763496,
+            "avg_closed_net": -0.003007710856888175,
+            "mature_days": 242,
+            "reserved_opportunities": 2420,
+            "avg_reserved": -0.0009669417548177685
+          },
+          "2023": {
+            "days": 242,
+            "picking_days": 127,
+            "picks": 239,
+            "closed": 238,
+            "win_rate": 0.4831932773109244,
+            "avg_closed_net": -0.0008032628158109244,
+            "mature_days": 242,
+            "reserved_opportunities": 2420,
+            "avg_reserved": -7.899857444752066e-05
+          },
+          "2024": {
+            "days": 242,
+            "picking_days": 117,
+            "picks": 400,
+            "closed": 391,
+            "win_rate": 0.45524296675191817,
+            "avg_closed_net": 0.0010901060066368284,
+            "mature_days": 242,
+            "reserved_opportunities": 2420,
+            "avg_reserved": 0.0001761286977665289
+          },
+          "2025": {
+            "days": 243,
+            "picking_days": 131,
+            "picks": 333,
+            "closed": 330,
+            "win_rate": 0.49696969696969695,
+            "avg_closed_net": 0.011149561949554545,
+            "mature_days": 243,
+            "reserved_opportunities": 2430,
+            "avg_reserved": 0.0015141380425320987
+          },
+          "2026": {
+            "days": 223,
+            "picking_days": 167,
+            "picks": 843,
+            "closed": 835,
+            "win_rate": 0.4802395209580838,
+            "avg_closed_net": 0.00045125796081916175,
+            "mature_days": 221,
+            "reserved_opportunities": 2210,
+            "avg_reserved": 0.00017049791732307696
+          }
+        },
+        "recent": {
+          "days": 54,
+          "picking_days": 31,
+          "picks": 105,
+          "closed": 105,
+          "win_rate": 0.5238095238095238,
+          "avg_closed_net": 0.0061419600835714286,
+          "mature_days": 52,
+          "reserved_opportunities": 520,
+          "avg_reserved": 0.0012402034784134617
+        },
+        "ci_vs_cash": {
+          "estimate": 0.00019818137567991732,
+          "low": -0.0005463152926428426,
+          "high": 0.0009210773292066881,
+          "n_dates": 1210
+        },
+        "ci_vs_blend": {
+          "estimate": -0.00022787179209818182,
+          "low": -0.0007524734607284012,
+          "high": 0.00026095185662940087,
+          "n_dates": 1210
+        },
+        "ci_vs_same_date_random": {
+          "estimate": 0.0014023453231507223,
+          "low": 0.0008450759890368109,
+          "high": 0.001988616457944609,
+          "n_dates": 1210
+        }
+      },
+      "v2": {
+        "overall": {
+          "days": 1212,
+          "picking_days": 600,
+          "picks": 2269,
+          "known_no_fill": 51,
+          "pending_entry": 4,
+          "pending_exit": 1,
+          "unresolved": 0,
+          "closed": 2213,
+          "wins": 1014,
+          "win_rate": 0.45820153637596023,
+          "avg_closed_net": -0.0007490628304776323,
+          "median_closed_net": -0.0059781966,
+          "avg_known_order": -0.0007321890653034453,
+          "mature_days": 1210,
+          "reserved_opportunities": 12100,
+          "mature_picks": 2264,
+          "avg_reserved": -0.00013699802015264465,
+          "matched_random_avg_reserved": -0.0010744413453260997,
+          "delay_trades": 37,
+          "delayed_avg": -0.13031237608327026,
+          "cross_day": 18,
+          "delay_share_all_losses": 0.08258780431214502,
+          "tail_worst5trades": 111,
+          "tail_worst5mean": -0.15315179622737837,
+          "tail_worst5share": 0.2759781918870094
+        },
+        "annual": {
+          "2021": {
+            "days": 20,
+            "picking_days": 16,
+            "picks": 79,
+            "closed": 79,
+            "win_rate": 0.46835443037974683,
+            "avg_closed_net": 0.005351684202050633,
+            "mature_days": 20,
+            "reserved_opportunities": 200,
+            "avg_reserved": 0.00211391525981
+          },
+          "2022": {
+            "days": 242,
+            "picking_days": 129,
+            "picks": 510,
+            "closed": 495,
+            "win_rate": 0.44242424242424244,
+            "avg_closed_net": -0.004036124672717171,
+            "mature_days": 242,
+            "reserved_opportunities": 2420,
+            "avg_reserved": -0.0008255709557830578
+          },
+          "2023": {
+            "days": 242,
+            "picking_days": 53,
+            "picks": 99,
+            "closed": 96,
+            "win_rate": 0.34375,
+            "avg_closed_net": -0.008731071662989583,
+            "mature_days": 242,
+            "reserved_opportunities": 2420,
+            "avg_reserved": -0.0003463565618376033
+          },
+          "2024": {
+            "days": 242,
+            "picking_days": 102,
+            "picks": 440,
+            "closed": 420,
+            "win_rate": 0.4857142857142857,
+            "avg_closed_net": 0.004620536688935714,
+            "mature_days": 242,
+            "reserved_opportunities": 2420,
+            "avg_reserved": 0.0008019113261789255
+          },
+          "2025": {
+            "days": 243,
+            "picking_days": 124,
+            "picks": 308,
+            "closed": 305,
+            "win_rate": 0.4459016393442623,
+            "avg_closed_net": -2.1395685583606647e-05,
+            "mature_days": 243,
+            "reserved_opportunities": 2430,
+            "avg_reserved": -2.685466709053509e-06
+          },
+          "2026": {
+            "days": 223,
+            "picking_days": 176,
+            "picks": 833,
+            "closed": 818,
+            "win_rate": 0.4706601466992665,
+            "avg_closed_net": -0.0014407019907298286,
+            "mature_days": 221,
+            "reserved_opportunities": 2210,
+            "avg_reserved": -0.000533255306976018
+          }
+        },
+        "recent": {
+          "days": 54,
+          "picking_days": 37,
+          "picks": 172,
+          "closed": 164,
+          "win_rate": 0.5121951219512195,
+          "avg_closed_net": 0.0017745286683414634,
+          "mature_days": 52,
+          "reserved_opportunities": 520,
+          "avg_reserved": 0.0005596590415538461
+        },
+        "ci_vs_cash": {
+          "estimate": -0.00013699802015264463,
+          "low": -0.000948704394400089,
+          "high": 0.0007084630582474941,
+          "n_dates": 1210
+        },
+        "ci_vs_blend": {
+          "estimate": -0.0005630511879307438,
+          "low": -0.0011284756658478015,
+          "high": 5.688191227197998e-06,
+          "n_dates": 1210
+        },
+        "ci_vs_same_date_random": {
+          "estimate": 0.0009374433251734552,
+          "low": 0.00030967804170369245,
+          "high": 0.001692973995316001,
+          "n_dates": 1210
+        }
+      },
+      "blend": {
+        "overall": {
+          "days": 1212,
+          "picking_days": 574,
+          "picks": 1902,
+          "known_no_fill": 26,
+          "pending_entry": 2,
+          "pending_exit": 1,
+          "unresolved": 0,
+          "closed": 1873,
+          "wins": 923,
+          "win_rate": 0.49279231179925254,
+          "avg_closed_net": 0.002752399001663107,
+          "median_closed_net": -0.001502997003,
+          "avg_known_order": 0.0027147147604607686,
+          "mature_days": 1210,
+          "reserved_opportunities": 12100,
+          "mature_picks": 1899,
+          "avg_reserved": 0.00042605316777809916,
+          "matched_random_avg_reserved": -0.0005634955826566478,
+          "delay_trades": 24,
+          "delayed_avg": -0.15118227582508334,
+          "cross_day": 15,
+          "delay_share_all_losses": 0.0833598340095506,
+          "tail_worst5trades": 94,
+          "tail_worst5mean": -0.14843408978326597,
+          "tail_worst5share": 0.2986832367266698
+        },
+        "annual": {
+          "2021": {
+            "days": 20,
+            "picking_days": 19,
+            "picks": 96,
+            "closed": 94,
+            "win_rate": 0.46808510638297873,
+            "avg_closed_net": 0.004467565213978723,
+            "mature_days": 20,
+            "reserved_opportunities": 200,
+            "avg_reserved": 0.00209975565057
+          },
+          "2022": {
+            "days": 242,
+            "picking_days": 165,
+            "picks": 439,
+            "closed": 434,
+            "win_rate": 0.5046082949308756,
+            "avg_closed_net": 0.00177467818540553,
+            "mature_days": 242,
+            "reserved_opportunities": 2420,
+            "avg_reserved": 0.00031826873242396693
+          },
+          "2023": {
+            "days": 242,
+            "picking_days": 65,
+            "picks": 111,
+            "closed": 109,
+            "win_rate": 0.44954128440366975,
+            "avg_closed_net": -0.0042854776810000005,
+            "mature_days": 242,
+            "reserved_opportunities": 2420,
+            "avg_reserved": -0.0001930235814995868
+          },
+          "2024": {
+            "days": 242,
+            "picking_days": 75,
+            "picks": 333,
+            "closed": 319,
+            "win_rate": 0.4890282131661442,
+            "avg_closed_net": 0.005752122928213166,
+            "mature_days": 242,
+            "reserved_opportunities": 2420,
+            "avg_reserved": 0.0007582343859917355
+          },
+          "2025": {
+            "days": 243,
+            "picking_days": 90,
+            "picks": 211,
+            "closed": 210,
+            "win_rate": 0.5142857142857142,
+            "avg_closed_net": 0.007204551961966667,
+            "mature_days": 243,
+            "reserved_opportunities": 2430,
+            "avg_reserved": 0.0006226156016514403
+          },
+          "2026": {
+            "days": 223,
+            "picking_days": 160,
+            "picks": 712,
+            "closed": 707,
+            "win_rate": 0.4908062234794908,
+            "avg_closed_net": 0.0015336857265219235,
+            "mature_days": 221,
+            "reserved_opportunities": 2210,
+            "avg_reserved": 0.0004906406373986424
+          }
+        },
+        "recent": {
+          "days": 54,
+          "picking_days": 32,
+          "picks": 125,
+          "closed": 122,
+          "win_rate": 0.5655737704918032,
+          "avg_closed_net": 0.009089824818819672,
+          "mature_days": 52,
+          "reserved_opportunities": 520,
+          "avg_reserved": 0.0021326127459538463
+        },
+        "ci_vs_cash": {
+          "estimate": 0.0004260531677780992,
+          "low": -0.00023097982533906963,
+          "high": 0.001098125780700711,
+          "n_dates": 1210
+        },
+        "ci_vs_blend": {
+          "estimate": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "n_dates": 1210
+        },
+        "ci_vs_same_date_random": {
+          "estimate": 0.000989548750434747,
+          "low": 0.0004965988699493345,
+          "high": 0.0015160511034971367,
+          "n_dates": 1210
+        }
+      },
+      "direct": {
+        "overall": {
+          "days": 1212,
+          "picking_days": 747,
+          "picks": 3973,
+          "known_no_fill": 60,
+          "pending_entry": 2,
+          "pending_exit": 0,
+          "unresolved": 0,
+          "closed": 3911,
+          "wins": 1835,
+          "win_rate": 0.46918946560981845,
+          "avg_closed_net": 0.0006892612469601123,
+          "median_closed_net": -0.0045,
+          "avg_known_order": 0.0006788468236869805,
+          "mature_days": 1210,
+          "reserved_opportunities": 12100,
+          "mature_picks": 3971,
+          "avg_reserved": 0.00022278518486454539,
+          "matched_random_avg_reserved": -0.0017057359328749681,
+          "delay_trades": 39,
+          "delayed_avg": -0.14446518724817947,
+          "cross_day": 22,
+          "delay_share_all_losses": 0.06382965753894317,
+          "tail_worst5trades": 196,
+          "tail_worst5mean": -0.13398558706906122,
+          "tail_worst5share": 0.2839780935443697
+        },
+        "annual": {
+          "2021": {
+            "days": 20,
+            "picking_days": 16,
+            "picks": 75,
+            "closed": 74,
+            "win_rate": 0.4189189189189189,
+            "avg_closed_net": 0.00023151245820270252,
+            "mature_days": 20,
+            "reserved_opportunities": 200,
+            "avg_reserved": 8.565960953499993e-05
+          },
+          "2022": {
+            "days": 242,
+            "picking_days": 148,
+            "picks": 691,
+            "closed": 677,
+            "win_rate": 0.48005908419497784,
+            "avg_closed_net": 0.002271408791847858,
+            "mature_days": 242,
+            "reserved_opportunities": 2420,
+            "avg_reserved": 0.0006354313025128098
+          },
+          "2023": {
+            "days": 242,
+            "picking_days": 85,
+            "picks": 329,
+            "closed": 323,
+            "win_rate": 0.47678018575851394,
+            "avg_closed_net": 0.00033574421813931864,
+            "mature_days": 242,
+            "reserved_opportunities": 2420,
+            "avg_reserved": 4.4812141511983444e-05
+          },
+          "2024": {
+            "days": 242,
+            "picking_days": 149,
+            "picks": 752,
+            "closed": 733,
+            "win_rate": 0.4843110504774898,
+            "avg_closed_net": 0.003734905177334243,
+            "mature_days": 242,
+            "reserved_opportunities": 2420,
+            "avg_reserved": 0.0011312749979280991
+          },
+          "2025": {
+            "days": 243,
+            "picking_days": 148,
+            "picks": 649,
+            "closed": 644,
+            "win_rate": 0.4611801242236025,
+            "avg_closed_net": 0.003654118524173913,
+            "mature_days": 243,
+            "reserved_opportunities": 2430,
+            "avg_reserved": 0.0009684165965300411
+          },
+          "2026": {
+            "days": 223,
+            "picking_days": 201,
+            "picks": 1477,
+            "closed": 1460,
+            "win_rate": 0.46095890410958906,
+            "avg_closed_net": -0.00277983434530137,
+            "mature_days": 221,
+            "reserved_opportunities": 2210,
+            "avg_reserved": -0.0018364516489321268
+          }
+        },
+        "recent": {
+          "days": 54,
+          "picking_days": 44,
+          "picks": 252,
+          "closed": 249,
+          "win_rate": 0.5020080321285141,
+          "avg_closed_net": -0.0020931869119919684,
+          "mature_days": 52,
+          "reserved_opportunities": 520,
+          "avg_reserved": -0.0010023145020884618
+        },
+        "ci_vs_cash": {
+          "estimate": 0.00022278518486454544,
+          "low": -0.0006773939837683826,
+          "high": 0.0011499918291514965,
+          "n_dates": 1210
+        },
+        "ci_vs_blend": {
+          "estimate": -0.00020326798291355372,
+          "low": -0.0009735834432257046,
+          "high": 0.000642691998554155,
+          "n_dates": 1210
+        },
+        "ci_vs_same_date_random": {
+          "estimate": 0.0019285211177395133,
+          "low": 0.0013110529275046508,
+          "high": 0.0025816965416994033,
+          "n_dates": 1210
+        }
+      },
+      "legs": {
+        "overall": {
+          "days": 1212,
+          "picking_days": 802,
+          "picks": 3053,
+          "known_no_fill": 34,
+          "pending_entry": 0,
+          "pending_exit": 0,
+          "unresolved": 0,
+          "closed": 3019,
+          "wins": 1377,
+          "win_rate": 0.45611129513083803,
+          "avg_closed_net": -0.0014901505897475986,
+          "median_closed_net": -0.00569474313,
+          "avg_known_order": -0.0014735553981159515,
+          "mature_days": 1210,
+          "reserved_opportunities": 12100,
+          "mature_picks": 3053,
+          "avg_reserved": -0.00037179872978909093,
+          "matched_random_avg_reserved": -0.001339260255801908,
+          "delay_trades": 36,
+          "delayed_avg": -0.1537702665475,
+          "cross_day": 22,
+          "delay_share_all_losses": 0.07786342276873183,
+          "tail_worst5trades": 151,
+          "tail_worst5mean": -0.13650950809995363,
+          "tail_worst5share": 0.2789996753584819
+        },
+        "annual": {
+          "2021": {
+            "days": 20,
+            "picking_days": 19,
+            "picks": 89,
+            "closed": 88,
+            "win_rate": 0.3977272727272727,
+            "avg_closed_net": 0.0017525254904431817,
+            "mature_days": 20,
+            "reserved_opportunities": 200,
+            "avg_reserved": 0.0007711112157949999
+          },
+          "2022": {
+            "days": 242,
+            "picking_days": 191,
+            "picks": 566,
+            "closed": 560,
+            "win_rate": 0.4875,
+            "avg_closed_net": -0.0006359832045517858,
+            "mature_days": 242,
+            "reserved_opportunities": 2420,
+            "avg_reserved": -0.0001471696671690083
+          },
+          "2023": {
+            "days": 242,
+            "picking_days": 104,
+            "picks": 247,
+            "closed": 245,
+            "win_rate": 0.4775510204081633,
+            "avg_closed_net": 0.0020623302523265306,
+            "mature_days": 242,
+            "reserved_opportunities": 2420,
+            "avg_reserved": 0.00020878963298347105
+          },
+          "2024": {
+            "days": 242,
+            "picking_days": 141,
+            "picks": 565,
+            "closed": 551,
+            "win_rate": 0.47368421052631576,
+            "avg_closed_net": 0.0028119116052649725,
+            "mature_days": 242,
+            "reserved_opportunities": 2420,
+            "avg_reserved": 0.0006402327663227272
+          },
+          "2025": {
+            "days": 243,
+            "picking_days": 171,
+            "picks": 564,
+            "closed": 559,
+            "win_rate": 0.4293381037567084,
+            "avg_closed_net": -0.003172299334184258,
+            "mature_days": 243,
+            "reserved_opportunities": 2430,
+            "avg_reserved": -0.0007297593941600824
+          },
+          "2026": {
+            "days": 223,
+            "picking_days": 176,
+            "picks": 1022,
+            "closed": 1016,
+            "win_rate": 0.4438976377952756,
+            "avg_closed_net": -0.004506058225954725,
+            "mature_days": 221,
+            "reserved_opportunities": 2210,
+            "avg_reserved": -0.0020715634197149323
+          }
+        },
+        "recent": {
+          "days": 54,
+          "picking_days": 26,
+          "picks": 101,
+          "closed": 101,
+          "win_rate": 0.5544554455445545,
+          "avg_closed_net": 0.009561743157128712,
+          "mature_days": 52,
+          "reserved_opportunities": 520,
+          "avg_reserved": 0.0018571847285961537
+        },
+        "ci_vs_cash": {
+          "estimate": -0.000371798729789091,
+          "low": -0.0012956291376368637,
+          "high": 0.0004810700549782331,
+          "n_dates": 1210
+        },
+        "ci_vs_blend": {
+          "estimate": -0.0007978518975671901,
+          "low": -0.001506794980410898,
+          "high": -8.063790255007715e-05,
+          "n_dates": 1210
+        },
+        "ci_vs_same_date_random": {
+          "estimate": 0.000967461526012817,
+          "low": 0.0004692314934569804,
+          "high": 0.001481377419293573,
+          "n_dates": 1210
+        }
+      }
+    },
+    "positive1": {
+      "v1": {
+        "overall": {
+          "days": 1212,
+          "picking_days": 771,
+          "picks": 771,
+          "known_no_fill": 6,
+          "pending_entry": 0,
+          "pending_exit": 0,
+          "unresolved": 0,
+          "closed": 765,
+          "wins": 361,
+          "win_rate": 0.4718954248366013,
+          "avg_closed_net": 0.0008611878108718954,
+          "median_closed_net": -0.0045,
+          "avg_known_order": 0.0008544859602036315,
+          "mature_days": 1210,
+          "reserved_opportunities": 1210,
+          "mature_picks": 771,
+          "avg_reserved": 0.0005444699796008264,
+          "matched_random_avg_reserved": -0.004419668667419658,
+          "delay_trades": 11,
+          "delayed_avg": -0.16312774924145457,
+          "cross_day": 6,
+          "delay_share_all_losses": 0.09117986978182871,
+          "tail_worst5trades": 39,
+          "tail_worst5mean": -0.14744118560546154,
+          "tail_worst5share": 0.29218765298051047
+        },
+        "annual": {
+          "2021": {
+            "days": 20,
+            "picking_days": 20,
+            "picks": 20,
+            "closed": 20,
+            "win_rate": 0.55,
+            "avg_closed_net": 0.007043300952250001,
+            "mature_days": 20,
+            "reserved_opportunities": 20,
+            "avg_reserved": 0.007043300952250001
+          },
+          "2022": {
+            "days": 242,
+            "picking_days": 209,
+            "picks": 209,
+            "closed": 207,
+            "win_rate": 0.4492753623188406,
+            "avg_closed_net": -0.005716689068270532,
+            "mature_days": 242,
+            "reserved_opportunities": 242,
+            "avg_reserved": -0.004889895194760331
+          },
+          "2023": {
+            "days": 242,
+            "picking_days": 127,
+            "picks": 127,
+            "closed": 126,
+            "win_rate": 0.46825396825396826,
+            "avg_closed_net": 0.0012584169589523809,
+            "mature_days": 242,
+            "reserved_opportunities": 242,
+            "avg_reserved": 0.0006552088298677686
+          },
+          "2024": {
+            "days": 242,
+            "picking_days": 117,
+            "picks": 117,
+            "closed": 116,
+            "win_rate": 0.45689655172413796,
+            "avg_closed_net": -0.0017351425463534487,
+            "mature_days": 242,
+            "reserved_opportunities": 242,
+            "avg_reserved": -0.0008317212205661159
+          },
+          "2025": {
+            "days": 243,
+            "picking_days": 131,
+            "picks": 131,
+            "closed": 130,
+            "win_rate": 0.49230769230769234,
+            "avg_closed_net": 0.0110390172043,
+            "mature_days": 243,
+            "reserved_opportunities": 243,
+            "avg_reserved": 0.0059056470640288065
+          },
+          "2026": {
+            "days": 223,
+            "picking_days": 167,
+            "picks": 167,
+            "closed": 166,
+            "win_rate": 0.4879518072289157,
+            "avg_closed_net": 0.0018610906951445783,
+            "mature_days": 221,
+            "reserved_opportunities": 221,
+            "avg_reserved": 0.0013979233275746607
+          }
+        },
+        "recent": {
+          "days": 54,
+          "picking_days": 31,
+          "picks": 31,
+          "closed": 31,
+          "win_rate": 0.5806451612903226,
+          "avg_closed_net": 0.004327466822193548,
+          "mature_days": 52,
+          "reserved_opportunities": 52,
+          "avg_reserved": 0.002579835990153846
+        },
+        "ci_vs_cash": {
+          "estimate": 0.0005444699796008264,
+          "low": -0.002299882643335454,
+          "high": 0.0033205632870866933,
+          "n_dates": 1210
+        },
+        "ci_vs_blend": {
+          "estimate": -0.0003830604760768594,
+          "low": -0.003390866622728553,
+          "high": 0.0025762464515405132,
+          "n_dates": 1210
+        },
+        "ci_vs_same_date_random": {
+          "estimate": 0.004964138647020484,
+          "low": 0.002574467009716202,
+          "high": 0.007449643151520374,
+          "n_dates": 1210
+        }
+      },
+      "v2": {
+        "overall": {
+          "days": 1212,
+          "picking_days": 600,
+          "picks": 600,
+          "known_no_fill": 21,
+          "pending_entry": 1,
+          "pending_exit": 1,
+          "unresolved": 0,
+          "closed": 577,
+          "wins": 259,
+          "win_rate": 0.4488734835355286,
+          "avg_closed_net": -0.0029344338659514735,
+          "median_closed_net": -0.008915011038,
+          "avg_known_order": -0.002831385185040134,
+          "mature_days": 1210,
+          "reserved_opportunities": 1210,
+          "mature_picks": 598,
+          "avg_reserved": -0.0013993126782264464,
+          "matched_random_avg_reserved": -0.0035369337309559246,
+          "delay_trades": 16,
+          "delayed_avg": -0.138590652744625,
+          "cross_day": 9,
+          "delay_share_all_losses": 0.13008299656568845,
+          "tail_worst5trades": 29,
+          "tail_worst5mean": -0.17315576591031034,
+          "tail_worst5share": 0.27288659280935496
+        },
+        "annual": {
+          "2021": {
+            "days": 20,
+            "picking_days": 16,
+            "picks": 16,
+            "closed": 16,
+            "win_rate": 0.5,
+            "avg_closed_net": 0.0084587716064375,
+            "mature_days": 20,
+            "reserved_opportunities": 20,
+            "avg_reserved": 0.006767017285149999
+          },
+          "2022": {
+            "days": 242,
+            "picking_days": 129,
+            "picks": 129,
+            "closed": 125,
+            "win_rate": 0.432,
+            "avg_closed_net": -0.011478060851167999,
+            "mature_days": 242,
+            "reserved_opportunities": 242,
+            "avg_reserved": -0.005928750439652892
+          },
+          "2023": {
+            "days": 242,
+            "picking_days": 53,
+            "picks": 53,
+            "closed": 51,
+            "win_rate": 0.3137254901960784,
+            "avg_closed_net": -0.012748154723058824,
+            "mature_days": 242,
+            "reserved_opportunities": 242,
+            "avg_reserved": -0.0026865945903966943
+          },
+          "2024": {
+            "days": 242,
+            "picking_days": 102,
+            "picks": 102,
+            "closed": 92,
+            "win_rate": 0.4782608695652174,
+            "avg_closed_net": 0.01220697505996739,
+            "mature_days": 242,
+            "reserved_opportunities": 242,
+            "avg_reserved": 0.004640668204615702
+          },
+          "2025": {
+            "days": 243,
+            "picking_days": 124,
+            "picks": 124,
+            "closed": 123,
+            "win_rate": 0.3983739837398374,
+            "avg_closed_net": -0.013412784436886179,
+            "mature_days": 243,
+            "reserved_opportunities": 243,
+            "avg_reserved": -0.006789187184102881
+          },
+          "2026": {
+            "days": 223,
+            "picking_days": 176,
+            "picks": 176,
+            "closed": 170,
+            "win_rate": 0.5176470588235295,
+            "avg_closed_net": 0.004606679947852941,
+            "mature_days": 221,
+            "reserved_opportunities": 221,
+            "avg_reserved": 0.0035435999598868776
+          }
+        },
+        "recent": {
+          "days": 54,
+          "picking_days": 37,
+          "picks": 37,
+          "closed": 34,
+          "win_rate": 0.5294117647058824,
+          "avg_closed_net": -0.004193261373411765,
+          "mature_days": 52,
+          "reserved_opportunities": 52,
+          "avg_reserved": -0.0027417478210769236
+        },
+        "ci_vs_cash": {
+          "estimate": -0.0013993126782264464,
+          "low": -0.004843117097616837,
+          "high": 0.0021049311165547715,
+          "n_dates": 1210
+        },
+        "ci_vs_blend": {
+          "estimate": -0.0023268431339041325,
+          "low": -0.005471247335401135,
+          "high": 0.0009031871538528319,
+          "n_dates": 1210
+        },
+        "ci_vs_same_date_random": {
+          "estimate": 0.0021376210527294776,
+          "low": -0.0012780765367011553,
+          "high": 0.005671643672697872,
+          "n_dates": 1210
+        }
+      },
+      "blend": {
+        "overall": {
+          "days": 1212,
+          "picking_days": 574,
+          "picks": 574,
+          "known_no_fill": 7,
+          "pending_entry": 1,
+          "pending_exit": 1,
+          "unresolved": 0,
+          "closed": 565,
+          "wins": 281,
+          "win_rate": 0.49734513274336284,
+          "avg_closed_net": 0.001986392657292035,
+          "median_closed_net": -0.001274193548,
+          "avg_known_order": 0.0019620836562412587,
+          "mature_days": 1210,
+          "reserved_opportunities": 1210,
+          "mature_picks": 572,
+          "avg_reserved": 0.0009275304556776859,
+          "matched_random_avg_reserved": -0.0030792378593810284,
+          "delay_trades": 14,
+          "delayed_avg": -0.14321281081042855,
+          "cross_day": 8,
+          "delay_share_all_losses": 0.1482507853727594,
+          "tail_worst5trades": 29,
+          "tail_worst5mean": -0.16960724585410344,
+          "tail_worst5share": 0.32112790986600004
+        },
+        "annual": {
+          "2021": {
+            "days": 20,
+            "picking_days": 19,
+            "picks": 19,
+            "closed": 18,
+            "win_rate": 0.6666666666666666,
+            "avg_closed_net": 0.028075919941277776,
+            "mature_days": 20,
+            "reserved_opportunities": 20,
+            "avg_reserved": 0.025268327947149997
+          },
+          "2022": {
+            "days": 242,
+            "picking_days": 165,
+            "picks": 165,
+            "closed": 162,
+            "win_rate": 0.49382716049382713,
+            "avg_closed_net": 0.001576916466234568,
+            "mature_days": 242,
+            "reserved_opportunities": 242,
+            "avg_reserved": 0.0010556217666528927
+          },
+          "2023": {
+            "days": 242,
+            "picking_days": 65,
+            "picks": 65,
+            "closed": 65,
+            "win_rate": 0.4307692307692308,
+            "avg_closed_net": -0.005962388980630769,
+            "mature_days": 242,
+            "reserved_opportunities": 242,
+            "avg_reserved": -0.0016014681146322314
+          },
+          "2024": {
+            "days": 242,
+            "picking_days": 75,
+            "picks": 75,
+            "closed": 73,
+            "win_rate": 0.4657534246575342,
+            "avg_closed_net": -0.0018926606150684942,
+            "mature_days": 242,
+            "reserved_opportunities": 242,
+            "avg_reserved": -0.000570926549173554
+          },
+          "2025": {
+            "days": 243,
+            "picking_days": 90,
+            "picks": 90,
+            "closed": 90,
+            "win_rate": 0.5,
+            "avg_closed_net": 0.0018851893405888887,
+            "mature_days": 243,
+            "reserved_opportunities": 243,
+            "avg_reserved": 0.000698218274292181
+          },
+          "2026": {
+            "days": 223,
+            "picking_days": 160,
+            "picks": 160,
+            "closed": 157,
+            "win_rate": 0.5222929936305732,
+            "avg_closed_net": 0.004570301228566879,
+            "mature_days": 221,
+            "reserved_opportunities": 221,
+            "avg_reserved": 0.0032467750809276018
+          }
+        },
+        "recent": {
+          "days": 54,
+          "picking_days": 32,
+          "picks": 32,
+          "closed": 30,
+          "win_rate": 0.6666666666666666,
+          "avg_closed_net": 0.01714056344513333,
+          "mature_days": 52,
+          "reserved_opportunities": 52,
+          "avg_reserved": 0.009888786602961537
+        },
+        "ci_vs_cash": {
+          "estimate": 0.0009275304556776859,
+          "low": -0.0020341686609898968,
+          "high": 0.003989988746855311,
+          "n_dates": 1210
+        },
+        "ci_vs_blend": {
+          "estimate": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "n_dates": 1210
+        },
+        "ci_vs_same_date_random": {
+          "estimate": 0.004006768315058714,
+          "low": 0.0012379757730646528,
+          "high": 0.007076455245628375,
+          "n_dates": 1210
+        }
+      },
+      "direct": {
+        "overall": {
+          "days": 1212,
+          "picking_days": 747,
+          "picks": 747,
+          "known_no_fill": 8,
+          "pending_entry": 1,
+          "pending_exit": 0,
+          "unresolved": 0,
+          "closed": 738,
+          "wins": 352,
+          "win_rate": 0.47696476964769646,
+          "avg_closed_net": 0.000956730995420054,
+          "median_closed_net": -0.0050836040364999995,
+          "avg_known_order": 0.0009464711456032169,
+          "mature_days": 1210,
+          "reserved_opportunities": 1210,
+          "mature_picks": 746,
+          "avg_reserved": 0.0005835268385289255,
+          "matched_random_avg_reserved": -0.004183534397710248,
+          "delay_trades": 11,
+          "delayed_avg": -0.15782239454963637,
+          "cross_day": 7,
+          "delay_share_all_losses": 0.09534123547000165,
+          "tail_worst5trades": 37,
+          "tail_worst5mean": -0.15446189480483782,
+          "tail_worst5share": 0.29801938790278765
+        },
+        "annual": {
+          "2021": {
+            "days": 20,
+            "picking_days": 16,
+            "picks": 16,
+            "closed": 16,
+            "win_rate": 0.375,
+            "avg_closed_net": -0.0047968206223125,
+            "mature_days": 20,
+            "reserved_opportunities": 20,
+            "avg_reserved": -0.0038374564978500003
+          },
+          "2022": {
+            "days": 242,
+            "picking_days": 148,
+            "picks": 148,
+            "closed": 147,
+            "win_rate": 0.5714285714285714,
+            "avg_closed_net": 0.006152125816095239,
+            "mature_days": 242,
+            "reserved_opportunities": 242,
+            "avg_reserved": 0.0037370351031652898
+          },
+          "2023": {
+            "days": 242,
+            "picking_days": 85,
+            "picks": 85,
+            "closed": 84,
+            "win_rate": 0.4880952380952381,
+            "avg_closed_net": 0.0030807570447261897,
+            "mature_days": 242,
+            "reserved_opportunities": 242,
+            "avg_reserved": 0.0010693536849462808
+          },
+          "2024": {
+            "days": 242,
+            "picking_days": 149,
+            "picks": 149,
+            "closed": 146,
+            "win_rate": 0.4315068493150685,
+            "avg_closed_net": -0.004196455685178083,
+            "mature_days": 242,
+            "reserved_opportunities": 242,
+            "avg_reserved": -0.0025317459918842975
+          },
+          "2025": {
+            "days": 243,
+            "picking_days": 148,
+            "picks": 148,
+            "closed": 146,
+            "win_rate": 0.4794520547945205,
+            "avg_closed_net": -0.0007997560210000006,
+            "mature_days": 243,
+            "reserved_opportunities": 243,
+            "avg_reserved": -0.0004805118480082308
+          },
+          "2026": {
+            "days": 223,
+            "picking_days": 201,
+            "picks": 201,
+            "closed": 199,
+            "win_rate": 0.44221105527638194,
+            "avg_closed_net": 0.0017543589294271356,
+            "mature_days": 221,
+            "reserved_opportunities": 221,
+            "avg_reserved": 0.0015797168640542987
+          }
+        },
+        "recent": {
+          "days": 54,
+          "picking_days": 44,
+          "picks": 44,
+          "closed": 43,
+          "win_rate": 0.46511627906976744,
+          "avg_closed_net": -0.005687053730697675,
+          "mature_days": 52,
+          "reserved_opportunities": 52,
+          "avg_reserved": -0.004702755969615385
+        },
+        "ci_vs_cash": {
+          "estimate": 0.0005835268385289255,
+          "low": -0.0025728812813649174,
+          "high": 0.003632461297467499,
+          "n_dates": 1210
+        },
+        "ci_vs_blend": {
+          "estimate": -0.0003440036171487604,
+          "low": -0.0038517072885722935,
+          "high": 0.003167330477352559,
+          "n_dates": 1210
+        },
+        "ci_vs_same_date_random": {
+          "estimate": 0.004767061236239173,
+          "low": 0.0016755558651169334,
+          "high": 0.007780203255629982,
+          "n_dates": 1210
+        }
+      },
+      "legs": {
+        "overall": {
+          "days": 1212,
+          "picking_days": 802,
+          "picks": 802,
+          "known_no_fill": 7,
+          "pending_entry": 0,
+          "pending_exit": 0,
+          "unresolved": 0,
+          "closed": 795,
+          "wins": 346,
+          "win_rate": 0.43522012578616354,
+          "avg_closed_net": -0.0024035870061484277,
+          "median_closed_net": -0.008858974359,
+          "avg_known_order": -0.00238260806719202,
+          "mature_days": 1210,
+          "reserved_opportunities": 1210,
+          "mature_picks": 802,
+          "avg_reserved": -0.001579216256105785,
+          "matched_random_avg_reserved": -0.004845914692255037,
+          "delay_trades": 9,
+          "delayed_avg": -0.13097078285388888,
+          "cross_day": 5,
+          "delay_share_all_losses": 0.05913101241051865,
+          "tail_worst5trades": 40,
+          "tail_worst5mean": -0.1303205105843,
+          "tail_worst5share": 0.26149967058097134
+        },
+        "annual": {
+          "2021": {
+            "days": 20,
+            "picking_days": 19,
+            "picks": 19,
+            "closed": 19,
+            "win_rate": 0.42105263157894735,
+            "avg_closed_net": 0.0006142490978947367,
+            "mature_days": 20,
+            "reserved_opportunities": 20,
+            "avg_reserved": 0.0005835366429999998
+          },
+          "2022": {
+            "days": 242,
+            "picking_days": 191,
+            "picks": 191,
+            "closed": 190,
+            "win_rate": 0.4473684210526316,
+            "avg_closed_net": -0.0043345956810736845,
+            "mature_days": 242,
+            "reserved_opportunities": 242,
+            "avg_reserved": -0.0034031949562148764
+          },
+          "2023": {
+            "days": 242,
+            "picking_days": 104,
+            "picks": 104,
+            "closed": 104,
+            "win_rate": 0.46153846153846156,
+            "avg_closed_net": -0.0009759479480000002,
+            "mature_days": 242,
+            "reserved_opportunities": 242,
+            "avg_reserved": -0.00041941564707438027
+          },
+          "2024": {
+            "days": 242,
+            "picking_days": 141,
+            "picks": 141,
+            "closed": 139,
+            "win_rate": 0.4316546762589928,
+            "avg_closed_net": -0.0018066323995971226,
+            "mature_days": 242,
+            "reserved_opportunities": 242,
+            "avg_reserved": -0.0010376938162975208
+          },
+          "2025": {
+            "days": 243,
+            "picking_days": 171,
+            "picks": 171,
+            "closed": 167,
+            "win_rate": 0.40718562874251496,
+            "avg_closed_net": -0.003798835363083832,
+            "mature_days": 243,
+            "reserved_opportunities": 243,
+            "avg_reserved": -0.0026107222454115225
+          },
+          "2026": {
+            "days": 223,
+            "picking_days": 176,
+            "picks": 176,
+            "closed": 176,
+            "win_rate": 0.4375,
+            "avg_closed_net": -0.0006359274293920451,
+            "mature_days": 221,
+            "reserved_opportunities": 221,
+            "avg_reserved": -0.0005064399437692305
+          }
+        },
+        "recent": {
+          "days": 54,
+          "picking_days": 26,
+          "picks": 26,
+          "closed": 26,
+          "win_rate": 0.6153846153846154,
+          "avg_closed_net": 0.02131990592557692,
+          "mature_days": 52,
+          "reserved_opportunities": 52,
+          "avg_reserved": 0.01065995296278846
+        },
+        "ci_vs_cash": {
+          "estimate": -0.001579216256105785,
+          "low": -0.004342307437708368,
+          "high": 0.0012602293921377076,
+          "n_dates": 1210
+        },
+        "ci_vs_blend": {
+          "estimate": -0.002506746711783471,
+          "low": -0.0062076181512649795,
+          "high": 0.0009097484271305781,
+          "n_dates": 1210
+        },
+        "ci_vs_same_date_random": {
+          "estimate": 0.003266698436149251,
+          "low": 0.0006850106115103567,
+          "high": 0.005933844327199356,
+          "n_dates": 1210
+        }
+      }
+    }
+  },
+  "latest": {
+    "signal_date": "20261204",
+    "universe": 23,
+    "models": {
+      "v1": {
+        "raw_top10": [
+          {
+            "rank": 1,
+            "ts_code": "605018.SH",
+            "name": "长华集团",
+            "order_score": -0.00016826391864348516
+          },
+          {
+            "rank": 2,
+            "ts_code": "600156.SH",
+            "name": "华升股份",
+            "order_score": -0.0014811899465724092
+          },
+          {
+            "rank": 3,
+            "ts_code": "600120.SH",
+            "name": "浙江东方",
+            "order_score": -0.004207277917333359
+          },
+          {
+            "rank": 4,
+            "ts_code": "000628.SZ",
+            "name": "高新发展",
+            "order_score": -0.00432387755521331
+          },
+          {
+            "rank": 5,
+            "ts_code": "000417.SZ",
+            "name": "合百集团",
+            "order_score": -0.004686239721324891
+          },
+          {
+            "rank": 6,
+            "ts_code": "002959.SZ",
+            "name": "小熊电器",
+            "order_score": -0.004715083222431775
+          },
+          {
+            "rank": 7,
+            "ts_code": "002889.SZ",
+            "name": "东方嘉盛",
+            "order_score": -0.005413280245207467
+          },
+          {
+            "rank": 8,
+            "ts_code": "600895.SH",
+            "name": "张江高科",
+            "order_score": -0.005530061670646872
+          },
+          {
+            "rank": 9,
+            "ts_code": "603919.SH",
+            "name": "金徽酒",
+            "order_score": -0.005545013126330567
+          },
+          {
+            "rank": 10,
+            "ts_code": "002042.SZ",
+            "name": "华孚时尚",
+            "order_score": -0.005861404902430699
+          }
+        ],
+        "positive_top2": [],
+        "positive_top10_count": 0
+      },
+      "v2": {
+        "raw_top10": [
+          {
+            "rank": 1,
+            "ts_code": "605018.SH",
+            "name": "长华集团",
+            "order_score": 0.0034975402927266094
+          },
+          {
+            "rank": 2,
+            "ts_code": "600156.SH",
+            "name": "华升股份",
+            "order_score": 0.0025849170177398347
+          },
+          {
+            "rank": 3,
+            "ts_code": "000417.SZ",
+            "name": "合百集团",
+            "order_score": 0.00042960126659542043
+          },
+          {
+            "rank": 4,
+            "ts_code": "002889.SZ",
+            "name": "东方嘉盛",
+            "order_score": 0.00028002939045010215
+          },
+          {
+            "rank": 5,
+            "ts_code": "600371.SH",
+            "name": "万向德农",
+            "order_score": -0.002964606507217475
+          },
+          {
+            "rank": 6,
+            "ts_code": "000628.SZ",
+            "name": "高新发展",
+            "order_score": -0.003068531269185543
+          },
+          {
+            "rank": 7,
+            "ts_code": "002086.SZ",
+            "name": "东方海洋",
+            "order_score": -0.003484597192833318
+          },
+          {
+            "rank": 8,
+            "ts_code": "002959.SZ",
+            "name": "小熊电器",
+            "order_score": -0.003489801880785605
+          },
+          {
+            "rank": 9,
+            "ts_code": "002042.SZ",
+            "name": "华孚时尚",
+            "order_score": -0.003818411373990162
+          },
+          {
+            "rank": 10,
+            "ts_code": "002026.SZ",
+            "name": "山东威达",
+            "order_score": -0.0061071097758342106
+          }
+        ],
+        "positive_top2": [
+          "605018.SH",
+          "600156.SH"
+        ],
+        "positive_top10_count": 4
+      },
+      "blend": {
+        "raw_top10": [
+          {
+            "rank": 1,
+            "ts_code": "605018.SH",
+            "name": "长华集团",
+            "order_score": 0.0016646381870415621
+          },
+          {
+            "rank": 2,
+            "ts_code": "600156.SH",
+            "name": "华升股份",
+            "order_score": 0.0005518635355837128
+          },
+          {
+            "rank": 3,
+            "ts_code": "000417.SZ",
+            "name": "合百集团",
+            "order_score": -0.0021283192273647356
+          },
+          {
+            "rank": 4,
+            "ts_code": "002889.SZ",
+            "name": "东方嘉盛",
+            "order_score": -0.0025666254273786823
+          },
+          {
+            "rank": 5,
+            "ts_code": "000628.SZ",
+            "name": "高新发展",
+            "order_score": -0.0036962044121994263
+          },
+          {
+            "rank": 6,
+            "ts_code": "002959.SZ",
+            "name": "小熊电器",
+            "order_score": -0.0041024425516086906
+          },
+          {
+            "rank": 7,
+            "ts_code": "600371.SH",
+            "name": "万向德农",
+            "order_score": -0.004573806286378637
+          },
+          {
+            "rank": 8,
+            "ts_code": "002042.SZ",
+            "name": "华孚时尚",
+            "order_score": -0.0048399081382104305
+          },
+          {
+            "rank": 9,
+            "ts_code": "603919.SH",
+            "name": "金徽酒",
+            "order_score": -0.0068954630981679504
+          },
+          {
+            "rank": 10,
+            "ts_code": "603038.SH",
+            "name": "华立股份",
+            "order_score": -0.006941104348448624
+          }
+        ],
+        "positive_top2": [
+          "605018.SH",
+          "600156.SH"
+        ],
+        "positive_top10_count": 2
+      },
+      "direct": {
+        "raw_top10": [
+          {
+            "rank": 1,
+            "ts_code": "600156.SH",
+            "name": "华升股份",
+            "order_score": 0.004613212530210515
+          },
+          {
+            "rank": 2,
+            "ts_code": "605018.SH",
+            "name": "长华集团",
+            "order_score": 0.00029936561103999747
+          },
+          {
+            "rank": 3,
+            "ts_code": "600120.SH",
+            "name": "浙江东方",
+            "order_score": -0.0011611979053995185
+          },
+          {
+            "rank": 4,
+            "ts_code": "600895.SH",
+            "name": "张江高科",
+            "order_score": -0.0013176179401603264
+          },
+          {
+            "rank": 5,
+            "ts_code": "603919.SH",
+            "name": "金徽酒",
+            "order_score": -0.004431843219416072
+          },
+          {
+            "rank": 6,
+            "ts_code": "002959.SZ",
+            "name": "小熊电器",
+            "order_score": -0.0049714927046359755
+          },
+          {
+            "rank": 7,
+            "ts_code": "000628.SZ",
+            "name": "高新发展",
+            "order_score": -0.005365257310246301
+          },
+          {
+            "rank": 8,
+            "ts_code": "600571.SH",
+            "name": "信雅达",
+            "order_score": -0.005882035430242903
+          },
+          {
+            "rank": 9,
+            "ts_code": "002889.SZ",
+            "name": "东方嘉盛",
+            "order_score": -0.006621060155259848
+          },
+          {
+            "rank": 10,
+            "ts_code": "600410.SH",
+            "name": "华胜天成",
+            "order_score": -0.00831396192372288
+          }
+        ],
+        "positive_top2": [
+          "600156.SH",
+          "605018.SH"
+        ],
+        "positive_top10_count": 2
+      },
+      "legs": {
+        "raw_top10": [
+          {
+            "rank": 1,
+            "ts_code": "600120.SH",
+            "name": "浙江东方",
+            "order_score": -0.005776669816511583
+          },
+          {
+            "rank": 2,
+            "ts_code": "605018.SH",
+            "name": "长华集团",
+            "order_score": -0.00901232620505363
+          },
+          {
+            "rank": 3,
+            "ts_code": "600895.SH",
+            "name": "张江高科",
+            "order_score": -0.011100149885130629
+          },
+          {
+            "rank": 4,
+            "ts_code": "600156.SH",
+            "name": "华升股份",
+            "order_score": -0.011210271783385491
+          },
+          {
+            "rank": 5,
+            "ts_code": "603919.SH",
+            "name": "金徽酒",
+            "order_score": -0.011287193997883723
+          },
+          {
+            "rank": 6,
+            "ts_code": "002959.SZ",
+            "name": "小熊电器",
+            "order_score": -0.01433765749970397
+          },
+          {
+            "rank": 7,
+            "ts_code": "603838.SH",
+            "name": "四通股份",
+            "order_score": -0.014910467559619443
+          },
+          {
+            "rank": 8,
+            "ts_code": "600571.SH",
+            "name": "信雅达",
+            "order_score": -0.015438536609440768
+          },
+          {
+            "rank": 9,
+            "ts_code": "600171.SH",
+            "name": "上海贝岭",
+            "order_score": -0.015997014067179276
+          },
+          {
+            "rank": 10,
+            "ts_code": "000417.SZ",
+            "name": "合百集团",
+            "order_score": -0.017074895002850594
+          }
+        ],
+        "positive_top2": [],
+        "positive_top10_count": 0
+      }
+    }
+  },
+  "source_sha256": {
+    "v1": "93057cd1a0d900aadf3965b44505c119d5e55f622d189bf27cdf10ffcd3e399d",
+    "v2": "a1193baa66f86929f88c9f95b2277f6e8ba6c598ceb1cdf7798070b205026a39",
+    "direct": "09528074ce024b0d9d7eb9f1c81ce9eb4a4af538371910fa9909b4d99cd550b0",
+    "legs": "bb7f5aa896a0ecc67d602be0841d880c24317647424a44f15dc8b2b9adb5a61f",
+    "ledger": "0f918b753b77b822b9916af2312851b2e102073f366627a219bc6466f4aa4739"
+  },
+  "status": "complete",
+  "definitions": {
+    "model_names": {
+      "v1": "原模型（同起点）",
+      "v2": "条件模型（27项）",
+      "blend": "固定 50/50",
+      "direct": "候选 A，直接预测",
+      "legs": "候选 B，分段预测"
+    },
+    "policies": {
+      "forced2": {
+        "label": "每天前二",
+        "daily_reserved": 2,
+        "positive_only": false
+      },
+      "positive2": {
+        "label": "正分前二",
+        "daily_reserved": 2,
+        "positive_only": true
+      },
+      "positive10": {
+        "label": "正分前十",
+        "daily_reserved": 10,
+        "positive_only": true
+      },
+      "positive1": {
+        "label": "正分第一",
+        "daily_reserved": 1,
+        "positive_only": true
+      }
+    },
+    "commission_roundtrip": 0.0045,
+    "returns": "decimal original entry notional, net of one fixed roundtrip cost; independent proxy fills, not portfolio or broker NAV",
+    "cash_rate": 0,
+    "common_denominator": "all pool candidates have realized closed return or known no-fill. No fill and inactive equal-size seats contribute zero only on these complete dates.",
+    "paired_intervals": "20-date moving circular paired blocks, 2.5/97.5 percentiles, seed 20261204, joint dates. Estimator is return per reserved position."
+  }
+}

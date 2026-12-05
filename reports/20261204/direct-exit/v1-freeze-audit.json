@@ -1,0 +1,158 @@
+{
+  "family": "DC30 v1 continuous initialization (July 2020 prehistory), previous OOF return model",
+  "as_of": "20261204",
+  "quarter": 20264,
+  "prehistory_first": "20200701",
+  "prehistory_last": "20211203",
+  "prehistory_rows": 11443,
+  "current_quarter_frozen_before": "20261008",
+  "latest_training_label": "20260930",
+  "training": {
+    "quarter": 20264,
+    "first_signal_date": "20261008",
+    "last_signal_date": "20261204",
+    "test_rows": 1938,
+    "promotion_training": {
+      "rows": 59213,
+      "days": 1518,
+      "latest_signal_date": "20260929",
+      "latest_label_available": "20260930"
+    },
+    "fill_training": {
+      "rows": 59343,
+      "days": 1518,
+      "latest_signal_date": "20260929",
+      "latest_label_available": "20260930"
+    },
+    "regression_training_same_rows_both_heads": {
+      "rows": 53870,
+      "days": 1451,
+      "latest_signal_date": "20260928",
+      "latest_label_available": "20260930"
+    },
+    "return_oof_max_source_quarter": 20263,
+    "return_fit": true,
+    "return_training_clip_low": -0.15808754208738998,
+    "return_training_clip_high": 0.18593118069131984
+  },
+  "checked_signal_date": "20261204",
+  "exact_match_rows": 23,
+  "absolute_tolerance": 1e-12,
+  "max_absolute_error_by_field": {
+    "p_promotion": 0.0,
+    "p_fill": 0.0,
+    "expected_net_if_filled": 0.0,
+    "order_score": 0.0
+  },
+  "integer_and_boolean_fields_checked": [
+    "profit_rank",
+    "promotion_rank",
+    "candidate_top10"
+  ],
+  "features": [
+    "d_open_gap",
+    "d_range",
+    "ret_5d_raw",
+    "volatility_20d",
+    "volume_ratio_5d",
+    "d_one_price_up",
+    "d_day_firstboards_log1p",
+    "venue_promotion_20d",
+    "stock_promotion_prior",
+    "stock_promotion_count_log1p",
+    "first_seal_minutes_from_0930",
+    "last_seal_minutes_from_0930",
+    "d_open_times",
+    "turnover_fraction",
+    "seal_amount_log1p_10k_cny",
+    "traded_amount_log1p_10k_cny"
+  ],
+  "random_state": 30,
+  "config": {
+    "eval_start": "20211001",
+    "top_k": 10,
+    "min_classifier_dates": 40,
+    "min_classifier_rows": 240,
+    "min_regression_dates": 60,
+    "min_regression_rows": 400,
+    "max_iter": 80,
+    "max_leaf_nodes": 9,
+    "min_samples_leaf": 55,
+    "learning_rate": 0.045,
+    "l2_regularization": 14.0,
+    "random_state": 30,
+    "clip_lo": 0.01,
+    "clip_hi": 0.99
+  },
+  "bundle_fields": [
+    "quarter",
+    "promotion_classifier",
+    "fill_classifier",
+    "conditional_regressor",
+    "conditional_regressor_without_promotion",
+    "features",
+    "config",
+    "as_of",
+    "first_eligible_signal",
+    "latest_training_label"
+  ],
+  "d_feature_contract": "Date, ts_code and the 16 declared D-close fields only; historic priors initialized using the longer prehistory.",
+  "three_prior_checkpoints": {
+    "20200701": {
+      "known_trials": 0,
+      "known_promotions": 0,
+      "last_known_origin": null,
+      "venue_rates": {
+        "SH": 0.5,
+        "SZ": 0.5
+      }
+    },
+    "20211206": {
+      "known_trials": 11417,
+      "known_promotions": 1793,
+      "last_known_origin": "20211203",
+      "venue_rates": {
+        "SH": 0.12576787694038796,
+        "SZ": 0.14480335256339136
+      }
+    },
+    "20221230": {
+      "known_trials": 23029,
+      "known_promotions": 3914,
+      "last_known_origin": "20221229",
+      "venue_rates": {
+        "SH": 0.1048137912462578,
+        "SZ": 0.19539237390991399
+      }
+    },
+    "20230103": {
+      "known_trials": 23063,
+      "known_promotions": 3922,
+      "last_known_origin": "20221230",
+      "venue_rates": {
+        "SH": 0.09704766587547521,
+        "SZ": 0.20133054544298803
+      }
+    },
+    "20261204": {
+      "known_trials": 61163,
+      "known_promotions": 10891,
+      "last_known_origin": "20261203",
+      "venue_rates": {
+        "SH": 0.25968546718723823,
+        "SZ": 0.24716693024356567
+      }
+    }
+  },
+  "inputs": {
+    "pre": "a2d4963421cb253d8d47ed9b60909174896febde61b79145a78edf7b3b732508",
+    "main": "f97ecf1f1866f829bd564ca1b306e6b83e5975f8986d6bf83780d52e01e430bc",
+    "reference": "93057cd1a0d900aadf3965b44505c119d5e55f622d189bf27cdf10ffcd3e399d",
+    "manifest": "b3b292d7cc6ad8bde4805f4747435e6cd70195b66d6ea15beb3323bce4136ca7"
+  },
+  "python": "3.12.16",
+  "sklearn": "1.9.0",
+  "numpy": "2.3.5",
+  "joblib": "1.5.3",
+  "sha256": "634cc497f06d94b1bb3058aeda9317e0679087bb1a56b95fae0e6bad176a30b2"
+}

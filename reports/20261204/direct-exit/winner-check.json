@@ -1,0 +1,297 @@
+{
+  "window": [
+    "20211206",
+    "20261204"
+  ],
+  "asof": "20261204",
+  "source_files": {
+    "v1": {
+      "path": "研究结果/DC30首板盈1至盈10-20261204/continuous_predictions.jsonl.gz",
+      "sha256": "93057cd1a0d900aadf3965b44505c119d5e55f622d189bf27cdf10ffcd3e399d"
+    },
+    "v2": {
+      "path": "研究结果/DC30条件盈利模型-20261204/predictions.jsonl.gz",
+      "sha256": "a1193baa66f86929f88c9f95b2277f6e8ba6c598ceb1cdf7798070b205026a39"
+    },
+    "trades": {
+      "path": "研究结果/DC30首板-20261204/模拟交易.jsonl.gz",
+      "sha256": "0f918b753b77b822b9916af2312851b2e102073f366627a219bc6466f4aa4739"
+    }
+  },
+  "contract": {
+    "selection": "Mean of the two raw order scores, descending then ascending stock code. Select strictly positive scores among ranks 1 and 2. No replacement of unfilled selections.",
+    "eligible": "Every D-universe outcome resolved by cutoff and at least one closed net return strictly positive.",
+    "denominator": "Equal weight per eligible day with one or two selections. A no-fill selection cannot hit. No-signal days excluded in both arms.",
+    "best": "Highest archived net return among closed tickets. Include all tied at top.",
+    "top_fifth": "Sort all closed tickets by net return. Include returns >= rank ceil(n_closed/5) cutoff, with ties. The cutoff can be nonpositive.",
+    "random": "Uniform without replacement from the whole original D universe, including no-fills. Draw the same k as the model. Probability = 1 - C(N-H,k)/C(N,k).",
+    "ci": "Paired circular block bootstrap over all complete signal dates. Inactive dates carry zero weight. Recompute the active-day ratio in each draw, with analytical random expectation treated as known.",
+    "bootstrap_draws": 3000,
+    "bootstrap_width": 20,
+    "bootstrap_seed": 20261204,
+    "rate_units": "fraction (multiply by 100 for % or percentage-point differences)"
+  },
+  "overall": {
+    "all_days": 1212,
+    "universe_tickets": 49875,
+    "all_signal_days": 574,
+    "all_no_signal_days": 638,
+    "all_no_signal_rate": 0.5264026402640264,
+    "complete_days": 1210,
+    "eligible_days": 1207,
+    "complete_days_without_positive_closed_trade": 3,
+    "eligible_with_no_signal": 635,
+    "participating_days": 572,
+    "one_pick_days": 231,
+    "two_pick_days": 341,
+    "picks": 913,
+    "no_fill_picks": 13,
+    "all_selected_unfilled_days": 3,
+    "best": {
+      "hit_days": 24,
+      "eligible_participating_days": 572,
+      "actual_rate": 0.04195804195804196,
+      "random_expected_hit_days": 21.02313096692518,
+      "random_rate": 0.03675372546665241,
+      "paired_difference": 0.005204316491389545,
+      "boundary_tie_extra_days": 0
+    },
+    "top_fifth": {
+      "hit_days": 225,
+      "eligible_participating_days": 572,
+      "actual_rate": 0.39335664335664333,
+      "random_expected_hit_days": 168.28914739523157,
+      "random_rate": 0.29421179614550974,
+      "paired_difference": 0.09914484721113362,
+      "boundary_tie_extra_days": 1
+    }
+  },
+  "paired_95ci": {
+    "best": {
+      "low": -0.01159404192393531,
+      "high": 0.02386608170604207,
+      "valid_draws": 3000
+    },
+    "top_fifth": {
+      "low": 0.05611731132454844,
+      "high": 0.14126100364588953,
+      "valid_draws": 3000
+    }
+  },
+  "annual": {
+    "2021": {
+      "all_days": 20,
+      "universe_tickets": 991,
+      "all_signal_days": 19,
+      "all_no_signal_days": 1,
+      "all_no_signal_rate": 0.05,
+      "complete_days": 20,
+      "eligible_days": 20,
+      "complete_days_without_positive_closed_trade": 0,
+      "eligible_with_no_signal": 1,
+      "participating_days": 19,
+      "one_pick_days": 3,
+      "two_pick_days": 16,
+      "picks": 35,
+      "no_fill_picks": 1,
+      "all_selected_unfilled_days": 0,
+      "best": {
+        "hit_days": 0,
+        "eligible_participating_days": 19,
+        "actual_rate": 0.0,
+        "random_expected_hit_days": 0.732620543910657,
+        "random_rate": 0.038558975995297735,
+        "paired_difference": -0.038558975995297735,
+        "boundary_tie_extra_days": 0
+      },
+      "top_fifth": {
+        "hit_days": 9,
+        "eligible_participating_days": 19,
+        "actual_rate": 0.47368421052631576,
+        "random_expected_hit_days": 6.188027299022284,
+        "random_rate": 0.3256856473169623,
+        "paired_difference": 0.14799856320935345,
+        "boundary_tie_extra_days": 0
+      }
+    },
+    "2022": {
+      "all_days": 242,
+      "universe_tickets": 10683,
+      "all_signal_days": 165,
+      "all_no_signal_days": 77,
+      "all_no_signal_rate": 0.3181818181818182,
+      "complete_days": 242,
+      "eligible_days": 242,
+      "complete_days_without_positive_closed_trade": 0,
+      "eligible_with_no_signal": 77,
+      "participating_days": 165,
+      "one_pick_days": 73,
+      "two_pick_days": 92,
+      "picks": 257,
+      "no_fill_picks": 5,
+      "all_selected_unfilled_days": 0,
+      "best": {
+        "hit_days": 5,
+        "eligible_participating_days": 165,
+        "actual_rate": 0.030303030303030304,
+        "random_expected_hit_days": 6.1860052679086746,
+        "random_rate": 0.03749094101762833,
+        "paired_difference": -0.007187910714598028,
+        "boundary_tie_extra_days": 0
+      },
+      "top_fifth": {
+        "hit_days": 54,
+        "eligible_participating_days": 165,
+        "actual_rate": 0.32727272727272727,
+        "random_expected_hit_days": 47.689749529774566,
+        "random_rate": 0.28902878502893675,
+        "paired_difference": 0.038243942243790505,
+        "boundary_tie_extra_days": 1
+      }
+    },
+    "2023": {
+      "all_days": 242,
+      "universe_tickets": 5911,
+      "all_signal_days": 65,
+      "all_no_signal_days": 177,
+      "all_no_signal_rate": 0.731404958677686,
+      "complete_days": 242,
+      "eligible_days": 241,
+      "complete_days_without_positive_closed_trade": 1,
+      "eligible_with_no_signal": 176,
+      "participating_days": 65,
+      "one_pick_days": 43,
+      "two_pick_days": 22,
+      "picks": 87,
+      "no_fill_picks": 1,
+      "all_selected_unfilled_days": 0,
+      "best": {
+        "hit_days": 1,
+        "eligible_participating_days": 65,
+        "actual_rate": 0.015384615384615385,
+        "random_expected_hit_days": 2.988011823078874,
+        "random_rate": 0.04596941266275191,
+        "paired_difference": -0.030584797278136525,
+        "boundary_tie_extra_days": 0
+      },
+      "top_fifth": {
+        "hit_days": 18,
+        "eligible_participating_days": 65,
+        "actual_rate": 0.27692307692307694,
+        "random_expected_hit_days": 16.94941141267376,
+        "random_rate": 0.26076017557959635,
+        "paired_difference": 0.016162901343480595,
+        "boundary_tie_extra_days": 0
+      }
+    },
+    "2024": {
+      "all_days": 242,
+      "universe_tickets": 10861,
+      "all_signal_days": 75,
+      "all_no_signal_days": 167,
+      "all_no_signal_rate": 0.6900826446280992,
+      "complete_days": 242,
+      "eligible_days": 241,
+      "complete_days_without_positive_closed_trade": 1,
+      "eligible_with_no_signal": 166,
+      "participating_days": 75,
+      "one_pick_days": 24,
+      "two_pick_days": 51,
+      "picks": 126,
+      "no_fill_picks": 3,
+      "all_selected_unfilled_days": 2,
+      "best": {
+        "hit_days": 8,
+        "eligible_participating_days": 75,
+        "actual_rate": 0.10666666666666667,
+        "random_expected_hit_days": 2.5381058377794634,
+        "random_rate": 0.03384141117039285,
+        "paired_difference": 0.07282525549627382,
+        "boundary_tie_extra_days": 0
+      },
+      "top_fifth": {
+        "hit_days": 39,
+        "eligible_participating_days": 75,
+        "actual_rate": 0.52,
+        "random_expected_hit_days": 22.361856925164552,
+        "random_rate": 0.29815809233552737,
+        "paired_difference": 0.22184190766447262,
+        "boundary_tie_extra_days": 0
+      }
+    },
+    "2025": {
+      "all_days": 243,
+      "universe_tickets": 10173,
+      "all_signal_days": 90,
+      "all_no_signal_days": 153,
+      "all_no_signal_rate": 0.6296296296296297,
+      "complete_days": 243,
+      "eligible_days": 242,
+      "complete_days_without_positive_closed_trade": 1,
+      "eligible_with_no_signal": 152,
+      "participating_days": 90,
+      "one_pick_days": 51,
+      "two_pick_days": 39,
+      "picks": 129,
+      "no_fill_picks": 1,
+      "all_selected_unfilled_days": 0,
+      "best": {
+        "hit_days": 4,
+        "eligible_participating_days": 90,
+        "actual_rate": 0.044444444444444446,
+        "random_expected_hit_days": 2.949250365922167,
+        "random_rate": 0.032769448510246296,
+        "paired_difference": 0.011674995934198145,
+        "boundary_tie_extra_days": 0
+      },
+      "top_fifth": {
+        "hit_days": 37,
+        "eligible_participating_days": 90,
+        "actual_rate": 0.4111111111111111,
+        "random_expected_hit_days": 23.93581856102108,
+        "random_rate": 0.2659535395669009,
+        "paired_difference": 0.14515757154421022,
+        "boundary_tie_extra_days": 0
+      }
+    },
+    "2026": {
+      "all_days": 223,
+      "universe_tickets": 11256,
+      "all_signal_days": 160,
+      "all_no_signal_days": 63,
+      "all_no_signal_rate": 0.2825112107623318,
+      "complete_days": 221,
+      "eligible_days": 221,
+      "complete_days_without_positive_closed_trade": 0,
+      "eligible_with_no_signal": 63,
+      "participating_days": 158,
+      "one_pick_days": 37,
+      "two_pick_days": 121,
+      "picks": 279,
+      "no_fill_picks": 2,
+      "all_selected_unfilled_days": 1,
+      "best": {
+        "hit_days": 6,
+        "eligible_participating_days": 158,
+        "actual_rate": 0.0379746835443038,
+        "random_expected_hit_days": 5.629137128325342,
+        "random_rate": 0.035627450179274316,
+        "paired_difference": 0.0023472333650294782,
+        "boundary_tie_extra_days": 0
+      },
+      "top_fifth": {
+        "hit_days": 68,
+        "eligible_participating_days": 158,
+        "actual_rate": 0.43037974683544306,
+        "random_expected_hit_days": 51.16428366757531,
+        "random_rate": 0.3238245801745273,
+        "paired_difference": 0.10655516666091575,
+        "boundary_tie_extra_days": 0
+      }
+    }
+  },
+  "incomplete_dates": [
+    "20261203",
+    "20261204"
+  ]
+}

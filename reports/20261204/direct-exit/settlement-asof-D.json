@@ -1,0 +1,28 @@
+{
+  "schema": "dc30-exit-settlement-v1",
+  "signal_date": "20261204",
+  "as_of_market_close": "20261204",
+  "freeze_sha256": "89734fbc5f1b3b78bbf21971324759fa9e9eb405e83b7f14150231eb72a5a123",
+  "arm": "fixed_50_50_positive_top2",
+  "mode": "SIMULATED_EXECUTION_ONLY",
+  "rows": [
+    {
+      "ts_code": "605018.SH",
+      "profit_rank": 1,
+      "status": "PENDING_ENTRY",
+      "date_known": null,
+      "net_per_order": null
+    },
+    {
+      "ts_code": "600156.SH",
+      "profit_rank": 2,
+      "status": "PENDING_ENTRY",
+      "date_known": null,
+      "net_per_order": null
+    }
+  ],
+  "selected": 2,
+  "closed": 0,
+  "known_slots": 0,
+  "average_net_per_known_order": null
+}

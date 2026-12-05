@@ -1,0 +1,280 @@
+{
+  "schema": "dc30-exit-list-v1",
+  "mode": "RESEARCH_ONLY",
+  "method": "fixed_50_50_positive_top2",
+  "default_model_changed": false,
+  "signal_date": "20261204",
+  "planned_entry": "20261207",
+  "planned_exit": "20261208",
+  "pool_size": 23,
+  "roundtrip_cost_fraction": 0.0045,
+  "selected_count": 2,
+  "created_at": "2026-12-06T02:08:06+08:00",
+  "timing": "CAPTURED_BEFORE_ENTRY",
+  "latest_training_labels": [
+    "20260930",
+    "20260930"
+  ],
+  "rows": [
+    {
+      "ts_code": "605018.SH",
+      "name": "长华集团",
+      "order_score": 0.0016646381870415621,
+      "v1_score": -0.00016826391864348516,
+      "v2_score": 0.0034975402927266094,
+      "v1_promotion_rank": 19,
+      "v2_promotion_rank": 18,
+      "profit_rank": 1,
+      "selected_for_research": true
+    },
+    {
+      "ts_code": "600156.SH",
+      "name": "华升股份",
+      "order_score": 0.0005518635355837128,
+      "v1_score": -0.0014811899465724092,
+      "v2_score": 0.0025849170177398347,
+      "v1_promotion_rank": 18,
+      "v2_promotion_rank": 17,
+      "profit_rank": 2,
+      "selected_for_research": true
+    },
+    {
+      "ts_code": "000417.SZ",
+      "name": "合百集团",
+      "order_score": -0.0021283192273647356,
+      "v1_score": -0.004686239721324891,
+      "v2_score": 0.00042960126659542043,
+      "v1_promotion_rank": 17,
+      "v2_promotion_rank": 13,
+      "profit_rank": 3,
+      "selected_for_research": false
+    },
+    {
+      "ts_code": "002889.SZ",
+      "name": "东方嘉盛",
+      "order_score": -0.0025666254273786823,
+      "v1_score": -0.005413280245207467,
+      "v2_score": 0.00028002939045010215,
+      "v1_promotion_rank": 12,
+      "v2_promotion_rank": 15,
+      "profit_rank": 4,
+      "selected_for_research": false
+    },
+    {
+      "ts_code": "000628.SZ",
+      "name": "高新发展",
+      "order_score": -0.0036962044121994263,
+      "v1_score": -0.00432387755521331,
+      "v2_score": -0.003068531269185543,
+      "v1_promotion_rank": 8,
+      "v2_promotion_rank": 6,
+      "profit_rank": 5,
+      "selected_for_research": false
+    },
+    {
+      "ts_code": "002959.SZ",
+      "name": "小熊电器",
+      "order_score": -0.0041024425516086906,
+      "v1_score": -0.004715083222431775,
+      "v2_score": -0.003489801880785605,
+      "v1_promotion_rank": 23,
+      "v2_promotion_rank": 21,
+      "profit_rank": 6,
+      "selected_for_research": false
+    },
+    {
+      "ts_code": "600371.SH",
+      "name": "万向德农",
+      "order_score": -0.004573806286378637,
+      "v1_score": -0.006183006065539799,
+      "v2_score": -0.002964606507217475,
+      "v1_promotion_rank": 15,
+      "v2_promotion_rank": 16,
+      "profit_rank": 7,
+      "selected_for_research": false
+    },
+    {
+      "ts_code": "002042.SZ",
+      "name": "华孚时尚",
+      "order_score": -0.0048399081382104305,
+      "v1_score": -0.005861404902430699,
+      "v2_score": -0.003818411373990162,
+      "v1_promotion_rank": 11,
+      "v2_promotion_rank": 12,
+      "profit_rank": 8,
+      "selected_for_research": false
+    },
+    {
+      "ts_code": "603919.SH",
+      "name": "金徽酒",
+      "order_score": -0.0068954630981679504,
+      "v1_score": -0.005545013126330567,
+      "v2_score": -0.008245913070005334,
+      "v1_promotion_rank": 22,
+      "v2_promotion_rank": 23,
+      "profit_rank": 9,
+      "selected_for_research": false
+    },
+    {
+      "ts_code": "603038.SH",
+      "name": "华立股份",
+      "order_score": -0.006941104348448624,
+      "v1_score": -0.006506703449534583,
+      "v2_score": -0.007375505247362665,
+      "v1_promotion_rank": 14,
+      "v2_promotion_rank": 11,
+      "profit_rank": 10,
+      "selected_for_research": false
+    },
+    {
+      "ts_code": "002086.SZ",
+      "name": "东方海洋",
+      "order_score": -0.007537549698220565,
+      "v1_score": -0.011590502203607812,
+      "v2_score": -0.003484597192833318,
+      "v1_promotion_rank": 4,
+      "v2_promotion_rank": 5,
+      "profit_rank": 11,
+      "selected_for_research": false
+    },
+    {
+      "ts_code": "600120.SH",
+      "name": "浙江东方",
+      "order_score": -0.007869487948766789,
+      "v1_score": -0.004207277917333359,
+      "v2_score": -0.011531697980200217,
+      "v1_promotion_rank": 21,
+      "v2_promotion_rank": 22,
+      "profit_rank": 12,
+      "selected_for_research": false
+    },
+    {
+      "ts_code": "600839.SH",
+      "name": "四川长虹",
+      "order_score": -0.007995113312873524,
+      "v1_score": -0.008482970793740455,
+      "v2_score": -0.007507255832006594,
+      "v1_promotion_rank": 7,
+      "v2_promotion_rank": 7,
+      "profit_rank": 13,
+      "selected_for_research": false
+    },
+    {
+      "ts_code": "600171.SH",
+      "name": "上海贝岭",
+      "order_score": -0.00854303925931298,
+      "v1_score": -0.008402795741613423,
+      "v2_score": -0.008683282777012538,
+      "v1_promotion_rank": 20,
+      "v2_promotion_rank": 14,
+      "profit_rank": 14,
+      "selected_for_research": false
+    },
+    {
+      "ts_code": "600895.SH",
+      "name": "张江高科",
+      "order_score": -0.009052150551674134,
+      "v1_score": -0.005530061670646872,
+      "v2_score": -0.012574239432701395,
+      "v1_promotion_rank": 16,
+      "v2_promotion_rank": 20,
+      "profit_rank": 15,
+      "selected_for_research": false
+    },
+    {
+      "ts_code": "600571.SH",
+      "name": "信雅达",
+      "order_score": -0.009580737537383657,
+      "v1_score": -0.010361002572000417,
+      "v2_score": -0.0088004725027669,
+      "v1_promotion_rank": 13,
+      "v2_promotion_rank": 19,
+      "profit_rank": 16,
+      "selected_for_research": false
+    },
+    {
+      "ts_code": "002026.SZ",
+      "name": "山东威达",
+      "order_score": -0.009887493021125179,
+      "v1_score": -0.013667876266416145,
+      "v2_score": -0.0061071097758342106,
+      "v1_promotion_rank": 2,
+      "v2_promotion_rank": 2,
+      "profit_rank": 17,
+      "selected_for_research": false
+    },
+    {
+      "ts_code": "603838.SH",
+      "name": "四通股份",
+      "order_score": -0.01113958058757462,
+      "v1_score": -0.012292376574981674,
+      "v2_score": -0.009986784600167565,
+      "v1_promotion_rank": 1,
+      "v2_promotion_rank": 1,
+      "profit_rank": 18,
+      "selected_for_research": false
+    },
+    {
+      "ts_code": "600410.SH",
+      "name": "华胜天成",
+      "order_score": -0.011685947680473565,
+      "v1_score": -0.011616560836434817,
+      "v2_score": -0.011755334524512315,
+      "v1_promotion_rank": 3,
+      "v2_promotion_rank": 10,
+      "profit_rank": 19,
+      "selected_for_research": false
+    },
+    {
+      "ts_code": "000066.SZ",
+      "name": "中国长城",
+      "order_score": -0.012372684610871515,
+      "v1_score": -0.014648156188732582,
+      "v2_score": -0.010097213033010446,
+      "v1_promotion_rank": 10,
+      "v2_promotion_rank": 3,
+      "profit_rank": 20,
+      "selected_for_research": false
+    },
+    {
+      "ts_code": "002855.SZ",
+      "name": "捷荣技术",
+      "order_score": -0.012828507361070171,
+      "v1_score": -0.015940801711808863,
+      "v2_score": -0.00971621301033148,
+      "v1_promotion_rank": 9,
+      "v2_promotion_rank": 9,
+      "profit_rank": 21,
+      "selected_for_research": false
+    },
+    {
+      "ts_code": "002298.SZ",
+      "name": "中电鑫龙",
+      "order_score": -0.013825414335237169,
+      "v1_score": -0.013633296834486188,
+      "v2_score": -0.014017531835988152,
+      "v1_promotion_rank": 6,
+      "v2_promotion_rank": 8,
+      "profit_rank": 22,
+      "selected_for_research": false
+    },
+    {
+      "ts_code": "000521.SZ",
+      "name": "长虹美菱",
+      "order_score": -0.01554541382919249,
+      "v1_score": -0.017959068535183833,
+      "v2_score": -0.013131759123201149,
+      "v1_promotion_rank": 5,
+      "v2_promotion_rank": 4,
+      "profit_rank": 23,
+      "selected_for_research": false
+    }
+  ],
+  "input_sha256": {
+    "v1": "634cc497f06d94b1bb3058aeda9317e0679087bb1a56b95fae0e6bad176a30b2",
+    "v2": "25961d39be1d7ba0215728bdfe889e5b9b1faa806047ce8847d899034f243716",
+    "input": "bbdcba77c0e330e749f33f1120a98aaecf1d1d49113e801875a1e1dd0258f7d0",
+    "calendar": "1e56dc7ad7097633d753cf3c738a8fa7205147fef12889eafad89d9183bbf91f",
+    "pool": "593ccbf1f9ccddd6e8cad61ed88d8e636e0759fc319325dc88657d092c6f43d7"
+  }
+}
