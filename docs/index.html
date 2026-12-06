@@ -29,7 +29,7 @@
 <p id="exitNote" class="tableNote" hidden></p>
 <div class="empty" id="rankEmpty" role="status">正在读取数据</div></div></section>
 <section id="method"><details class="panel" open><summary>模型、交易规则与数据来源</summary><div class="method">
-<div><h3>晋级与盈利如何衔接</h3><p>晋级层用直方图梯度提升和 Platt 校准预测次日封二板。盈利层把晋级概率、当日相对名次与量价特征交给岭回归，对全池估计扣费席位净收益。负分股票也保留名次。</p></div>
+<div><h3>晋级与盈利如何衔接</h3><p>晋级层用直方图梯度提升和 Platt 校准预测次日封二板。盈利层把晋级概率、当日相对名次与量价特征交给岭回归，对全池估计扣费席位净收益。从 2026-12-07 信号日起，正式盈利分加入盈4模型预测误差的 25%，再对全部首板排名。此前冻结榜单沿用原分数。</p></div>
 <div><h3>如何结算</h3><p>D 收盘后排名，T 竞价模拟买入，T+1 从北京时间 13:01 起按可核实卖点退出。对应首根分钟线结束于 13:02。往返成本 0.45%，无法验证卖价时保持待结算。</p></div>
 <div><h3>核验本期数据</h3><p id="provenance">正在读取模型和上游版本</p><p><a href="https://github.com/njedu2023-prog/a-share-top3-data" target="_blank" rel="noopener noreferrer">唯一基础数据源 ↗</a> · <a id="exitSource" hidden target="_blank" rel="noopener noreferrer">到期收益明细 ↗</a> <a id="daySource" href="./data/latest.json" target="_blank" rel="noopener noreferrer">查看榜单 JSON ↗</a> · <a href="https://github.com/njedu2023-prog/DC30" target="_blank" rel="noopener noreferrer">DC30 工程 ↗</a></p></div></div></details></section>
 <footer>DC30 首板量化研究 · 历史回放与影子账户均为模拟结果。排名仅供研究，不能证明实际委托成交或未来盈利。</footer>

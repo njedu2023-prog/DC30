@@ -62,7 +62,7 @@ def build(source,archive,out,now=None):
         prior=days.get(d)
         if prior and prior['status'] in ('READY','EMPTY','BACKTEST'):continue
         t,u=windows.get(d,(None,None)); st=now.isoformat(timespec='seconds')
-        day=dict(D=d,T=t,U=u,rows=[],status='DATA_PENDING',forward=False,as_of=st,model_version=model['model_id'],
+        day=dict(D=d,T=t,U=u,rows=[],status='DATA_PENDING',forward=False,as_of=st,model_version=m.version_for_day(model,d),
                  upstream_repository=s.REPO,upstream_sha=source.head,archive_sha=archive.head,exit_clock='13:01',simulation_only=True)
         # Capture daily input version even if the later pool attestation has not arrived.
         pin=s.rawkey(d,'daily')

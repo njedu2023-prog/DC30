@@ -7,7 +7,7 @@ from pathlib import Path
 
 from .exits import SCHEMA as EXIT_SCHEMA
 from .ledger import CODE, date8
-from .model import SOURCE
+from .model import SOURCE, rank4_release, R4_SHA256
 
 SCHEMA = 'dc30.profit-research.v1'
 MONTH_SCHEMA = 'dc30.profit-research.month.v1'
@@ -25,10 +25,15 @@ def number(value):
     return type(value) in (int, float) and math.isfinite(value)
 
 
-def model_card(model):
+def model_card(model, signal_date=None):
     h, ridge, tr = model['hgb'], model['ridge'], model['training']
     fold = next(f for f in tr['promotion_folds'] if f['asof'] == model['effective_from'])
-    return dict(id=model['model_id'], features=list(ridge['features']), promotion_features=list(model['features']),
+    r4 = rank4_release(model)
+    return dict(official_profit_release=dict(id=r4['version'], effective_from=r4['effective_from'],
+                    inputs=r4['fit']['features'][:8], weight=r4['mix'], training_rows=r4['fit']['n'],
+                    training_end=r4['fit']['learned_through'], training_origin=r4['training_origin'],
+                    sha256=R4_SHA256), base_id=model['model_id'],
+                id=r4['version'] if signal_date and signal_date>=r4['effective_from'] else model['model_id'], features=list(ridge['features']), promotion_features=list(model['features']),
                 training_end=tr['ridge_max_label'], profit_training_rows=tr['ridge_labels'],
                 verified_sells=tr['ridge_closed'], verified_no_fills=tr['ridge_cash'],
                 profit_training_days=tr['ridge_dates'], effective_from=model['effective_from'],
@@ -93,7 +98,7 @@ def refresh_research(days, model, as_of, out, *, save):
     days = sorted(days, key=lambda d:d['D'])
     check(len({d['D'] for d in days}) == len(days), 'duplicate ranking day')
     latest_month = days[-1]['D'][:6] if days else None
-    index = dict(schema=SCHEMA, as_of=as_of, simulation_only=True, model=model_card(model), days=[], archives=[])
+    index = dict(schema=SCHEMA, as_of=as_of, simulation_only=True, model=model_card(model, days[-1]["D"] if days else None), days=[], archives=[])
     for month, group in groupby(days, lambda d:d['D'][:6]):
         chunk=[]
         for d in group:

@@ -47,6 +47,7 @@ def load_model(path=None, *, expected_sha256=None):
           "incompatible scoring contract")
     date(model["effective_from"])
     check(model["training"]["max_label_date"] < model["effective_from"], "future training data")
+    model["_artifact_sha256"] = expected_sha256
     return model
 
 
@@ -97,7 +98,7 @@ def design(raw, pr):
              math.log1p(n), pr[i], rp[i]] for i, row in enumerate(raw)]
 
 
-def score(model, candidates, signal_date):
+def _base_score(model, candidates, signal_date):
     check(date(signal_date) >= model["effective_from"], "model wasn't fitted for this date")
     keys, rows, raw = set(), [], []
     for r in candidates:
@@ -122,4 +123,52 @@ def score(model, candidates, signal_date):
         rows.sort(key=lambda r: (-r[col], r["code"]))
         for i, r in enumerate(rows, 1):
             r[rank] = i
+    return rows
+
+
+# Official release is selected by signal day, including during delayed catch-up.
+R4_START = "20261207"
+R4_SHA256 = "bb51ff7386182853794df7c4d137470d2fa6f38aa5307772655f727d4d589e30"
+R4_INPUTS = ("opens", "first", "seal_ratio", "turnover", "amount_ratio5", "bias5", "bias20", "d_gap")
+
+
+def rank4_release(model):
+    body = (ROOT / "artifacts/rank4-residual-v2.json").read_bytes()
+    check(hashlib.sha256(body).hexdigest() == R4_SHA256, "rank4 artifact digest mismatch")
+    release = json.loads(body)
+    fit = release["fit"]
+    check(release["schema"] == "dc30.rank4-residual.v1" and release["effective_from"] == R4_START
+          and release["base_version"] == model["model_id"]
+          and release["base_sha256"] == model.get("_artifact_sha256"), "rank4 base/version mismatch")
+    check(fit["features"] == [*R4_INPUTS, *["missing_"+f for f in R4_INPUTS]]
+          and date(fit["learned_through"]) < R4_START and release["mix"] == .25, "rank4 contract mismatch")
+    return release
+
+
+def version_for_day(model, signal_date):
+    return rank4_release(model)["version"] if date(signal_date) >= R4_START else model["model_id"]
+
+
+def score(model, candidates, signal_date):
+    candidates = list(candidates)
+    rows = _base_score(model, candidates, signal_date)
+    if signal_date < R4_START:
+        return rows
+    release = rank4_release(model)
+    fit = release["fit"]
+    inputs = {c["ts_code"]: c["f"] for c in candidates}
+    raw = [[inputs[r["code"]][name] for name in R4_INPUTS] for r in rows]
+    columns = [percentiles(col) for col in zip(*raw)]
+    for i, r in enumerate(rows):
+        vector = [*(2 * col[i] - 1 for col in columns), *(float(x is None) for x in raw[i])]
+        residual = fit["intercept"] + sum(b * (x - m) / sd for x, m, sd, b in
+                                           zip(vector, fit["mu"], fit["sd"], fit["coef"], strict=True))
+        adj = release["mix"] * residual
+        val = r["profit_score"] + adj
+        check(math.isfinite(val), "non-finite rank4 score")
+        r.update(base_profit_score=r["profit_score"], base_profit_rank=r["profit_rank"],
+                 rank4_score_adjustment=adj, profit_score=val)
+    rows.sort(key=lambda r: (-r["profit_score"], r["code"]))
+    for i, r in enumerate(rows, 1):
+        r["profit_rank"] = i
     return rows
