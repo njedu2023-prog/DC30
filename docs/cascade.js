@@ -102,12 +102,14 @@ function drawRank(){
   const tr=el("tr"),codeCell=cell(tr),code=el("span",r.code),stock=cell(tr);
   codeCell.className="codeCol";code.className="ticker";codeCell.append(code);
   stock.className="nameCol";
-  const inline=el("span",r.code),name=el("span",r.name||"名称未提供"),tags=el("span");
-  inline.className="inlineCode";name.className="stock";tags.className="stockTags";tags.setAttribute("aria-hidden","true");
-  for(const [prefix,n,limit,cls] of [["盈",r.profit_rank,2,"profitBadge"],["晋",r.promotion_rank,3,"promotionBadge"]]){
-   if(n<=limit){const mark=el("span",prefix+n);mark.className="rankBadge "+cls;tags.append(mark);}
+  const inline=el("span",r.code),name=el("span",r.name||"名称未提供");
+  inline.className="inlineCode";name.className="stock";
+  stock.append(inline," ",name);
+  if(r.promotion_rank<=3){
+   const tags=el("span");tags.className="stockTags";tags.setAttribute("aria-hidden","true");
+   const mark=el("span","晋"+r.promotion_rank);mark.className="rankBadge promotionBadge";
+   tags.append(mark);stock.append(tags);
   }
-  stock.append(inline," ",name,tags);
   badge(tr,r.profit_rank,"profitBadge","盈利",r.profit_score,true);
   const value=cell(tr,pct(r.profit_score,true));direction(value,r.profit_score);value.classList.add("metricCol");
   badge(tr,r.promotion_rank,"promotionBadge","晋级",r.promotion_probability,false);
