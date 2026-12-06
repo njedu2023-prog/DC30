@@ -109,7 +109,10 @@ const density=await page.locator("#rankBody tr").first().evaluate(tr=>{
 });
 assert.ok(Math.abs(density.row-(width<=1100?50:38))<=1,"reference row height "+JSON.stringify(density));
 assert.ok(density.nameWidth>0&&density.codeWidth>0&&density.codeFirst&&density.sameLine,"stock code must precede name on the same line "+JSON.stringify(density));
-assert.ok(density.table<=density.wrapper+1,"all ranking columns must fit");
+if(width>600)assert.ok(density.table<=density.wrapper+1,"all desktop ranking columns must fit");
+else assert.ok(await page.locator("#rankTable").evaluate(t=>t.parentElement.clientWidth<=innerWidth&&
+  (t.scrollWidth<=t.parentElement.clientWidth+1||getComputedStyle(t.parentElement).overflowX==="auto")),
+  "wide tables must scroll inside the phone viewport");
 assert.equal(await page.locator("#toggleAll").getAttribute("aria-expanded"),"false");
 const firstStock=()=>page.locator("#rankBody tr").first().locator(".stock").innerText();
 assert.equal(await firstStock(),"股票17");assert.equal(await page.locator("#byProfit").getAttribute("aria-pressed"),"true");

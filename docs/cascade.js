@@ -2,7 +2,7 @@
 "use strict";
 (()=>{
 const {$,el,set,visible,datere,date,num,pct,direction,cell,msg,opts,read}=window.DC30View;
-let day=null,dates=[],latestD=null,sort="profit",stats=null,requestId=0,exitBook=null,exitMode="loading",expanded=false;
+let day=null,dates=[],latestD=null,sort="profit",stats=null,requestId=0,pathBook=null,exitBook=null,exitMode="loading",expanded=false;
 function legacy(){
  const u=new URL(location.href), key=u.hash;
  const file=key==="#promotionStats"?"promotion.html":key==="#accounts"?"accounts.html":key==="#ledger"||(!key&&u.searchParams.get("view")==="paper-account")?"ledger.html":null;
@@ -55,6 +55,49 @@ async function loadExits(ranked,id){
  }catch{if(id!==requestId)return;exitBook=null;exitMode="missing";}
  drawRank();
 }
+const pathLabels=Object.freeze({
+ BASELINE:"首板起点", BROKEN:"未连板", UNKNOWN:"待核验", BOUNDARY:"方向待判",
+ UP:"多维增强", DOWN:"多维减弱", MIXED:"多维分化", LIMITED:"变化有限"
+});
+const stablePaths=new Set(["UP","DOWN","MIXED","LIMITED"]);
+const sha=v=>typeof v==="string"&&/^[a-f0-9]{40}$/i.test(v);
+function checkedPaths(v,ranked){
+ if(v?.method!=="dc30-consecutive-board-v1"||v.D!==ranked.D||!datere.test(v.as_of)||v.as_of<v.D||
+    (v.T!=null&&(!datere.test(v.T)||v.T<=v.D))||(ranked.T&&v.T!==ranked.T)||
+    !sha(v.upstream_sha)||(ranked.upstream_sha&&v.upstream_sha!==ranked.upstream_sha)||
+    !Array.isArray(v.rows)||v.rows.length!==ranked.rows.length)throw Error("连板路径与名单不符");
+ const codes=new Set(ranked.rows.map(r=>r.code)),byCode=new Map();
+ for(const r of v.rows){
+  if(!codes.delete(r?.code)||!Object.hasOwn(pathLabels,r.label))throw Error("路径股票或状态不符");
+  if(r.label!=="BASELINE"&&r.label!=="UNKNOWN"&&(!v.T||v.as_of<v.T||!sha(v.observation_sha)))throw Error("缺少 T 日观察凭证");
+  if(stablePaths.has(r.label)){
+   if(r.known!==4||![r.up,r.down].every(n=>Number.isInteger(n)&&n>=0)||r.up+r.down>4)throw Error("四项路径计数不符");
+   const direction=r.up&&r.down?"MIXED":r.up>=2?"UP":r.down>=2?"DOWN":"LIMITED";
+   if(r.label!==direction)throw Error("计数与方向不符");
+  }
+  byCode.set(r.code,r);
+ }
+ return {...v,byCode};
+}
+async function loadPaths(ranked,id){
+ if(!ranked.rows.length)return;
+ try{
+  const {data,base}=await read("paths/"+ranked.D+".json");if(id!==requestId)return;
+  pathBook=checkedPaths(data,ranked);$("pathSource").href=base;visible("pathSource",true);
+ }catch{if(id!==requestId)return;pathBook=null;}
+ drawRank();
+}
+function pathFor(row){
+ const r=pathBook?.byCode.get(row.code),kind=r?.label||"UNKNOWN";
+ const industry=[r?.industry,row.industry].find(v=>typeof v==="string"&&v.trim())?.trim()||"行业待核";
+ const change=stablePaths.has(kind)?"增强"+r.up+" / 减弱"+r.down:
+  ({BASELINE:"待比对",BROKEN:"不适用",BOUNDARY:"边界待判"})[kind]||"待核验";
+ const info=typeof r?.details==="string"?r.details:"";
+ return {kind,industry,label:pathLabels[kind],change,
+  details:info||(kind==="BASELINE"?"D 日首板尚无前一连板日。T 日收盘封二板后可比较两板变化。":
+   kind==="BROKEN"?"T 日收盘未封二板，没有两板可比。":
+   kind==="UNKNOWN"?"该日连板路径资料尚未核验。":"比较 D、T 两个涨停日的四项变化。")};
+}
 function resultFor(code){
  const r=exitBook?.byCode.get(code),value=r?.status==="SETTLED"?r.net_return:null;
  return {value,label:num(value)?pct(value,true):r?exitLabels[r.status]:exitMode==="loading"?"读取中":"待核验",
@@ -75,13 +118,13 @@ const observedResults=()=>new Map((stats?.daily?.find(s=>s.D===day?.D)?.observat
 const promotionLabel=observed=>observed===true?"已封二板":observed===false?"未封二板":"待核验";
 function downloadRows(){
  const rows=visibleRows();if(!day||!rows.length)return;
- const headers=["D 信号日","T 竞价买入日","T+1 退出日","代码","名称","盈利名次","盈利分（预计净收益）","晋级名次","晋级概率","T 日收盘晋级","T+1 退出收益率","退出状态","到期数据截至"];
+ const headers=["D 信号日","T 竞价买入日","T+1 退出日","代码","名称","行业","盈利名次","盈利分（预计净收益）","晋级名次","晋级概率","连板路径（T 收盘复核）","路径变化","路径数据截至","T 日收盘晋级","T+1 退出收益率","退出状态","到期数据截至"];
  const observed=observedResults();
  // Numeric percentages are produced from verified numbers; text cells cannot become spreadsheet formulas.
  const safeText=v=>{const x=String(v??"");return /^[\s]*[=+@-]/.test(x)?"'"+x:x;};
  const lines=[headers,...rows.map(r=>{
-  const {value,label}=resultFor(r.code);
-  return [date(day.D),date(day.T||exitBook?.T),date(day.U||exitBook?.U),safeText(r.code),safeText(r.name),r.profit_rank,pct(r.profit_score),r.promotion_rank,pct(r.promotion_probability),promotionLabel(observed.get(r.code)),num(value)?pct(value):"",num(value)?"已核验":label,exitBook?date(exitBook.as_of):""];
+  const {value,label}=resultFor(r.code),path=pathFor(r);
+  return [date(day.D),date(day.T||exitBook?.T),date(day.U||exitBook?.U),safeText(r.code),safeText(r.name),safeText(path.industry),r.profit_rank,pct(r.profit_score),r.promotion_rank,pct(r.promotion_probability),path.label,path.change,pathBook?date(pathBook.as_of):"",promotionLabel(observed.get(r.code)),num(value)?pct(value):"",num(value)?"已核验":label,exitBook?date(exitBook.as_of):""];
  })];
  const csv=lines.map(fields=>fields.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(",")).join("\r\n");
  const url=URL.createObjectURL(new Blob(["\uFEFF",csv,"\r\n"],{type:"text/csv;charset=utf-8"})),a=el("a");
@@ -104,7 +147,8 @@ function drawRank(){
   stock.className="nameCol";
   const inline=el("span",r.code),name=el("span",r.name||"名称未提供");
   inline.className="inlineCode";name.className="stock";
-  stock.append(inline," ",name);
+  const path=pathFor(r),industry=el("span",path.industry);industry.className="industry";
+  stock.append(inline," ",name," ",industry);
   if(r.promotion_rank<=3){
    const tags=el("span");tags.className="stockTags";tags.setAttribute("aria-hidden","true");
    const mark=el("span","晋"+r.promotion_rank);mark.className="rankBadge promotionBadge";
@@ -114,6 +158,15 @@ function drawRank(){
   const value=cell(tr,pct(r.profit_score,true));direction(value,r.profit_score);value.classList.add("metricCol");
   badge(tr,r.promotion_rank,"promotionBadge","晋级",r.promotion_probability,false);
   cell(tr,pct(r.promotion_probability)).className="metricCol";
+  const pathCell=cell(tr),tag=el("button",path.label);pathCell.className="pathCol";tag.type="button";
+  tag.setAttribute("aria-haspopup","dialog");tag.setAttribute("aria-label",path.label+"，查看"+(r.name||r.code)+"的路径证据");
+  tag.onclick=()=>{
+   set("pathHeading",(r.name||r.code)+" · "+path.label);
+   set("pathWhen","首板日 "+date(day.D)+(pathBook?" · 数据截至 "+date(pathBook.as_of):""));
+   set("pathFacts",path.details);$("pathDialog").showModal();
+  };
+  tag.className="pathBadge path-"+path.kind;pathCell.title=path.details;pathCell.append(tag);
+  const changeCell=cell(tr,path.change);changeCell.className="changeCol";changeCell.title=path.details;
   const obs=observed.get(r.code),result=cell(tr);result.className="resultCol";result.append(truth(promotionLabel(obs),obs==null?"pending":obs?"final":"neutral"));exitCell(tr,r.code);body.append(tr);
  }
  if(rows.length){
@@ -153,9 +206,10 @@ function paint(d=null){
  if(day?.as_of)prov.append(el("span"," · 数据截至 "+day.as_of));nav(curr);drawRank();
 }
 async function loadDay(d,wantLatest){
- const id=++requestId;expanded=false;day=null;exitBook=null;exitMode="loading";visible("exitSource",false);$("exitSource").removeAttribute("href");paint(d);$("daySource").removeAttribute("href");set("summaryTitle","正在读取榜单");msg("rankEmpty","正在读取榜单…");
+ if($("pathDialog").open)$("pathDialog").close();
+ const id=++requestId;expanded=false;day=null;pathBook=null;visible("pathSource",false);$("pathSource").removeAttribute("href");exitBook=null;exitMode="loading";visible("exitSource",false);$("exitSource").removeAttribute("href");paint(d);$("daySource").removeAttribute("href");set("summaryTitle","正在读取榜单");msg("rankEmpty","正在读取榜单…");
  if(d&&!datere.test(d)){summaryState("failure");set("summaryTitle","无效的历史日期");msg("rankEmpty","请选择历史日期或刷新最新名单。");return;}
- try{const out=await read(wantLatest||!d?"latest.json":"days/"+d+".json");if(id!==requestId)return;const x=validDay(out.data,d||null);day=x;if(wantLatest||!d)latestD=x.D;$("daySource").href=out.base;paint(d);void loadExits(x,id);}
+ try{const out=await read(wantLatest||!d?"latest.json":"days/"+d+".json");if(id!==requestId)return;const x=validDay(out.data,d||null);day=x;if(wantLatest||!d)latestD=x.D;$("daySource").href=out.base;paint(d);void loadExits(x,id);void loadPaths(x,id);}
  catch(e){if(id!==requestId)return;day=null;paint(d);summaryState("failure");set("summaryTitle","榜单读取或校验失败");msg("rankEmpty",(e.message||"读取失败")+"。请稍后刷新，当前未显示其他日期的名单。");}
 }
 async function loadSupplement(){

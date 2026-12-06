@@ -131,3 +131,21 @@ footer{padding:4px 0 18px;color:var(--muted);font-size:11px;line-height:1.6}
   #rankTable .rankCol{text-align:right;padding-right:3px}
   #rankTable .metricCol{text-align:left;padding-left:3px}
 }
+
+/* D is the baseline. Labels comparing two boards are observations made after T's close. */
+.industry{font-size:11px;font-weight:400;color:var(--muted)}
+#rankTable .pathCol,#rankTable .changeCol{text-align:center}
+.pathBadge{display:inline-block;border:1px solid var(--line);border-radius:3px;padding:1px 4px;background:var(--soft);color:var(--muted);font-size:11px}
+.path-UP{color:var(--up);border-color:#e6b8b2;background:#fff5f4}
+.path-DOWN{color:var(--down);border-color:#b9d7c6;background:#f5faf7}
+.path-MIXED,.path-BOUNDARY{color:var(--warn);border-color:#dec88e;background:var(--warn-soft)}
+@media(max-width:600px){
+ #rankTable :is(th,td){padding-inline:4px}
+ .industry{font-size:10px}
+}
+
+.pathBadge:focus-visible,.pathBadge:hover{text-decoration:underline}
+#pathDialog{width:min(28rem,calc(100vw - 2rem));border:1px solid var(--strong);border-radius:8px;padding:14px 16px;color:var(--ink);background:white}
+#pathDialog::backdrop{background:rgba(15,25,22,.35)}
+#pathDialog h2{margin:0;font-size:16px}#pathDialog p{line-height:1.55}#pathWhen{margin:4px 0;color:var(--muted);font-size:12px}
+#pathDialog form{text-align:right}#pathDialog button{min-height:30px;border-radius:4px;border:1px solid var(--strong);background:var(--soft);padding:2px 12px}
