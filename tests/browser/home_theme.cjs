@@ -136,8 +136,18 @@ async function exercise(page, width) {
   const toggle = page.locator("#toggleAll");
   assert.ok(await toggle.evaluate(b => !!(document.querySelector("#rankTable")
     .compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING)), "Expand button must follow the table");
+  async function checkToggleColor() {
+    for (const hover of [false, true]) {
+      if (hover) await toggle.hover(); else await page.mouse.move(0, 0);
+      const [text, arrow, body] = await toggle.evaluate(b =>
+        [getComputedStyle(b).color, getComputedStyle(b, "::after").color, getComputedStyle(document.body).color]);
+      assert.deepEqual([text, arrow], [body, body], "Toggle text and arrow should match body text");
+    }
+  }
+  await checkToggleColor();
   await toggle.click();
   await rowCount(page, 13);
+  await checkToggleColor();
   await toggle.click();
   await rowCount(page, 10);
   await toggle.click();

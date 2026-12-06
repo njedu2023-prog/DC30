@@ -64,7 +64,7 @@ main.wrap{max-width:1680px;margin:auto;padding:6px 14px 20px}
 #freezeTime,.badge,.chip{font-size:12px;font-weight:400;color:var(--muted)}
 .toolbar{background:var(--soft);border-top:1px solid var(--line);padding:4px 6px;display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
 .toolbar button,.expandRows{min-height:26px;padding:3px 7px;border:1px solid var(--strong);border-radius:5px;background:white;color:var(--ink);font-size:12px}
-.toolbar button:hover:not(:disabled),.toolbar button[aria-pressed="true"],.expandRows:hover{border-color:var(--brand);background:var(--brand-soft);color:var(--brand)}
+.toolbar button:hover:not(:disabled),.toolbar button[aria-pressed="true"]{border-color:var(--brand);background:var(--brand-soft);color:var(--brand)}
 .badge.warn{color:var(--warn)}
 .scroll{width:100%;overflow:auto;border-top:1px solid var(--line);overscroll-behavior-inline:contain;scrollbar-width:thin}
 table{width:100%;border-collapse:collapse;font-size:12px;line-height:1.2;font-variant-numeric:tabular-nums}
@@ -88,7 +88,8 @@ tbody tr:hover td{background:#f3f8f6}
 .truthBadge.final{color:var(--good);border-color:#8cc6a8;background:var(--good-soft)}
 .up{color:var(--up)}.down{color:var(--down)}
 .exitCol.up,.exitCol.down{font-weight:650}
-.expandRows{display:block;margin:4px auto;color:var(--brand);border-color:transparent;background:transparent;font-weight:650}
+.expandRows{display:block;margin:4px auto;color:var(--ink);border-color:transparent;background:transparent;font-weight:650}
+.expandRows:hover{background:#f4f4f4;border-color:#ccc}
 .expandRows::after{content:"▾";margin-left:5px}
 .expandRows[aria-expanded="true"]::after{content:"▴"}
 .tableNote{padding:6px 8px;margin:0 0 2px;border:1px solid var(--line);border-radius:5px;font-size:12px;font-weight:650}
