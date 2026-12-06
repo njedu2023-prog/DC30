@@ -140,9 +140,26 @@ const accountHeight=await page.locator("#accountBody tr").first().evaluate(x=>x.
 assert.ok(accountHeight<=25,"compact account row "+accountHeight);
 for(let i=1;i<=10;i++)assert.equal(new URL(await page.locator("#accountBody a").nth(i-1).getAttribute("href"),origin).search,"?rank="+i);
 await page.locator("#accountBody a").nth(8).click();await page.waitForFunction(()=>document.querySelector("#ledgerTitle")?.textContent.includes("盈9"));
-assert.equal(new URL(page.url()).search,"?rank=9");assert.equal(await page.locator("#slot").inputValue(),"9");
-assert.equal(await page.locator("#accounts,#rankings").count(),0);
-await page.locator("#slot").selectOption("10");assert.equal(new URL(page.url()).search,"?rank=10");
+const tabs=page.getByRole("tablist",{name:"选择模拟账户"}),tabAt=n=>tabs.getByRole("tab",{name:"盈"+n,exact:true});
+assert.equal(await page.locator("#accounts,#rankings,select#slot").count(),0);
+assert.deepEqual(await tabs.getByRole("tab").allTextContents(),Array.from({length:10},(_,i)=>"盈"+(i+1)));
+async function checkRank(n){
+ const tab=tabAt(n);assert.equal(new URL(page.url()).search,"?rank="+n);
+ assert.equal(await tab.getAttribute("aria-selected"),"true");assert.equal(await tab.getAttribute("tabindex"),"0");
+ assert.equal(await tabs.locator("[aria-selected=true]").count(),1);
+ assert.equal(await page.getByRole("tabpanel").getAttribute("aria-labelledby"),await tab.getAttribute("id"));
+ assert.equal(await page.locator("#ledgerTitle").innerText(),"盈"+n+" · 模拟账本");
+}
+await checkRank(9);
+for(let n=1;n<=10;n++){await tabAt(n).click();await checkRank(n);}
+const strip=await tabs.evaluate(x=>({ys:[...x.children].map(b=>b.offsetTop),width:x.clientWidth,total:x.scrollWidth,left:x.scrollLeft}));
+assert.ok(strip.ys.every(y=>strip.ys[0]===y));
+if(width<=375)assert.ok(strip.total>strip.width && strip.left>0);
+await tabAt(10).press("ArrowRight");await checkRank(1);
+await tabAt(1).press("ArrowLeft");await checkRank(10);
+await tabAt(10).press("Home");await checkRank(1);await tabAt(1).press("End");await checkRank(10);
+await page.goBack();await checkRank(1);await page.goForward();await checkRank(10);
+await fits();
 await page.locator("#historyTab").click();await page.locator("#month").selectOption("202612");assert.equal(await page.locator("#detailBody tr").count(),1);
 assert.match(await page.locator("#detailBody").innerText(),/待核实/);await page.locator("#tradeTab").click();assert.match(await page.locator("#detailNote").innerText(),/交易记录/);await fits();
 assert.deepEqual(errors,[]);await page.close();console.log("PASS split pages, ranking, paper account links, ledger controls at "+width+"px; ranking/overview heights "+density.row+"/"+accountHeight+"px");}

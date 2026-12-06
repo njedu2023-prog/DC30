@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light"><meta name="theme-color" content="#172421">
-<title>DC30 · 每日首板名单</title><link rel="stylesheet" href="./home.css?v=board-path-1"><script defer src="./cascade-common.js?v=split1"></script><script defer src="./cascade.js?v=board-path-1"></script>
+<title>DC30 · 每日首板名单</title><link rel="stylesheet" href="./home.css?v=industry-only-1"><script defer src="./cascade-common.js?v=split1"></script><script defer src="./cascade.js?v=industry-only-1"></script>
 </head>
 <body class="compact-dashboard">
 <a class="skip" href="#rankings">跳到晋级榜与盈利排序</a>
@@ -21,19 +21,16 @@
 <div class="toolbar rankTools"><div class="buttons" role="group" aria-label="排列方式"><button class="sort" id="byProfit" aria-pressed="true">按盈利排序</button><button class="sort" id="byPromo" aria-pressed="false">按晋级排序</button></div>
 <div class="filters"><span class="badge" id="status" role="status">正在读取</span><button id="downloadRows" type="button" title="下载当前显示的榜单" disabled>下载 CSV</button></div></div>
 <div class="scroll" tabindex="0" aria-label="当日首板双榜"><table id="rankTable"><caption class="sr">完整首板晋级与盈利排序。盈利分表示模型预计的席位净收益，不是已实现收益。</caption><thead><tr>
-<th scope="col" class="codeCol">代码</th><th scope="col" class="nameCol"><span class="deskText">股票 · 行业</span><span class="phoneText">代码 · 名称 · 行业</span></th>
+<th scope="col" class="codeCol">代码</th><th scope="col" class="nameCol"><span class="deskText">股票</span><span class="phoneText">代码 · 名称</span></th><th scope="col" class="industryCol">行业</th>
 <th scope="col" class="rankCol"><span class="deskText">盈利名次</span><span class="phoneText">盈 · 分</span></th><th scope="col" class="metricCol">盈利分 <small>预计净收益</small></th>
 <th scope="col" class="rankCol"><span class="deskText">晋级名次</span><span class="phoneText">晋 · 率</span></th><th scope="col" class="metricCol">晋级概率</th>
-<th scope="col" class="pathCol" title="点选路径标签可查看该股四项证据">连板路径<small>T 收盘复核</small></th><th scope="col" class="changeCol">路径变化</th>
 <th scope="col" class="resultCol"><span class="deskText">T 日收盘晋级</span><span class="phoneText">T结果</span></th><th scope="col" class="exitCol" title="T+1 退出收益率，扣除往返成本"><span class="deskText">T+1 退出收益率</span><span class="phoneText">T+1收益</span></th></tr></thead><tbody id="rankBody"></tbody></table></div>
-<dialog id="pathDialog" aria-labelledby="pathHeading"><h2 id="pathHeading"></h2><p id="pathWhen"></p><p id="pathFacts"></p><form method="dialog"><button autofocus>关闭</button></form></dialog>
 <button type="button" id="toggleAll" class="expandRows" aria-expanded="false" aria-controls="rankBody" hidden>展开全部</button>
 <p id="exitNote" class="tableNote" hidden></p>
 <div class="empty" id="rankEmpty" role="status">正在读取数据</div></div></section>
 <section id="method"><details class="panel" open><summary>模型、交易规则与数据来源</summary><div class="method">
 <div><h3>晋级与盈利如何衔接</h3><p>晋级层用直方图梯度提升和 Platt 校准预测次日封二板。盈利层把晋级概率、当日相对名次与量价特征交给岭回归，对全池估计扣费席位净收益。负分股票也保留名次。</p></div>
-<div><h3>连板路径如何复核</h3><p>D 日收盘记录首板起点。T 日收盘若封二板，再比较两天的开盘涨幅、首次封板时刻、炸板次数和封单金额占成交额的比例。增强、减弱各计达到阈值的项数。四项齐全且阈值调整后方向一致时显示计数。复核结果不参与 D 日排序。</p></div>
 <div><h3>如何结算</h3><p>D 收盘后排名，T 竞价模拟买入，T+1 从北京时间 13:01 起按可核实卖点退出。对应首根分钟线结束于 13:02。往返成本 0.45%，无法验证卖价时保持待结算。</p></div>
-<div><h3>核验本期数据</h3><p id="provenance">正在读取模型和上游版本</p><p><a href="https://github.com/njedu2023-prog/a-share-top3-data" target="_blank" rel="noopener noreferrer">唯一基础数据源 ↗</a> · <a id="pathSource" hidden target="_blank" rel="noopener noreferrer">连板路径明细 ↗</a> <a id="exitSource" hidden target="_blank" rel="noopener noreferrer">到期收益明细 ↗</a> <a id="daySource" href="./data/latest.json" target="_blank" rel="noopener noreferrer">查看榜单 JSON ↗</a> · <a href="https://github.com/njedu2023-prog/DC30" target="_blank" rel="noopener noreferrer">DC30 工程 ↗</a></p></div></div></details></section>
+<div><h3>核验本期数据</h3><p id="provenance">正在读取模型和上游版本</p><p><a href="https://github.com/njedu2023-prog/a-share-top3-data" target="_blank" rel="noopener noreferrer">唯一基础数据源 ↗</a> · <a id="exitSource" hidden target="_blank" rel="noopener noreferrer">到期收益明细 ↗</a> <a id="daySource" href="./data/latest.json" target="_blank" rel="noopener noreferrer">查看榜单 JSON ↗</a> · <a href="https://github.com/njedu2023-prog/DC30" target="_blank" rel="noopener noreferrer">DC30 工程 ↗</a></p></div></div></details></section>
 <footer>DC30 首板量化研究 · 历史回放与影子账户均为模拟结果。排名仅供研究，不能证明实际委托成交或未来盈利。</footer>
 </main></body></html>

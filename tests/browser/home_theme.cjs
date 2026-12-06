@@ -40,18 +40,13 @@ const data = new Map([
   ["history.json", { dates: [shortDate, emptyDate, pendingDate, currentDate] }],
   ["promotion.json", { by_rank: [], daily: [], as_of: "20261206" }]
 ]);
-function pathReport(day, asOf) {
-  const prior = asOf < day.T;
-  const labels = ["UP","DOWN","MIXED","LIMITED","BOUNDARY","BROKEN","UNKNOWN"];
-  return { D:day.D, T:day.T, as_of:asOf, upstream_sha:day.upstream_sha, observation_sha:prior?null:"2".repeat(40),
-    method:"dc30-consecutive-board-v1",rows:day.rows.map((r,i)=>{
-      const label=prior?"BASELINE":labels[i%labels.length], [up,down]=({UP:[3,0],DOWN:[0,2],MIXED:[1,1],LIMITED:[1,0]})[label]||[null,null];
-      return { code:r.code,industry:"行业"+r.code,label, up,down,known:up===null?0:4,details:"核验 "+r.code };
-    }).reverse() };
+function industryReport(day) {
+  return { D: day.D, upstream_sha: day.upstream_sha, source_blob:"2".repeat(40),
+    rows: day.rows.map(r => ({ code:r.code, industry:"行业"+r.code })).reverse() };
 }
-const currentPaths = pathReport(latest,"20261206");
-data.set("paths/"+latest.D+".json",currentPaths);
-data.set("paths/"+few.D+".json",pathReport(few,few.T));
+const currentIndustries = industryReport(latest);
+data.set("industries/"+latest.D+".json", currentIndustries);
+data.set("industries/"+few.D+".json", industryReport(few));
 async function serve(route) {
   const key = decodeURIComponent(new URL(route.request().url()).pathname).slice("/DC30/".length);
   if (key.startsWith("data/")) {
@@ -69,6 +64,19 @@ async function serve(route) {
 }
 async function rowCount(page, expected) {
   await page.waitForFunction(n => document.querySelectorAll("#rankBody tr").length === n, expected);
+}
+async function checkIndustryColumn(page, row, expectedStock) {
+  const nameHeader = page.locator("#rankTable th.nameCol");
+  const industryHeader = page.locator("#rankTable th.nameCol + th.industryCol");
+  assert.ok(await nameHeader.isVisible());
+  assert.doesNotMatch(await nameHeader.innerText(), /行业/);
+  assert.ok(await industryHeader.isVisible());
+  assert.equal((await industryHeader.innerText()).trim(), "行业");
+  assert.equal(await row.locator("td.nameCol .stock").innerText(), expectedStock.name);
+  const industry = row.locator("td.nameCol + td.industryCol");
+  assert.ok(await industry.isVisible());
+  assert.equal(await industry.innerText(), "行业"+expectedStock.code);
+  assert.equal(await industry.evaluate(c => c.cellIndex), await industryHeader.evaluate(c => c.cellIndex));
 }
 async function checkLayout(page, width) {
   const colors = await page.evaluate(() => {
@@ -143,17 +151,10 @@ async function exercise(page, width) {
   assert.equal(await page.locator("#byProfit").getAttribute("aria-pressed"), "true");
   assert.equal(await page.locator("#rowCount,#poolCount,#onlyTen,#search").count(), 0);
   const top = page.locator("#rankBody tr").first();
-  await top.locator(".pathCol").getByText("首板起点").waitFor();
-  assert.equal(await top.locator(".stock + .industry").innerText(),"行业600013.SH");
-  assert.equal(await top.locator(".changeCol").innerText(),"待比对");
-  assert.equal(await top.locator(".pathCol").getAttribute("title"),"核验 600013.SH");
-  await top.locator(".pathBadge").focus();
-  await page.keyboard.press("Enter");
-  assert.equal(await page.locator("#pathDialog").isVisible(),true);
-  assert.match(await page.locator("#pathHeading").innerText(),/样本股票13/);
-  assert.equal(await page.locator("#pathFacts").innerText(),"核验 600013.SH");
-  await page.locator("#pathDialog button").click();
-  assert.equal(await page.locator("#pathDialog").isVisible(),false);
+  await top.locator("td.industryCol").filter({hasText:"行业600013.SH"}).waitFor();
+  assert.equal(await page.locator("#rankTable .pathCol, #rankTable .changeCol, #pathDialog, #pathSource").count(), 0);
+  assert.doesNotMatch(await page.locator("body").innerText(), /连板路径|路径变化|首板起点/);
+  await checkIndustryColumn(page, top, latest.rows[12]);
   const height = await checkLayout(page, width);
   assert.equal(await page.locator("nav.workspace a[href*='profit_research']").count(), 1);
   assert.equal(await page.locator("#downloadRows").isVisible(), true);
@@ -177,17 +178,16 @@ async function exercise(page, width) {
   await toggle.click();
   await page.locator("#byPromo").click();
   await rowCount(page, 10);
-  assert.match(await page.locator("#rankBody tr").first().innerText(), /600001.SH/);
+  await checkIndustryColumn(page, top, latest.rows[0]);
   await toggle.click();
   await page.locator("#datePicker").selectOption(shortDate);
   await rowCount(page, 2);
-  await page.locator("#rankBody tr .pathCol").getByText("多维增强").waitFor();
-  assert.equal(await top.locator(".changeCol").innerText(),"增强3 / 减弱0");
-  assert.equal(await top.locator(".stock + .industry").innerText(),"行业600001.SH");
+  await top.locator("td.industryCol").filter({hasText:"行业600001.SH"}).waitFor();
+  await checkIndustryColumn(page, top, few.rows[0]);
   const [download]=await Promise.all([page.waitForEvent("download"),page.locator("#downloadRows").click()]);
   const csv=await fs.readFile(await download.path(),"utf8");
-  assert.match(csv, /"行业"/);assert.match(csv, /"连板路径（T 收盘复核）"/);
-  assert.match(csv, /"多维增强","增强3 \/ 减弱0"/);assert.match(csv, /"行业600001.SH"/);
+  assert.match(csv, /"行业"/);assert.doesNotMatch(csv.split("\r\n")[0], /路径/);
+  assert.match(csv, /"行业600001.SH"/);
   assert.equal(await toggle.isVisible(), false);
   await page.locator("#datePicker").selectOption(currentDate);
   await rowCount(page, 10);
@@ -202,41 +202,38 @@ async function exercise(page, width) {
   assert.doesNotMatch(await page.locator("#rankEmpty").innerText(), /0 只/);
   console.log(`PASS DC30 homepage at ${width}px, ranking rows ${height}px`);
 }
-async function checkPathIntegrity(page) {
-  const key="paths/"+latest.D+".json";
-  const original=currentPaths;
-  // A valid code universe can still be the wrong vintage or compare observations from the future.
+async function checkIndustryIntegrity(page) {
+  const key="industries/"+latest.D+".json", original=currentIndustries;
   for (const invalid of [
     {...original,D:shortDate}, {...original,upstream_sha:"3".repeat(40)},
     {...original,rows:original.rows.slice(1)},
-    {...original,rows:original.rows.map((r,i)=>i===1?original.rows[0]:r)},
-    {...pathReport(latest,latest.T),as_of:latest.D},
-    {...pathReport(latest,latest.T),observation_sha:null}
+    {...original,rows:original.rows.map((r,i)=>i===1?original.rows[0]:r)}
   ]) {
     data.set(key,invalid);
     await page.goto(base);await rowCount(page,10);
     await page.waitForLoadState("networkidle");
-    const first=page.locator("#rankBody tr").first();
-    assert.equal(await first.locator(".industry").innerText(),"行业待核");
-    assert.equal(await first.locator(".pathCol").innerText(),"待核验");
-    assert.equal(await first.locator(".changeCol").innerText(),"待核验");
-    assert.equal(await page.locator("#pathSource").isVisible(),false);
+    assert.equal(await page.locator("#rankBody td.industryCol").first().innerText(),"行业待核");
   }
-  data.set(key,original);
-  // Delay an older cohort and verify that the new date's industry and path survive its response.
+  // A missing industry is limited to its stock, leaving other rows usable.
+  data.set(key, {...original, rows:original.rows.map((r,i)=>i===0?{...r,industry:null}:r)});
+  await page.goto(base);await rowCount(page,10);
+  await page.locator("#rankBody tr").nth(1).locator("td.industryCol").filter({hasText:"行业600012.SH"}).waitFor();
+  assert.equal(await page.locator("#rankBody td.industryCol").first().innerText(),"行业待核");
+  data.set(key, original);
+  // An older day's outstanding response must not replace the new day's industry cells.
   let arrived,release;
   const started=new Promise(r=>arrived=r),gate=new Promise(r=>release=r);
-  const delayed=base+"data/paths/"+shortDate+".json";
-  await page.route(delayed,async route=>{arrived();await gate;await route.fulfill({json:pathReport(few,few.T)});});
+  const delayed=base+"data/industries/"+shortDate+".json";
+  await page.route(delayed,async route=>{arrived();await gate;await route.fulfill({json:industryReport(few)});});
+  const current = page.locator("#rankBody td.industryCol").first();
   try {
-    await page.goto(base);await page.locator("#rankBody .pathCol").getByText("首板起点").first().waitFor();
+    await page.goto(base);await current.filter({hasText:"行业600013.SH"}).waitFor();
     await page.locator("#datePicker").selectOption(shortDate);await started;
     await page.locator("#datePicker").selectOption(currentDate);await rowCount(page,10);
-    await page.locator("#rankBody .pathCol").getByText("首板起点").first().waitFor();
+    await current.filter({hasText:"行业600013.SH"}).waitFor();
     const late=page.waitForResponse(delayed); release();await (await late).finished();
     await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
-    assert.equal(await page.locator("#rankBody .industry").first().innerText(),"行业600013.SH");
-    assert.equal(await page.locator("#rankBody .pathCol").first().innerText(),"首板起点");
+    assert.equal(await current.innerText(),"行业600013.SH");
   } finally { release();await page.unroute(delayed); }
 }
 async function main() {
@@ -245,10 +242,12 @@ async function main() {
     for (const width of [1440, 375]) {
       const page = await browser.newPage({ viewport: { width, height: 900 }, hasTouch: width < 600 });
       page.setDefaultTimeout(6500);
-      const errors = [];
+      const errors = [], unexpectedRequests = [];
+      page.on("request", r => { if (new URL(r.url()).pathname.includes("/data/paths/")) unexpectedRequests.push(r.url()); });
       page.on("pageerror", error => errors.push(error.message));
       await exercise(page, width);
-      if(width===1440)await checkPathIntegrity(page);
+      if(width===1440)await checkIndustryIntegrity(page);
+      assert.deepEqual(unexpectedRequests, []);
       assert.deepEqual(errors, []);
       await page.close();
     }

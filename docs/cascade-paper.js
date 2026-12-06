@@ -10,9 +10,46 @@ function drawAccounts(){
 }
 const stateName={SKIPPED_OCCUPIED:"已有持仓，本席跳过",PRIOR_EVIDENCE_MISSING:"前序交易待核验",CALENDAR_PENDING:"交易日历待核实",ENTRY_UNKNOWN:"竞价成交待核验",EXIT_UNKNOWN:"退出待核验",HELD_BLOCKED:"暂不可卖，持仓顺延",NO_LOT:"不足一手",CASH:"现金",PENDING_T:"待买入",PENDING_ENTRY:"待买入",PENDING_BUY:"待买入",PENDING_EXIT:"待退出",OPEN:"持仓",CLOSED:"已平仓",SETTLED:"已结算",NO_FILL:"未买入",SKIPPED:"跳过",NO_CANDIDATE:"当日无该名次",MISSING_MARK:"估值待核实",UNRESOLVED:"待核验",OPEN_LIMIT_UP:"开盘涨停未买",T_OPEN_LIMIT_UP:"开盘涨停未买",OPEN_EVIDENCE_MISSING:"买入证据缺失",EXIT_EVIDENCE_MISSING:"退出证据缺失",BLOCKED:"资金或持仓占用",SKIP_OCCUPIED:"持仓占用"};
 function stateLabel(s){return stateName[s]||s||"待核实";}
-function selectRank(n,updateUrl=true){rank=n;
- if(updateUrl){const u=new URL(location.href);u.searchParams.set("rank",String(n));history.replaceState(null,"",u);}
- $("slot").value=String(n);$("month").value="";drawLedger();}
+function urlRank(){
+ const value=new URL(location.href).searchParams.get("rank");
+ return /^(?:[1-9]|10)$/.test(value||"")?Number(value):1;
+}
+function markRank(focus=false){
+ const strip=$("rankTabs"), active=$("rankTab"+rank);
+ for(const btn of strip.children){
+  const on=btn===active;btn.setAttribute("aria-selected",String(on));btn.tabIndex=on?0:-1;
+ }
+ $("rankPanel").setAttribute("aria-labelledby",active.id);
+ if(focus)active.focus({preventScroll:true});
+ const a=active.getBoundingClientRect(),box=strip.getBoundingClientRect();
+ if(a.left<box.left)strip.scrollLeft+=a.left-box.left-4;
+ else if(a.right>box.right)strip.scrollLeft+=a.right-box.right+4;
+}
+function selectRank(n,updateUrl=true,focus=false){
+ if(n!==rank){
+  rank=n;
+  if(updateUrl){const u=new URL(location.href);u.searchParams.set("rank",String(n));history.pushState(null,"",u);}
+  $("month").value="";drawLedger();
+ }
+ markRank(focus);
+}
+function initRankTabs(){
+ rank=urlRank();
+ const strip=$("rankTabs");
+ for(let n=1;n<=10;n++){
+  const b=el("button","盈"+n);b.type="button";b.id="rankTab"+n;
+  b.setAttribute("role","tab");b.setAttribute("aria-controls","rankPanel");b.onclick=()=>selectRank(n);
+  b.onkeydown=e=>{
+   let next;
+   if(e.key==="ArrowRight")next=n%10+1;else if(e.key==="ArrowLeft")next=(n+8)%10+1;
+   else if(e.key==="Home")next=1;else if(e.key==="End")next=10;else return;
+   e.preventDefault();selectRank(next,true,true);
+  };
+  strip.append(b);
+ }
+ markRank();
+ addEventListener("popstate",()=>selectRank(urlRank(),false,strip.contains(document.activeElement)));
+}
 function drawLedger(){
  const a=accounts.find(x=>x.rank===rank),hist=tab==="history";set("ledgerTitle","盈"+rank+" · 模拟账本");
  set("slotSummary",a?"每个账户独立记账 · 期初 "+fixed(a.initial_cash)+" 元 · 可用现金 "+fixed(a.cash)+" 元 · 状态 "+stateLabel(a.status):accountError||"该名次账本暂未取得。");
@@ -39,10 +76,7 @@ function navChart(rows){
 }
 async function init(){
  if(!overview){
-   const raw=new URL(location.href).searchParams.get("rank");
-   rank=/^(?:[1-9]|10)$/.test(raw||"")?Number(raw):1;
-   opts($("slot"),Array.from({length:10},(_,i)=>[String(i+1),"盈"+(i+1)]),String(rank));
-   $("slot").onchange=e=>selectRank(Number(e.target.value));
+   initRankTabs();
    $("historyTab").onclick=()=>{tab="history";$("month").value="";drawLedger();};
    $("tradeTab").onclick=()=>{tab="trades";$("month").value="";drawLedger();};$("month").onchange=drawLedger;
  }

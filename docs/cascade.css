@@ -71,3 +71,10 @@ a.acctLink:hover{text-decoration:underline}
  #rankTable th,#rankTable td{padding-inline:1px}
  #rankTable .rankBadge{min-width:1.3em;font-size:10px}
 }
+
+
+/* One row for the ten independent simulated accounts. */
+.rankTabs{display:flex;align-items:center;gap:4px;flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;padding:4px 8px;border-bottom:1px solid var(--line)}
+.rankTabs [role=tab]{flex:0 0 auto;min-height:28px;padding:2px 10px;white-space:nowrap;font-size:13px}
+.rankTabs [aria-selected=true]{border-color:var(--ink);background:var(--ink);color:#fff;font-weight:650}
+.rankTabs [role=tab]:focus-visible{outline-offset:-2px}
