@@ -1,0 +1,68 @@
+name: DC30 daily rankings and paper ledger
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'cascade/**'
+      - 'tests/test_cascade*.py'
+      - 'scripts/build_source_rank_panel.py'
+      - 'scripts/dclose_technicals.py'
+      - 'scripts/source_rank_outcome.py'
+      - 'src/dc30/exit_policy.py'
+      - '.github/workflows/cascade.yml'
+  schedule:
+    # Beijing 17:35 (status), 23:25 (after the upstream archive), and daily 07:40 recovery.
+    - cron: '35 9 * * 1-5'
+    - cron: '25 15 * * 1-5'
+    - cron: '40 23 * * *'
+permissions:
+  contents: write
+concurrency:
+  group: dc30-cascade-main
+  cancel-in-progress: false
+jobs:
+  rank:
+    if: github.repository == 'njedu2023-prog/DC30' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s tests -p 'test_cascade*.py'
+      - name: Read market source
+        uses: actions/checkout@v4
+        with:
+          repository: njedu2023-prog/a-share-top3-data
+          ref: main
+          path: upstream
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /data/raw/20??/????????/daily.csv
+            /data/raw/20??/????????/stk_limit.csv
+            /data/raw/20??/????????/stock_basic.csv
+            /data/raw/20??/????????/daily_basic.csv
+            /data/raw/20??/????????/limit_list_d.csv
+            /data/raw/20??/????????/minute/1min/*.csv
+      - name: Read independent minute evidence from the same repository
+        uses: actions/checkout@v4
+        with:
+          repository: njedu2023-prog/a-share-top3-data
+          ref: dc30-minute-archive
+          path: minute_archive
+          persist-credentials: false
+          sparse-checkout: data/dc30_exit_archive
+      - name: Score frozen weights and settle paper accounts
+        run: python -m cascade.daily --upstream upstream --archive minute_archive
+      - name: Publish derived JSON to DC30
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python -m cascade.publish
