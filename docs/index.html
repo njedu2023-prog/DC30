@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light"><meta name="theme-color" content="#172421">
-<title>DC30 · 每日首板名单</title><link rel="stylesheet" href="./cascade.css?v=compact1"><script defer src="./cascade.js?v=compact1"></script>
+<title>DC30 · 每日首板名单</title><link rel="stylesheet" href="./cascade.css?v=split1"><script defer src="./cascade-common.js?v=split1"></script><script defer src="./cascade.js?v=split1"></script>
 </head>
 <body>
 <a class="skip" href="#rankings">跳到晋级榜与盈利排序</a>
@@ -16,24 +16,18 @@
 <div id="transport" class="notice" role="status" hidden></div>
 <section class="summary" aria-label="数据状态与交易日"><div class="summaryCopy"><div class="titleRow"><h2 id="summaryTitle">正在读取当期榜单</h2><span class="badge" id="status">正在读取</span></div><p id="summaryNote">交易日期均按北京时间显示。</p></div>
 <div class="dates"><div><span><b>D</b> 信号日</span><strong id="D">—</strong></div><div><span><b>T</b> 竞价买入日</span><strong id="T">—</strong></div><div><span><b>T+1</b> 退出日</span><strong id="U">—</strong></div></div></section>
-<nav class="workspace" aria-label="页面区域"><a href="#rankings">名单与两项排序</a><a href="#accounts">盈利累计统计</a><a href="#promotionStats">晋级次日表现</a><a href="#ledger">模拟账本</a><a href="#method">模型与数据</a></nav>
+<nav class="workspace" aria-label="页面导航"><a href="#rankings">名单与两项排序</a><a href="./accounts.html">盈利累计统计</a><a href="#promotionStats">晋级次日表现</a><a href="./ledger.html">模拟账本</a><a href="#method">模型与数据</a></nav>
 <section id="rankings" aria-labelledby="rankingTitle"><div class="panel rankPanel">
 <div class="panelHead rankHead"><div class="titleRow"><h2 id="rankingTitle">1→2 · 首板双榜</h2><span id="rankDate"></span><small id="freezeTime" hidden></small></div><div class="counts"><span id="poolCount">名单待读取</span><span id="rowCount" role="status" hidden></span></div></div>
 <div class="toolbar rankTools"><div class="buttons" role="group" aria-label="排列方式"><button class="sort" id="byPromo" aria-pressed="true">按晋级排序</button><button class="sort" id="byProfit" aria-pressed="false">按盈利排序</button></div>
 <div class="filters"><label><input id="onlyTen" type="checkbox"> 只看前十</label><label class="sr" for="search">按名称或代码查找</label><input id="search" type="search" placeholder="股票名称或代码" autocomplete="off"></div></div>
 <div class="scroll" tabindex="0" aria-label="当日首板双榜"><table id="rankTable"><caption class="sr">完整首板晋级与盈利排序。盈利分表示模型预计的席位净收益，不是已实现收益。</caption><thead><tr>
-<th scope="col" class="codeCol">代码</th><th scope="col" class="nameCol">股票</th>
+<th scope="col" class="nameCol">代码 · 名称</th>
 <th scope="col" class="rankCol"><span class="deskText">晋级名次</span><span class="phoneText">晋级 · 概率</span></th><th scope="col" class="metricCol">晋级概率</th>
 <th scope="col" class="rankCol"><span class="deskText">盈利名次</span><span class="phoneText">盈利 · 评分</span></th><th scope="col" class="metricCol">盈利分 <small>预计净收益</small></th>
 <th scope="col" class="resultCol"><span class="deskText">T 日收盘晋级</span><span class="phoneText">T 日结果</span></th></tr></thead><tbody id="rankBody"></tbody></table></div>
 <div class="empty" id="rankEmpty" role="status">正在读取数据</div></div></section>
-<section id="accounts" class="panel"><div class="panelHead"><h2>盈1 至盈10 · 累计统计</h2><span class="chip" id="ledgerDate">待读取</span></div>
-<p class="help">仅盈利榜进入影子账本。每个名次以 10 万元独立起算，现金、已实现盈亏和净资产分别记录。累计统计以账本所示日期为准。</p>
-<div class="scroll" tabindex="0" aria-label="分名次累计统计"><table><thead><tr><th>盈利名次</th><th>期初资金</th><th>可用现金</th><th>累计已实现盈亏</th><th>账户净资产</th><th>累计收益率</th></tr></thead><tbody id="accountBody"></tbody></table></div><div id="accountsNote" class="empty" role="status">正在读取账本</div></section>
 <section id="promotionStats" class="panel"><div class="panelHead"><h2>晋级次日表现</h2><span class="chip" id="statsDate">正式前瞻样本</span></div><p class="help">只统计已核实的 T 日收盘结果。缺少结果的席位保留待核验。</p><div class="scroll" tabindex="0" aria-label="晋级次日表现"><table><thead><tr><th>晋级名次</th><th>入选次数</th><th>结果已核实</th><th>收盘封二板</th><th>晋级率</th></tr></thead><tbody id="statsBody"></tbody></table></div><div id="statsNote" class="empty" role="status">正在读取晋级结果</div></section>
-<section id="ledger" class="panel"><div class="panelHead"><div class="titleRow"><label for="slot">查看账户</label><select id="slot"></select><h2 id="ledgerTitle">模拟账本</h2></div><span class="chip">模拟资金</span></div>
-<p id="slotSummary" class="help">正在读取该名次账户</p><div class="toolbar"><div class="buttons" role="group" aria-label="账本明细"><button id="tradeTab" aria-pressed="true">逐笔记录</button><button id="historyTab" aria-pressed="false">净值历史</button></div><label class="period">月份 <select id="month"><option value="">全部月份</option></select></label></div>
-<div class="scroll" tabindex="0" aria-label="账本明细"><table><thead id="detailHead"></thead><tbody id="detailBody"></tbody></table></div><div class="empty" id="detailNote">尚无记录</div><div class="chart" id="navChart" hidden></div></section>
 <section id="method"><details class="panel" open><summary>模型、交易规则与数据来源</summary><div class="method">
 <div><h3>晋级与盈利如何衔接</h3><p>晋级层用直方图梯度提升和 Platt 校准预测次日封二板。盈利层把晋级概率、当日相对名次与量价特征交给岭回归，对全池估计扣费席位净收益。负分股票也保留名次。</p></div>
 <div><h3>如何结算</h3><p>D 收盘后排名，T 竞价模拟买入，T+1 从北京时间 13:01 起按可核实卖点退出。对应首根分钟线结束于 13:02。往返成本 0.45%，无法验证卖价时保持待结算。</p></div>

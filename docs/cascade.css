@@ -13,18 +13,18 @@ h1{font-size:17px}.summary{grid-template-columns:minmax(0,1fr) auto;margin:6px 0
 .workspace{padding:2px;gap:2px;margin-bottom:5px}.workspace a{padding:3px 8px}
 .panel{margin-bottom:7px}.panelHead,.toolbar{padding:4px 8px;gap:6px}.panelHead h2{font-size:14px}
 .help,.tableNote{padding:4px 8px}.panel summary{padding:6px 8px}
-th,td{padding:4px 8px;line-height:1.35}.acctLink{min-height:24px}.rankPanel .panelHead{background:#fff}
+th,td{padding:2px 8px;line-height:1.25}.acctLink{min-height:21px}.rankPanel .panelHead{background:#fff}
 .rankHead .titleRow{gap:9px;flex-wrap:wrap}.rankHead #rankDate,.rankHead .counts,.rankHead #freezeTime{font-size:12px;color:var(--muted)}
 .rankHead #rowCount{font-weight:650;color:var(--green)}.rankTools{background:#f8faf9}
 .rankTools button,.rankTools input[type=search]{min-height:26px;padding:2px 7px;font-size:12px}
 .rankTools .filters label{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}.rankTools input[type=checkbox]{margin:0}
-#rankTable{min-width:0}#rankTable th,#rankTable td{padding:3px 8px;height:25px;line-height:1.25}
-#rankTable th{height:27px}#rankTable th small{display:inline;font-size:10px;font-weight:500}
-#rankTable .codeCol,#rankTable .nameCol{text-align:left}#rankTable .rankCol{text-align:center}
-#rankTable .nameCol{width:22%}#rankTable .ticker{font-size:12px;color:var(--ink)}#rankTable .stock{display:inline;font-size:13px}
-.rankBadge{display:inline-block;vertical-align:baseline;min-width:2.15em;text-align:center;padding:0 4px;border:1px solid;border-radius:3px;font-size:12px;line-height:1.35;font-weight:650}
+#rankTable{min-width:0}#rankTable th,#rankTable td{padding:1px 8px;height:21px;line-height:1.15}
+#rankTable th{height:24px}#rankTable th small{display:inline;font-size:10px;font-weight:500}
+#rankTable .nameCol{text-align:left;white-space:nowrap}.ledgerStock{white-space:nowrap}#rankTable .rankCol{text-align:center}
+#rankTable .nameCol{width:22%}#rankTable .ticker{display:inline;font:12px/1.15 ui-monospace,monospace;color:var(--muted);margin-right:3px}#rankTable .stock{display:inline;font-size:13px}
+.rankBadge{display:inline-block;vertical-align:baseline;min-width:2.15em;text-align:center;padding:0 4px;border:1px solid;border-radius:3px;font-size:12px;line-height:1.16;font-weight:650}
 .promotionBadge{color:#225992;background:#edf5fe;border-color:#a2c5ea}.profitBadge{color:#8b4804;background:#fff3e2;border-color:#e7be87}
-#rankTable .unverified{color:var(--muted)}.phoneText,.phoneCode,.phoneMetric{display:none}
+#rankTable .unverified{color:var(--muted)}.phoneText,.phoneMetric{display:none}
 @media(max-width:740px){
  .head{min-height:42px;align-items:center;flex-wrap:nowrap;padding-block:4px}.head>div:first-child{display:block}.head p{display:none}
  .summary{grid-template-columns:minmax(0,1fr);gap:4px}.summaryCopy{display:flex;align-items:center;flex-wrap:wrap;gap:2px 8px}
@@ -34,12 +34,26 @@ th,td{padding:4px 8px;line-height:1.35}.acctLink{min-height:24px}.rankPanel .pan
  .rankHead .titleRow{gap:5px}.rankHead #freezeTime{font-size:11px}
 }
 @media(max-width:600px){
- #rankTable .codeCol,#rankTable .metricCol,#rankTable .deskText{display:none}
+ #rankTable .metricCol,#rankTable .deskText{display:none}
  #rankTable .phoneText,#rankTable .phoneMetric{display:inline}#rankTable .phoneMetric{margin-left:3px;font-size:11px}
- #rankTable .phoneCode{display:block;font:10px/1.1 ui-monospace,monospace;color:var(--muted)}#rankTable .stock{font-size:12px;line-height:1.15}
- #rankTable .rankBadge{min-width:1.65em;padding:0 2px;font-size:11px}#rankTable th,#rankTable td{padding:2px 4px}
+ #rankTable .ticker{font-size:10px;margin-right:0}#rankTable .stock{font-size:12px;line-height:1.15}
+ #rankTable .rankBadge{min-width:1.65em;padding:0 2px;font-size:11px}#rankTable th,#rankTable td{padding:1px 4px}#rankTable .nameCol{line-height:12px}
  #rankTable .nameCol{width:auto}.rankHead #freezeTime{display:none}
  .rankTools{gap:4px;padding:3px 5px}.rankTools .buttons,.rankTools .filters{gap:4px}
  .rankTools input[type=search]{width:clamp(68px,19vw,104px)}.rankTools button{padding-inline:5px}
  .dates span,.dates strong{display:block}.dates strong{font-size:12px}
+}
+
+.paperPage{padding-top:6px}
+.backHome{color:white;font-size:13px;padding:5px 8px;text-decoration:none}
+.backHome:hover{text-decoration:underline}
+.paperPage tbody td{padding-block:1px}.paperPage tbody tr{height:23px}
+a.acctLink{display:inline-flex;align-items:center;justify-content:center;padding:1px 7px;border:1px solid transparent;border-radius:4px;text-decoration:none}
+a.acctLink:hover{text-decoration:underline}
+
+@media(pointer:coarse){a.acctLink{min-height:24px}}
+@media(max-width:360px){
+ #rankTable td,#rankTable th{padding-inline:2px}
+ #rankTable .phoneMetric{margin-left:1px}
+ #rankTable .rankBadge{min-width:1.4em;padding-inline:1px}
 }

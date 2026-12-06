@@ -1,0 +1,58 @@
+/* Account overview and per-rank paper ledger share one validated ledger snapshot. */
+"use strict";
+(()=>{
+const {$,el,set,date,num,fixed,pct,direction,cell,msg,opts,order,read}=window.DC30View;
+const overview=document.body.dataset.page==="accounts";
+let accounts=[],accountError="",tab="trades",rank=1;
+function drawAccounts(){
+ const body=$("accountBody");body.replaceChildren();for(const a of accounts){const tr=el("tr");const bt=el("a","盈"+a.rank);bt.className="acctLink";bt.href="./ledger.html?rank="+a.rank;bt.setAttribute("aria-label","打开盈"+a.rank+"的模拟账本");cell(tr).append(bt);cell(tr,fixed(a.initial_cash));cell(tr,fixed(a.cash));direction(cell(tr,fixed(a.realized_pnl)),a.realized_pnl);cell(tr,fixed(a.nav));direction(cell(tr,num(a.return_pct)?pct(a.return_pct/100,true):"待核实"),a.return_pct);body.append(tr);}
+ msg("accountsNote",accounts.length?"":accountError||"暂无已发布账户。");
+}
+const stateName={SKIPPED_OCCUPIED:"已有持仓，本席跳过",PRIOR_EVIDENCE_MISSING:"前序交易待核验",CALENDAR_PENDING:"交易日历待核实",ENTRY_UNKNOWN:"竞价成交待核验",EXIT_UNKNOWN:"退出待核验",HELD_BLOCKED:"暂不可卖，持仓顺延",NO_LOT:"不足一手",CASH:"现金",PENDING_T:"待买入",PENDING_ENTRY:"待买入",PENDING_BUY:"待买入",PENDING_EXIT:"待退出",OPEN:"持仓",CLOSED:"已平仓",SETTLED:"已结算",NO_FILL:"未买入",SKIPPED:"跳过",NO_CANDIDATE:"当日无该名次",MISSING_MARK:"估值待核实",UNRESOLVED:"待核验",OPEN_LIMIT_UP:"开盘涨停未买",T_OPEN_LIMIT_UP:"开盘涨停未买",OPEN_EVIDENCE_MISSING:"买入证据缺失",EXIT_EVIDENCE_MISSING:"退出证据缺失",BLOCKED:"资金或持仓占用",SKIP_OCCUPIED:"持仓占用"};
+function stateLabel(s){return stateName[s]||s||"待核实";}
+function selectRank(n,updateUrl=true){rank=n;
+ if(updateUrl){const u=new URL(location.href);u.searchParams.set("rank",String(n));history.replaceState(null,"",u);}
+ $("slot").value=String(n);$("month").value="";drawLedger();}
+function drawLedger(){
+ const a=accounts.find(x=>x.rank===rank),hist=tab==="history";set("ledgerTitle","盈"+rank+" · 模拟账本");
+ set("slotSummary",a?"每个账户独立记账 · 期初 "+fixed(a.initial_cash)+" 元 · 可用现金 "+fixed(a.cash)+" 元 · 状态 "+stateLabel(a.status):accountError||"该名次账本暂未取得。");
+ $("tradeTab").setAttribute("aria-pressed",String(!hist));$("historyTab").setAttribute("aria-pressed",String(hist));
+ const items=Array.isArray(a?.[tab])?a[tab].slice().sort((x,y)=>order(y.date||y.D,x.date||x.D)):[];
+ const getMonth=x=>String(x.date||x.D||"").slice(0,6), available=[...new Set(items.map(getMonth).filter(m=>/^\d{6}$/.test(m)))].sort().reverse(), present=$("month").value;
+ opts($("month"),[["","全部月份"],...available.map(v=>[v,v.slice(0,4)+"-"+v.slice(4)])],available.includes(present)?present:"");
+ const rows=items.filter(x=>!$("month").value||getMonth(x)===$("month").value);
+ const trh=el("tr");for(const h of hist?["日期","可用现金","已实现盈亏","净资产","状态"]:["D 信号日","代码 · 名称","状态","T 竞价日","计划退出日","数量（股）","买入价","实际卖出时间","卖出价","净盈亏（元）","净收益"]){trh.append(el("th",h));}$("detailHead").replaceChildren(trh);
+ const tb=$("detailBody");tb.replaceChildren();for(const t of rows){const tr=el("tr");
+  if(hist){cell(tr,date(t.date));cell(tr,fixed(t.cash));direction(cell(tr,fixed(t.realized_pnl)),t.realized_pnl);cell(tr,fixed(t.nav));cell(tr,stateLabel(t.status));}
+  else{cell(tr,date(t.D));cell(tr,[t.code,t.name].filter(Boolean).join(" ")||"—").className="ledgerStock";cell(tr,stateLabel(t.status));cell(tr,date(t.T));cell(tr,date(t.U));cell(tr,num(t.qty)?String(t.qty):"—");cell(tr,num(t.buy_price)?fixed(t.buy_price):"—");cell(tr,t.sell_date?[date(t.sell_date),t.sell_time].filter(Boolean).join(" "):"—");cell(tr,num(t.sell_price)?fixed(t.sell_price):"—");direction(cell(tr,fixed(t.pnl)),t.pnl);direction(cell(tr,pct(t.net_return,true)),t.net_return);}
+ tb.append(tr);}navChart(hist?rows.slice().reverse():[]);msg("detailNote",rows.length?"":accountError||"该名次在当前范围内暂无"+(hist?"已发布的净值历史。":"交易记录。"));
+}
+function navChart(rows){
+ const host=$("navChart");const vals=rows.filter(r=>num(r.nav));host.replaceChildren();host.hidden=vals.length<2;if(host.hidden)return;
+ const svg=(tag,attrs={})=>{const s=document.createElementNS("http://www.w3.org/2000/svg",tag);for(const [k,v] of Object.entries(attrs))s.setAttribute(k,String(v));return s;};
+ const lo=Math.min(...vals.map(r=>r.nav)),hi=Math.max(...vals.map(r=>r.nav)),range=hi-lo;
+ const chart=svg("svg",{viewBox:"0 0 610 115",role:"img","aria-label":"盈"+rank+"账户净资产变化，从"+date(rows[0].date)+"至"+date(rows.at(-1).date)});
+ const y=v=>range?80-65*(v-lo)/range:48,x=i=>8+i*594/Math.max(1,rows.length-1); const path=[];let connected=false;
+ for(let i=0;i<rows.length;i++){const v=rows[i].nav;if(!num(v)){connected=false;continue;}path.push((connected?"L":"M")+x(i)+" "+y(v));connected=true;chart.append(svg("circle",{cx:x(i),cy:y(v),r:1.3,fill:"#116b5a"}));}
+ chart.append(svg("path",{d:path.join(" "),fill:"none",stroke:"#116b5a","stroke-width":2}));
+ const title=el("strong","盈"+rank+" · 净资产");const desc=el("p",date(rows[0].date)+" 至 "+date(rows.at(-1).date)+" · 最低 "+fixed(lo)+" 元 · 最高 "+fixed(hi)+" 元，估值未知处留空。");host.append(title,chart,desc);
+}
+async function init(){
+ if(!overview){
+   const raw=new URL(location.href).searchParams.get("rank");
+   rank=/^(?:[1-9]|10)$/.test(raw||"")?Number(raw):1;
+   opts($("slot"),Array.from({length:10},(_,i)=>[String(i+1),"盈"+(i+1)]),String(rank));
+   $("slot").onchange=e=>selectRank(Number(e.target.value));
+   $("historyTab").onclick=()=>{tab="history";$("month").value="";drawLedger();};
+   $("tradeTab").onclick=()=>{tab="trades";$("month").value="";drawLedger();};$("month").onchange=drawLedger;
+ }
+ try{
+  const {data:v}=await read("ledger.json");
+  const ac=Array.isArray(v?.accounts)?v.accounts.slice().sort((a,b)=>a.rank-b.rank):[];
+  if(ac.length!==10||!ac.every((r,i)=>r?.rank===i+1))throw Error("账户名次不完整");
+  accounts=ac;set("ledgerDate","截至 "+date(v.as_of));
+ } catch(e){accounts=[];accountError="暂不能核验模拟账本，请稍后刷新。";set("ledgerDate","待核验");}
+ if(overview)drawAccounts();else drawLedger();
+}
+init();
+})();
