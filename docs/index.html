@@ -3,29 +3,29 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light"><meta name="theme-color" content="#172421">
-<title>DC30 · 每日首板名单</title><link rel="stylesheet" href="./cascade.css?v=exit1"><script defer src="./cascade-common.js?v=split1"></script><script defer src="./cascade.js?v=exit1"></script>
+<title>DC30 · 每日首板名单</title><link rel="stylesheet" href="./home.css?v=dc20-1"><script defer src="./cascade-common.js?v=split1"></script><script defer src="./cascade.js?v=dc20-1"></script>
 </head>
-<body>
+<body class="compact-dashboard">
 <a class="skip" href="#rankings">跳到晋级榜与盈利排序</a>
-<header><div class="wrap head"><div><h1>DC30 · 每日首板名单</h1><p id="headDates">D 日收盘研究 · 沪深主板一进二</p></div>
+<header class="topbar"><div class="wrap head"><div class="brand"><h1>DC30 · 每日首板名单</h1><p id="headDates">D 日收盘研究 · 沪深主板一进二</p></div>
 <nav class="dateNav" aria-label="名单日期"><button id="prev" aria-label="上一份名单" title="上一份名单" disabled>←</button>
-<label class="sr" for="datePicker">历史名单</label><select id="datePicker" disabled><option>读取日期</option></select>
 <button id="refresh" aria-label="刷新到最新名单" title="刷新到最新名单">↻</button><button id="next" aria-label="下一份名单" title="下一份名单" disabled>→</button></nav></div></header>
 <main class="wrap">
 <noscript><p class="notice">请启用 JavaScript 以切换榜单和查看账本。也可直接打开<a href="./data/latest.json">最新排名数据</a>。</p></noscript>
 <div id="transport" class="notice" role="status" hidden></div>
-<section class="summary" aria-label="数据状态与交易日"><div class="summaryCopy"><div class="titleRow"><h2 id="summaryTitle">正在读取当期榜单</h2><span class="badge" id="status">正在读取</span></div><p id="summaryNote">交易日期均按北京时间显示。</p></div>
-<div class="dates"><div><span><b>D</b> 信号日</span><strong id="D">—</strong></div><div><span><b>T</b> 竞价买入日</span><strong id="T">—</strong></div><div><span><b>T+1</b> 退出日</span><strong id="U">—</strong></div></div></section>
-<nav class="workspace" aria-label="页面导航"><a href="#rankings">名单与两项排序</a><a href="./accounts.html">盈利累计统计</a><a href="#promotionStats">晋级次日表现</a><a href="./ledger.html">模拟账本</a><a href="#method">模型与数据</a><a href="./outputs/decision/profit_research/">盈利模型研究台 ↗</a></nav>
+<section class="summary" aria-label="数据状态与交易日"><div class="summaryCopy"><div class="titleRow"><h2 id="summaryTitle">正在读取当期榜单</h2></div><p id="summaryNote">交易日期均按北京时间显示。</p></div>
+<div class="dates"><div class="chooseDate" title="选择历史名单"><span><b>D</b> 信号日</span><strong id="D">—</strong><label for="datePicker" class="sr">历史名单</label><select id="datePicker" disabled><option>读取日期</option></select></div><div><span><b>T</b> 竞价买入日</span><strong id="T">—</strong></div><div><span><b>T+1</b> 退出日</span><strong id="U">—</strong></div></div></section>
+<nav class="workspace" aria-label="页面导航"><a href="#rankings">名单与两项排序</a><a href="./accounts.html">盈利累计统计</a><a href="#promotionStats">晋级次日表现</a><a href="./ledger.html">模拟账本 ↗</a><a href="#method">模型与数据</a><a href="./outputs/decision/profit_research/">盈利模型研究台 ↗</a></nav>
 <section id="rankings" aria-labelledby="rankingTitle"><div class="panel rankPanel">
-<div class="panelHead rankHead"><div class="titleRow"><h2 id="rankingTitle">1→2 · 首板双榜</h2><span id="rankDate"></span><small id="freezeTime" hidden></small></div><div class="counts"><span id="poolCount">名单待读取</span><span id="rowCount" role="status" hidden></span></div></div>
+<div class="panelHead rankHead"><div class="titleRow"><h2 id="rankingTitle">1→2 · 首板双榜</h2><span id="rankDate"></span><small id="freezeTime" hidden></small></div></div>
 <div class="toolbar rankTools"><div class="buttons" role="group" aria-label="排列方式"><button class="sort" id="byProfit" aria-pressed="true">按盈利排序</button><button class="sort" id="byPromo" aria-pressed="false">按晋级排序</button></div>
-<div class="filters"><label><input id="onlyTen" type="checkbox"> 只看前十</label><label class="sr" for="search">按名称或代码查找</label><input id="search" type="search" placeholder="股票名称或代码" autocomplete="off"></div></div>
+<div class="filters"><span class="badge" id="status" role="status">正在读取</span><button id="downloadRows" type="button" title="下载当前显示的榜单" disabled>下载 CSV</button></div></div>
 <div class="scroll" tabindex="0" aria-label="当日首板双榜"><table id="rankTable"><caption class="sr">完整首板晋级与盈利排序。盈利分表示模型预计的席位净收益，不是已实现收益。</caption><thead><tr>
-<th scope="col" class="nameCol">代码 · 名称</th>
+<th scope="col" class="codeCol">代码</th><th scope="col" class="nameCol"><span class="deskText">股票</span><span class="phoneText">代码 · 名称</span></th>
 <th scope="col" class="rankCol"><span class="deskText">盈利名次</span><span class="phoneText">盈 · 分</span></th><th scope="col" class="metricCol">盈利分 <small>预计净收益</small></th>
 <th scope="col" class="rankCol"><span class="deskText">晋级名次</span><span class="phoneText">晋 · 率</span></th><th scope="col" class="metricCol">晋级概率</th>
-<th scope="col" class="resultCol"><span class="deskText">T 日收盘晋级</span><span class="phoneText">T结果</span></th><th scope="col" class="exitCol" title="T+1 退出收益率（到期），扣除往返成本"><span class="deskText">T+1 退出收益率（到期）</span><span class="phoneText">T+1收益</span></th></tr></thead><tbody id="rankBody"></tbody></table></div>
+<th scope="col" class="resultCol"><span class="deskText">T 日收盘晋级</span><span class="phoneText">T结果</span></th><th scope="col" class="exitCol" title="T+1 退出收益率，扣除往返成本"><span class="deskText">T+1 退出收益率</span><span class="phoneText">T+1收益</span></th></tr></thead><tbody id="rankBody"></tbody></table></div>
+<button type="button" id="toggleAll" class="expandRows" aria-expanded="false" aria-controls="rankBody" hidden>展开全部</button>
 <p id="exitNote" class="tableNote" hidden></p>
 <div class="empty" id="rankEmpty" role="status">正在读取数据</div></div></section>
 <section id="promotionStats" class="panel"><div class="panelHead"><h2>晋级次日表现</h2><span class="chip" id="statsDate">正式前瞻样本</span></div><p class="help">只统计已核实的 T 日收盘结果。缺少结果的席位保留待核验。</p><div class="scroll" tabindex="0" aria-label="晋级次日表现"><table><thead><tr><th>晋级名次</th><th>入选次数</th><th>结果已核实</th><th>收盘封二板</th><th>晋级率</th></tr></thead><tbody id="statsBody"></tbody></table></div><div id="statsNote" class="empty" role="status">正在读取晋级结果</div></section>

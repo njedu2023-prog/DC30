@@ -2,7 +2,7 @@
 "use strict";
 (()=>{
 const {$,el,set,visible,datere,date,num,pct,direction,cell,msg,opts,read}=window.DC30View;
-let day=null,dates=[],latestD=null,sort="profit",stats=null,requestId=0,exitBook=null,exitMode="loading";
+let day=null,dates=[],latestD=null,sort="profit",stats=null,requestId=0,exitBook=null,exitMode="loading",expanded=false;
 function legacy(){
  const u=new URL(location.href), key=u.hash;
  const file=key==="#accounts"?"accounts.html":key==="#ledger"||(!key&&u.searchParams.get("view")==="paper-account")?"ledger.html":null;
@@ -51,21 +51,47 @@ async function loadExits(ranked,id){
  if(!ranked.rows.length)return;
  try{const {data,base}=await read("exits/"+ranked.D+".json");if(id!==requestId)return;
   exitBook=checkedExits(data,ranked);exitMode="ready";$("exitSource").href=base;visible("exitSource",true);
-  if(!ranked.T&&exitBook.T)set("T",date(exitBook.T));if(!ranked.U&&exitBook.U)set("U",date(exitBook.U));
+  updateDates(ranked.D);
  }catch{if(id!==requestId)return;exitBook=null;exitMode="missing";}
  drawRank();
 }
-function exitCell(tr,code){
+function resultFor(code){
  const r=exitBook?.byCode.get(code),value=r?.status==="SETTLED"?r.net_return:null;
- const td=cell(tr,num(value)?pct(value,true):r?exitLabels[r.status]:exitMode==="loading"?"读取中":"待核验");
- if(num(value))direction(td,value);else td.className="unverified";td.classList.add("exitCol");
- if(exitBook){td.title="到期日 "+date(exitBook.U)+" · 计划退出 "+(exitBook.exit_clock||"待核实")+" · 数据截至 "+date(exitBook.as_of);}
+ return {value,label:num(value)?pct(value,true):r?exitLabels[r.status]:exitMode==="loading"?"读取中":"待核验",
+  tone:r?.status==="NO_FILL"?"neutral":r?.status==="PENDING"||r?.status==="DEFERRED"?"pending":"missing"};
+}
+function truth(label,tone){const tag=el("span",label);tag.className="truthBadge "+tone;return tag;}
+function exitCell(tr,code){
+ const {value,label,tone}=resultFor(code),td=cell(tr);
+ if(num(value)){td.textContent=label;direction(td,value);}else td.append(truth(label,tone));
+ td.classList.add("exitCol");
+ if(exitBook)td.title="到期日 "+date(exitBook.U)+" · 计划退出 "+(exitBook.exit_clock||"待核实")+" · 数据截至 "+date(exitBook.as_of);
+}
+function visibleRows(){
+ const key=sort+"_rank",sorted=(day?.rows||[]).slice().sort((a,b)=>a[key]-b[key]);
+ return expanded?sorted:sorted.slice(0,10);
+}
+const observedResults=()=>new Map((stats?.daily?.find(s=>s.D===day?.D)?.observations||[]).map(r=>[r.code,r.promoted]));
+const promotionLabel=observed=>observed===true?"已封二板":observed===false?"未封二板":"待核验";
+function downloadRows(){
+ const rows=visibleRows();if(!day||!rows.length)return;
+ const headers=["D 信号日","T 竞价买入日","T+1 退出日","代码","名称","盈利名次","盈利分（预计净收益）","晋级名次","晋级概率","T 日收盘晋级","T+1 退出收益率","退出状态","到期数据截至"];
+ const observed=observedResults();
+ // Numeric percentages are produced from verified numbers; text cells cannot become spreadsheet formulas.
+ const safeText=v=>{const x=String(v??"");return /^[\s]*[=+@-]/.test(x)?"'"+x:x;};
+ const lines=[headers,...rows.map(r=>{
+  const {value,label}=resultFor(r.code);
+  return [date(day.D),date(day.T||exitBook?.T),date(day.U||exitBook?.U),safeText(r.code),safeText(r.name),r.profit_rank,pct(r.profit_score),r.promotion_rank,pct(r.promotion_probability),promotionLabel(observed.get(r.code)),num(value)?pct(value):"",num(value)?"已核验":label,exitBook?date(exitBook.as_of):""];
+ })];
+ const csv=lines.map(fields=>fields.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(",")).join("\r\n");
+ const url=URL.createObjectURL(new Blob(["\uFEFF",csv,"\r\n"],{type:"text/csv;charset=utf-8"})),a=el("a");
+ a.href=url;a.download="DC30-"+day.D+"-"+(sort==="profit"?"盈利":"晋级")+"-"+rows.length+"只.csv";
+ document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 function drawRank(){
- const body=$("rankBody");body.replaceChildren(); const rows=day?.rows||[];const field=sort+"_rank";
+ const body=$("rankBody");body.replaceChildren(); const rows=day?.rows||[],lst=visibleRows();
  $("byPromo").setAttribute("aria-pressed",String(sort==="promotion"));$("byProfit").setAttribute("aria-pressed",String(sort==="profit"));
- const term=$("search").value.trim().toLowerCase(),lst=rows.filter(r=>(!$("onlyTen").checked||r[field]<=10)&&(!term||((r.name||"")+" "+r.code).toLowerCase().includes(term))).sort((a,b)=>a[field]-b[field]);
- const observed=new Map((stats?.daily?.find(s=>s.D===day?.D)?.observations||[]).map(r=>[r.code,r.promoted]));
+ const observed=observedResults();
  function badge(tr,n,kind,prefix,value,sign){
   const td=cell(tr);td.className="rankCol";
   const tag=el("span",String(n));tag.className="rankBadge "+kind;
@@ -73,35 +99,51 @@ function drawRank(){
   const score=el("span",pct(value,sign));if(sign)direction(score,value);score.classList.add("phoneMetric");td.append(score);
  }
  for(const r of lst){
-  const tr=el("tr"),stock=cell(tr);stock.className="nameCol";
-  const code=el("span",r.code),name=el("span",r.name||"名称未提供");
-  code.className="ticker";name.className="stock";stock.append(code," ",name);
+  const tr=el("tr"),codeCell=cell(tr),code=el("span",r.code),stock=cell(tr);
+  codeCell.className="codeCol";code.className="ticker";codeCell.append(code);
+  stock.className="nameCol";
+  const inline=el("span",r.code),name=el("span",r.name||"名称未提供"),tags=el("span");
+  inline.className="inlineCode";name.className="stock";tags.className="stockTags";tags.setAttribute("aria-hidden","true");
+  for(const [prefix,n,limit,cls] of [["盈",r.profit_rank,2,"profitBadge"],["晋",r.promotion_rank,3,"promotionBadge"]]){
+   if(n<=limit){const mark=el("span",prefix+n);mark.className="rankBadge "+cls;tags.append(mark);}
+  }
+  stock.append(inline," ",name,tags);
   badge(tr,r.profit_rank,"profitBadge","盈利",r.profit_score,true);
   const value=cell(tr,pct(r.profit_score,true));direction(value,r.profit_score);value.classList.add("metricCol");
   badge(tr,r.promotion_rank,"promotionBadge","晋级",r.promotion_probability,false);
   cell(tr,pct(r.promotion_probability)).className="metricCol";
-  const obs=observed.get(r.code),result=cell(tr,obs===true?"已封二板":obs===false?"未封二板":"待核验");result.className="resultCol"+(obs==null?" unverified":"");exitCell(tr,r.code);body.append(tr);
+  const obs=observed.get(r.code),result=cell(tr);result.className="resultCol";result.append(truth(promotionLabel(obs),obs==null?"pending":obs?"final":"neutral"));exitCell(tr,r.code);body.append(tr);
  }
  if(rows.length){
   const basis="全池按 T 日竞价模拟买入，T+1 到期退出，已扣 0.45% 往返成本。";
   const t=exitBook?basis+" 到期数据截至 "+date(exitBook.as_of)+"。":exitMode==="missing"?"该日退出数据暂不可核验。":null;
   msg("exitNote",t);
  }else msg("exitNote","");
- const filtered=rows.length>0&&($("onlyTen").checked||Boolean(term));
- set("rowCount",filtered?" · 显示 "+lst.length+" 只":"");visible("rowCount",filtered);
+ const more=rows.length>10;
+ visible("toggleAll",more);$("toggleAll").setAttribute("aria-expanded",String(more&&expanded));$("toggleAll").setAttribute("aria-controls","rankBody");
+ set("toggleAll",expanded?"收起，仅看前 10":"展开全部（共 "+rows.length+" 只）");$("downloadRows").disabled=!lst.length;
  visible("rankTable",!!lst.length);
- msg("rankEmpty",lst.length?"":rows.length?"没有符合当前筛选条件的股票。":day?.status==="EMPTY"?"上游已确认，当日合格首板为 0 只。":day?.status==="DATA_PENDING"?"本交易日上游数据尚未齐备，暂无可核验名单。":day?.status==="BACKTEST"?"该历史回放未列出候选。":"暂无可核验榜单。");
+ msg("rankEmpty",lst.length?"":day?.status==="EMPTY"?"上游已确认，当日合格首板为 0 只。":day?.status==="DATA_PENDING"?"本交易日上游数据尚未齐备，暂无可核验名单。":day?.status==="BACKTEST"?"该历史回放未列出候选。":"暂无可核验榜单。");
 }
+function updateDates(curr){
+ const t=day?.T||exitBook?.T,u=day?.U||exitBook?.U;
+ set("D",date(curr));set("T",date(t));set("U",date(u));
+ set("headDates","D "+date(curr)+" · T "+date(t)+" · T+1 "+date(u));
+}
+const beijingFormatter=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Shanghai",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"});
+function beijingMinute(stamp){
+ const d=Object.fromEntries(beijingFormatter.formatToParts(stamp).map(p=>[p.type,p.value]));
+ return d.year+"-"+d.month+"-"+d.day+" "+d.hour+":"+d.minute;
+}
+function summaryState(value){document.querySelector(".summary").dataset.state=value;}
 function paint(d=null){
- const curr=day?.D||d;set("D",date(curr));set("T",date(day?.T));set("U",date(day?.U));set("rankDate","D 日 "+date(curr));
+ const curr=day?.D||d;updateDates(curr);set("rankDate","D 日 "+date(curr));
  const stamp=day?.frozen_at&&new Date(day.frozen_at);
  const showStamp=stamp instanceof Date&&Number.isFinite(stamp.getTime())&&day.status==="READY";
- set("freezeTime",showStamp?"冻结 "+new Intl.DateTimeFormat("sv-SE",{timeZone:"Asia/Shanghai",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(stamp).replaceAll("−","-"):"");
- visible("freezeTime",showStamp);
- set("headDates","D 日收盘研究 · 沪深主板一进二");
+ set("freezeTime",showStamp?"冻结 "+beijingMinute(stamp):"");visible("freezeTime",showStamp);
+ summaryState(({READY:"normal",EMPTY:"normal",BACKTEST:"warn",DATA_PENDING:"pending"})[day?.status]||"pending");
  const label={READY:"正式前瞻",BACKTEST:"历史回放",EMPTY:"已确认空池",DATA_PENDING:"上游待齐"}[day?.status]||"未取得数据";
  set("status",label);$("status").className="badge"+(day?.status==="READY"||day?.status==="EMPTY"?"":" warn");
- set("poolCount",day&&day.status!=="DATA_PENDING"?day.rows.length+" 只首板":"数量待核实");
  set("summaryTitle",day?{READY:"晋级榜与盈利排序已生成",EMPTY:"当日无合格首板",DATA_PENDING:"当日数据待核实",BACKTEST:"历史研究回放 · 全首板名单"}[day.status]:"尚未取得当日榜单");
  set("summaryNote",[day?.note||"",day?.status==="BACKTEST"?"回放不计入正式影子账户。":""].filter(Boolean).join(" ")||"每个名次对应当日排序。盈亏按账本实际结算状态显示。");
  const prov=$("provenance");prov.replaceChildren(el("span","模型 "+(day?.model_version||"待核实")+" · "));
@@ -109,10 +151,10 @@ function paint(d=null){
  if(day?.as_of)prov.append(el("span"," · 数据截至 "+day.as_of));nav(curr);drawRank();
 }
 async function loadDay(d,wantLatest){
- const id=++requestId;day=null;exitBook=null;exitMode="loading";visible("exitSource",false);$("exitSource").removeAttribute("href");paint(d);$("daySource").removeAttribute("href");set("summaryTitle","正在读取榜单");msg("rankEmpty","正在读取榜单…");
- if(d&&!datere.test(d)){set("summaryTitle","无效的历史日期");msg("rankEmpty","请选择历史日期或刷新最新名单。");return;}
+ const id=++requestId;expanded=false;day=null;exitBook=null;exitMode="loading";visible("exitSource",false);$("exitSource").removeAttribute("href");paint(d);$("daySource").removeAttribute("href");set("summaryTitle","正在读取榜单");msg("rankEmpty","正在读取榜单…");
+ if(d&&!datere.test(d)){summaryState("failure");set("summaryTitle","无效的历史日期");msg("rankEmpty","请选择历史日期或刷新最新名单。");return;}
  try{const out=await read(wantLatest||!d?"latest.json":"days/"+d+".json");if(id!==requestId)return;const x=validDay(out.data,d||null);day=x;if(wantLatest||!d)latestD=x.D;$("daySource").href=out.base;paint(d);void loadExits(x,id);}
- catch(e){if(id!==requestId)return;day=null;paint(d);set("summaryTitle","榜单读取或校验失败");msg("rankEmpty",(e.message||"读取失败")+"。请稍后刷新，当前未显示其他日期的名单。");}
+ catch(e){if(id!==requestId)return;day=null;paint(d);summaryState("failure");set("summaryTitle","榜单读取或校验失败");msg("rankEmpty",(e.message||"读取失败")+"。请稍后刷新，当前未显示其他日期的名单。");}
 }
 function renderPromotion(s){
  $("statsBody").replaceChildren();const a=Array.isArray(s?.by_rank)?s.by_rank:[];set("statsDate",s?.as_of?"截至 "+date(s.as_of):"正式前瞻样本");
@@ -126,7 +168,9 @@ async function loadSupplement(){
  stats=s.status==="fulfilled"?s.value.data:null;renderPromotion(stats);if(day)drawRank();
 }
 $("datePicker").onchange=e=>navigate(e.target.value);$("refresh").onclick=()=>{dates=[];latestD=null;msg("transport","");navigate("",true);loadSupplement();};
-$("byPromo").onclick=()=>{sort="promotion";drawRank();};$("byProfit").onclick=()=>{sort="profit";drawRank();};$("onlyTen").onchange=drawRank;$("search").oninput=drawRank;
+function selectSort(next){if(sort!==next)expanded=false;sort=next;drawRank();}
+$("byPromo").onclick=()=>selectSort("promotion");$("byProfit").onclick=()=>selectSort("profit");
+$("toggleAll").onclick=()=>{expanded=!expanded;drawRank();};$("downloadRows").onclick=downloadRows;
 function highlight(){
  const hash=location.hash||"#rankings";
  document.querySelectorAll(".workspace a").forEach(a=>{const active=a.pathname===location.pathname&&a.hash===hash;a.classList.toggle("active",active);if(active)a.setAttribute("aria-current","location");else a.removeAttribute("aria-current");});

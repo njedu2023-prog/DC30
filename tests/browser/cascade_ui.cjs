@@ -16,6 +16,22 @@ const exitReport=(cohort,settled)=>({D:cohort.D,T:cohort.T,U:cohort.U,as_of:"202
  }).reverse()});
 data["exits/"+day.D+".json"]=exitReport(day,false);
 data["exits/"+historyDay.D+".json"]=exitReport(historyDay,true);
+async function waitForRows(page, expected) {
+  await page.waitForFunction(n => document.querySelectorAll("#rankBody tr").length === n, expected);
+}
+
+async function showFullPool(page, count) {
+  const more = page.locator("#toggleAll");
+  if (count > 10) {
+    await more.waitFor();
+    if (await more.getAttribute("aria-expanded") === "false") await more.click();
+    assert.equal(await more.getAttribute("aria-expanded"), "true");
+  }
+  await waitForRows(page, count);
+}
+
+const tickerOf = row => row.locator(".ticker:visible, .inlineCode:visible").first().innerText();
+
 // Match an outcome to its ticker, never its position in either ranking.
 async function lastCell(page,code,expected){
  const c=page.locator("#rankBody tr").filter({has:page.getByText(code,{exact:true})}).locator("td").last();
@@ -26,20 +42,27 @@ async function verifyExitColumn(page){
  const byCode=i=>historyDay.rows[i-1].code;
  const h=page.locator("#rankTable thead th").last();
  assert.ok(await h.isVisible());assert.match(await h.innerText(),/T\+1/);
+ await showFullPool(page, day.rows.length);
  await lastCell(page,byCode(1),/^未到期$/);
  await page.locator("#datePicker").selectOption(historyDay.D);
+ await waitForRows(page, 10);
+ await showFullPool(page, historyDay.rows.length);
  await lastCell(page,byCode(1),/^\+2\.55%$/);
  assert.equal(await page.locator("#rankBody tr td.exitCol:last-child").count(),historyDay.rows.length);
  for(const [i,expected] of [[2,/^未成交$/],[3,/^到期受限$/],[4,/^买入待核$/],[5,/^退出待核$/],[6,/^日期待核$/],[7,/^-1\.45%$/],[8,/^\+?0\.00%$/]])
    await lastCell(page,byCode(i),expected);
  await page.locator("#byPromo").click();
- assert.equal(await page.locator("#rankBody tr").first().locator(".ticker").innerText(),byCode(1));
+ assert.equal(await tickerOf(page.locator("#rankBody tr").first()),byCode(1));
  assert.match(await page.locator("#rankBody tr").first().locator("td").last().innerText(),/^\+2\.55%$/);
- await page.locator("#byProfit").click();assert.equal(await page.locator("#rankBody tr").last().locator(".ticker").innerText(),byCode(1));
+ await page.locator("#byProfit").click();
+ await waitForRows(page,10);
+ await showFullPool(page,historyDay.rows.length);
+ assert.equal(await tickerOf(page.locator("#rankBody tr").last()),byCode(1));
  await lastCell(page,byCode(1),/^\+2\.55%$/);
  await page.locator("#datePicker").selectOption("20261203"); // deliberately missing exits file
+ await showFullPool(page,day.rows.length);
  await lastCell(page,byCode(1),/^待核验$/);
- await page.locator("#datePicker").selectOption(day.D);await lastCell(page,byCode(1),/^未到期$/);
+ await page.locator("#datePicker").selectOption(day.D);await showFullPool(page,day.rows.length);await lastCell(page,byCode(1),/^未到期$/);
 }
 // Hold the old report until the trader switches dates, then ensure it cannot repaint the new cohort.
 async function staleExitResponse(page){
@@ -61,27 +84,29 @@ function serve(req,res){let k=new URL(req.url,"http://localhost").pathname.repla
 (async()=>{const server=http.createServer(serve);await new Promise(r=>server.listen(0,"127.0.0.1",r));let browser;
 try{const origin="http://127.0.0.1:"+server.address().port;browser=await chromium.launch({executablePath:process.env.CHROME_BIN||undefined,headless:true});
 for(const width of [1280,375]){const page=await browser.newPage({viewport:{width,height:850}});const errors=[],requests=[];page.setDefaultTimeout(7000);page.on("request",r=>requests.push(new URL(r.url()).pathname));page.on("pageerror",e=>errors.push(String(e)));await page.goto(origin);
-const count=async(n)=>{await page.waitForFunction(n=>document.querySelectorAll("#rankBody tr").length===n,n);};await count(17);
+const count=n=>waitForRows(page,n);await count(10);
 const density=await page.locator("#rankBody tr").first().evaluate(tr=>{
   const rect=e=>e.getBoundingClientRect(), table=tr.closest("table"), scroll=table.parentElement;
-  const name=tr.querySelector(".stock"),code=tr.querySelector(".ticker"),n=rect(name),c=rect(code);
+  const name=tr.querySelector(".stock"),code=[...tr.querySelectorAll(".ticker, .inlineCode")].find(e=>rect(e).width>0),n=rect(name),c=rect(code);
   return {row:rect(tr).height,wrapper:scroll.clientWidth,table:rect(table).width,nameWidth:n.width,codeWidth:c.width,
-          sameCell:code.closest("td")===name.closest("td"),codeFirst:c.right<=n.left+1,sameLine:Math.abs((c.top+c.bottom-n.top-n.bottom)/2)<=2};
+          codeFirst:c.right<=n.left+1,sameLine:Math.abs((c.top+c.bottom-n.top-n.bottom)/2)<=2};
 });
-assert.ok(density.row<=(width<600?29:22),"compact row height "+JSON.stringify(density));
-assert.ok(density.nameWidth>0&&density.codeWidth>0&&density.sameCell&&density.codeFirst&&density.sameLine,"stock code must precede name on the same line "+JSON.stringify(density));
+assert.ok(Math.abs(density.row-38)<=1,"reference row height "+JSON.stringify(density));
+assert.ok(density.nameWidth>0&&density.codeWidth>0&&density.codeFirst&&density.sameLine,"stock code must precede name on the same line "+JSON.stringify(density));
 assert.ok(density.table<=density.wrapper+1,"all ranking columns must fit");
-assert.equal(await page.locator("#rowCount").isVisible(),false);
+assert.equal(await page.locator("#toggleAll").getAttribute("aria-expanded"),"false");
 const firstStock=()=>page.locator("#rankBody tr").first().locator(".stock").innerText();
 assert.equal(await firstStock(),"股票17");assert.equal(await page.locator("#byProfit").getAttribute("aria-pressed"),"true");
 assert.ok(await page.locator("#byProfit").evaluate(el=>Boolean(el.compareDocumentPosition(document.getElementById("byPromo"))&Node.DOCUMENT_POSITION_FOLLOWING)));
-assert.ok(await page.locator("#rankBody tr").first().evaluate(tr=>tr.querySelector(".profitBadge").closest("td").cellIndex<tr.querySelector(".promotionBadge").closest("td").cellIndex));
+assert.ok(await page.locator("#rankBody tr").first().evaluate(tr=>tr.querySelector(".rankCol .profitBadge").closest("td").cellIndex<tr.querySelector(".rankCol .promotionBadge").closest("td").cellIndex));
 await page.locator("#byPromo").click();assert.equal(await firstStock(),"股票1");await page.locator("#byProfit").click();assert.equal(await firstStock(),"股票17");
-await page.reload();await count(17);assert.equal(await firstStock(),"股票17");assert.equal(await page.locator("#byProfit").getAttribute("aria-pressed"),"true");
-await page.locator("#onlyTen").check();await count(10);assert.match(await page.locator("#rowCount").innerText(),/10/);await page.locator("#search").fill("600001.SH");await count(0);await page.locator("#onlyTen").uncheck();await count(1);await page.locator("#search").fill("");await count(17);
+await page.reload();await count(10);assert.equal(await firstStock(),"股票17");assert.equal(await page.locator("#byProfit").getAttribute("aria-pressed"),"true");
+await showFullPool(page,17);
+await page.locator("#toggleAll").click();await count(10);
+await showFullPool(page,17);
 await page.locator("#prev").click();await page.waitForFunction(()=>document.querySelector("#status").textContent==="历史回放");await page.locator("#next").click();await page.waitForFunction(()=>document.querySelector("#status").textContent==="正式前瞻");
 for(const [d,part,test] of [["20261202","#rankEmpty","0 只"],["20261201","#rankEmpty","尚未齐备"],["20261130","#summaryTitle","校验失败"]]){await page.locator("#datePicker").selectOption(d);await page.waitForFunction(([s,t])=>document.querySelector(s).textContent.includes(t),[part,test]);await count(0);}
-await page.locator("#refresh").click();await count(17);await verifyExitColumn(page);
+await page.locator("#refresh").click();await count(10);await verifyExitColumn(page);
 assert.equal(await page.locator("#accounts,#ledger,#accountBody,#detailBody").count(),0);
 assert.ok(!requests.some(x=>x.endsWith("/ledger.json")),"home must not load paper accounts");
 assert.match(await page.locator("#statsNote").innerText(),/尚无可核验/);
@@ -105,9 +130,9 @@ await staleExitResponse(race);
 const tamperPattern="**/data/exits/"+historyDay.D+".json*",goodReport=data["exits/"+historyDay.D+".json"];
 for(const altered of [{...goodReport,D:day.D},{...goodReport,round_trip_cost:0},{...goodReport,as_of:historyDay.T}]){
  await race.route(tamperPattern,r=>r.fulfill({json:altered}));
- await race.locator("#datePicker").selectOption(historyDay.D);await lastCell(race,historyDay.rows[0].code,/^待核验$/);
+ await race.locator("#datePicker").selectOption(historyDay.D);await showFullPool(race,17);await lastCell(race,historyDay.rows[0].code,/^待核验$/);
  assert.equal(await race.locator("#rankBody tr").count(),historyDay.rows.length);
- await race.locator("#datePicker").selectOption(day.D);await lastCell(race,day.rows[0].code,/^未到期$/);
+ await race.locator("#datePicker").selectOption(day.D);await showFullPool(race,17);await lastCell(race,day.rows[0].code,/^未到期$/);
  await race.unroute(tamperPattern);
 }
 await race.close();console.log("PASS full-pool after-cost outcomes, each settlement state, missing/mismatched report and delayed old response");
@@ -123,14 +148,14 @@ const p=await browser.newPage();let rawMode="good",hits=0;
 await p.route("https://njedu2023-prog.github.io/DC30/**",async route=>{const u=new URL(route.request().url());const r=await fetch(origin+u.pathname.replace("/DC30",""));await route.fulfill({status:r.status,contentType:r.headers.get("content-type"),body:await r.text()});});
 await p.route("https://raw.githubusercontent.com/njedu2023-prog/DC30/main/docs/data/**",async route=>{hits++;const k=new URL(route.request().url()).pathname.split("/docs/data/")[1];if(rawMode==="fail"){await route.abort();return;}const v=(rawMode==="bad"&&k==="latest.json")?{...day,status:"INVALID"}:data[k];if(v===undefined){await route.fulfill({status:404,body:""});return;}await route.fulfill({json:v});});
 await p.goto("https://njedu2023-prog.github.io/DC30/");await p.locator("#rankBody tr").first().waitFor();assert.ok(hits>0);
-rawMode="fail";await p.locator("#refresh").click();await p.waitForFunction(()=>!document.querySelector("#transport").hidden&&document.querySelectorAll("#rankBody tr").length===17);
+rawMode="fail";await p.locator("#refresh").click();await p.waitForFunction(()=>!document.querySelector("#transport").hidden&&document.querySelectorAll("#rankBody tr").length===10);
 rawMode="bad";await p.locator("#refresh").click();await p.waitForFunction(()=>document.querySelector("#summaryTitle").textContent.includes("校验失败"));assert.equal(await p.locator("#rankBody tr").count(),0);console.log("PASS latest-main fallback and corruption fail-closed");await p.close();
 if(fs.existsSync(path.join(root,"data","latest.json"))){
  const q=await browser.newPage({viewport:{width:1200,height:900}});const snap=JSON.parse(fs.readFileSync(path.join(root,"data","latest.json"),"utf8"));
  await q.route(origin+"/data/**",async route=>{const rel=new URL(route.request().url()).pathname.slice(1); const f=path.join(root,rel);await route.fulfill(fs.existsSync(f)?{body:fs.readFileSync(f),contentType:"application/json"}:{status:404});});
  await q.goto(origin); await q.waitForFunction(d=>document.querySelector("#D").textContent===d,snap.D.slice(0,4)+"-"+snap.D.slice(4,6)+"-"+snap.D.slice(6));
- assert.equal(await q.locator("#rankBody tr").count(),snap.rows.length);assert.equal(await q.locator("#accountBody,#detailBody").count(),0);await q.locator("#byProfit").click();
- if(snap.rows.length){assert.equal(await q.locator("#rankBody tr").first().locator(".ticker").innerText(),snap.rows.find(r=>r.profit_rank===1).code);}
+ await waitForRows(q,Math.min(10,snap.rows.length));await showFullPool(q,snap.rows.length);assert.equal(await q.locator("#accountBody,#detailBody").count(),0);await q.locator("#byProfit").click();
+ if(snap.rows.length){assert.equal(await tickerOf(q.locator("#rankBody tr").first()),snap.rows.find(r=>r.profit_rank===1).code);}
  await q.locator(".workspace a[href$='accounts.html']").click();await q.locator("#accountBody a").last().waitFor();assert.equal(await q.locator("#accountBody a").count(),10);await q.locator("#accountBody a").last().click();await q.waitForFunction(()=>document.querySelector("#ledgerTitle")?.textContent.includes("盈10")&&document.querySelector("#slotSummary")?.textContent.includes("期初"));await q.locator("#historyTab").click();const book=JSON.parse(fs.readFileSync(path.join(root,"data","ledger.json"),"utf8"));
  assert.equal(await q.locator("#detailBody tr").count(),book.accounts[9].history.length);await q.close();console.log("PASS actual bundle "+snap.D+" "+snap.rows.length+" ranked, 10 independent accounts");}
 }finally{if(browser)await browser.close();await new Promise(r=>server.close(r));}})().catch(e=>{console.error(e);process.exitCode=1;});
