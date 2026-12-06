@@ -2,3 +2,44 @@
 @media(max-width:740px){html{scroll-padding-top:105px}.head{align-items:flex-start;flex-wrap:wrap;gap:5px;padding-top:7px;padding-bottom:7px}.dateNav{margin-left:auto}.summary{grid-template-columns:1fr;gap:8px;padding:9px}.dates>div:first-child{border:0;padding-left:0}.method{grid-template-columns:1fr;gap:12px}.sectionHead span{display:none}td,th{padding:6px 8px}#rankTable{min-width:515px}.filters{flex-wrap:wrap}.workspace{scrollbar-width:thin}.summary h2{font-size:15px}input[type=search]{width:135px}.workspace a{padding:5px 8px}.head p{font-size:11px}.head h1{font-size:17px}header .wrap{padding-left:10px;padding-right:10px}section{scroll-margin-top:100px}}
 
 .chart{margin:10px 12px;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:#fafcfb}.chart svg{display:block;width:100%;height:105px}.chart p{font-size:12px;color:var(--muted)}
+
+/* Dense market-list view; touch targets and data-state messages remain distinct. */
+.wrap{max-width:1840px;padding-inline:clamp(8px,.75vw,16px)}
+.head{min-height:44px}.head>div:first-child{display:flex;align-items:baseline;gap:12px}
+h1{font-size:17px}.summary{grid-template-columns:minmax(0,1fr) auto;margin:6px 0;padding:4px 8px;gap:8px;background:#eaf5ef}
+.summaryCopy .titleRow{gap:5px}.summaryCopy h2{font-size:14px}.summaryCopy .badge{margin:0}.summaryCopy p{line-height:1.35}
+.dates{gap:5px}.dates>div,.dates>div:first-child{border:1px solid var(--line);border-radius:4px;background:#ffffffc9;padding:2px 8px;min-width:110px}
+.dates span{font-weight:600;color:var(--ink);line-height:1.35}.dates span b{display:inline-block;margin-right:3px;background:#21352d;color:white;border-radius:3px;padding:1px 4px;font-size:10px}.dates strong{font-size:12px;line-height:1.35}
+.workspace{padding:2px;gap:2px;margin-bottom:5px}.workspace a{padding:3px 8px}
+.panel{margin-bottom:7px}.panelHead,.toolbar{padding:4px 8px;gap:6px}.panelHead h2{font-size:14px}
+.help,.tableNote{padding:4px 8px}.panel summary{padding:6px 8px}
+th,td{padding:4px 8px;line-height:1.35}.acctLink{min-height:24px}.rankPanel .panelHead{background:#fff}
+.rankHead .titleRow{gap:9px;flex-wrap:wrap}.rankHead #rankDate,.rankHead .counts,.rankHead #freezeTime{font-size:12px;color:var(--muted)}
+.rankHead #rowCount{font-weight:650;color:var(--green)}.rankTools{background:#f8faf9}
+.rankTools button,.rankTools input[type=search]{min-height:26px;padding:2px 7px;font-size:12px}
+.rankTools .filters label{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}.rankTools input[type=checkbox]{margin:0}
+#rankTable{min-width:0}#rankTable th,#rankTable td{padding:3px 8px;height:25px;line-height:1.25}
+#rankTable th{height:27px}#rankTable th small{display:inline;font-size:10px;font-weight:500}
+#rankTable .codeCol,#rankTable .nameCol{text-align:left}#rankTable .rankCol{text-align:center}
+#rankTable .nameCol{width:22%}#rankTable .ticker{font-size:12px;color:var(--ink)}#rankTable .stock{display:inline;font-size:13px}
+.rankBadge{display:inline-block;vertical-align:baseline;min-width:2.15em;text-align:center;padding:0 4px;border:1px solid;border-radius:3px;font-size:12px;line-height:1.35;font-weight:650}
+.promotionBadge{color:#225992;background:#edf5fe;border-color:#a2c5ea}.profitBadge{color:#8b4804;background:#fff3e2;border-color:#e7be87}
+#rankTable .unverified{color:var(--muted)}.phoneText,.phoneCode,.phoneMetric{display:none}
+@media(max-width:740px){
+ .head{min-height:42px;align-items:center;flex-wrap:nowrap;padding-block:4px}.head>div:first-child{display:block}.head p{display:none}
+ .summary{grid-template-columns:minmax(0,1fr);gap:4px}.summaryCopy{display:flex;align-items:center;flex-wrap:wrap;gap:2px 8px}
+ .dates{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.dates>div,.dates>div:first-child{min-width:0;padding:2px 5px}
+ .dates span,.dates strong{display:inline}.dates span{margin-right:4px}.dates strong{white-space:nowrap}
+ .workspace a{padding:4px 7px}.rankTools button,.rankTools input[type=search]{min-height:30px}
+ .rankHead .titleRow{gap:5px}.rankHead #freezeTime{font-size:11px}
+}
+@media(max-width:600px){
+ #rankTable .codeCol,#rankTable .metricCol,#rankTable .deskText{display:none}
+ #rankTable .phoneText,#rankTable .phoneMetric{display:inline}#rankTable .phoneMetric{margin-left:3px;font-size:11px}
+ #rankTable .phoneCode{display:block;font:10px/1.1 ui-monospace,monospace;color:var(--muted)}#rankTable .stock{font-size:12px;line-height:1.15}
+ #rankTable .rankBadge{min-width:1.65em;padding:0 2px;font-size:11px}#rankTable th,#rankTable td{padding:2px 4px}
+ #rankTable .nameCol{width:auto}.rankHead #freezeTime{display:none}
+ .rankTools{gap:4px;padding:3px 5px}.rankTools .buttons,.rankTools .filters{gap:4px}
+ .rankTools input[type=search]{width:clamp(68px,19vw,104px)}.rankTools button{padding-inline:5px}
+ .dates span,.dates strong{display:block}.dates strong{font-size:12px}
+}

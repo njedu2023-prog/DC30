@@ -13,8 +13,17 @@ function serve(req,res){let k=new URL(req.url,"http://localhost").pathname.repla
 try{const origin="http://127.0.0.1:"+server.address().port;browser=await chromium.launch({executablePath:process.env.CHROME_BIN||undefined,headless:true});
 for(const width of [1280,375]){const page=await browser.newPage({viewport:{width,height:850}});const errors=[];page.on("pageerror",e=>errors.push(String(e)));await page.goto(origin);
 const count=async(n)=>{await page.waitForFunction(n=>document.querySelectorAll("#rankBody tr").length===n,n);};await count(17);
+const density=await page.locator("#rankBody tr").first().evaluate(tr=>{
+  const rect=e=>e.getBoundingClientRect(), table=tr.closest("table"), scroll=table.parentElement;
+  return {row:rect(tr).height,wrapper:scroll.clientWidth,table:rect(table).width,stock:rect(tr.querySelector(".stock")).width,
+          code:rect(tr.querySelector(".codeCol")).width,mobileCode:rect(tr.querySelector(".phoneCode")).width};
+});
+assert.ok(density.row<=(width<600?37:29),"compact row height "+JSON.stringify(density));
+assert.ok(density.stock>0&&(width<600?density.mobileCode>0:density.code>0),"stock name and code remain visible");
+assert.ok(density.table<=density.wrapper+1,"all ranking columns must fit");
+assert.equal(await page.locator("#rowCount").isVisible(),false);
 assert.equal(await page.locator("#rankBody tr").first().locator(".stock").innerText(),"股票1");await page.locator("#byProfit").click();assert.equal(await page.locator("#rankBody tr").first().locator(".stock").innerText(),"股票17");
-await page.locator("#onlyTen").check();await count(10);await page.locator("#search").fill("TEST001");await count(0);await page.locator("#onlyTen").uncheck();await count(1);await page.locator("#search").fill("");await count(17);
+await page.locator("#onlyTen").check();await count(10);assert.match(await page.locator("#rowCount").innerText(),/10/);await page.locator("#search").fill("TEST001");await count(0);await page.locator("#onlyTen").uncheck();await count(1);await page.locator("#search").fill("");await count(17);
 await page.locator("#prev").click();await page.waitForFunction(()=>document.querySelector("#status").textContent==="历史回放");await page.locator("#next").click();await page.waitForFunction(()=>document.querySelector("#status").textContent==="正式前瞻");
 for(const [d,part,test] of [["20261202","#rankEmpty","0 只"],["20261201","#rankEmpty","尚未齐备"],["20261130","#summaryTitle","校验失败"]]){await page.locator("#datePicker").selectOption(d);await page.waitForFunction(([s,t])=>document.querySelector(s).textContent.includes(t),[part,test]);await count(0);}
 await page.locator("#refresh").click();await count(17);await page.locator("#accountBody button").nth(9).click();assert.equal(await page.locator("#slot").inputValue(),"10");

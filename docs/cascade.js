@@ -57,20 +57,39 @@ function drawRank(){
  $("byPromo").setAttribute("aria-pressed",String(sort==="promotion"));$("byProfit").setAttribute("aria-pressed",String(sort==="profit"));
  const term=$("search").value.trim().toLowerCase(),lst=rows.filter(r=>(!$("onlyTen").checked||r[field]<=10)&&(!term||((r.name||"")+" "+r.code).toLowerCase().includes(term))).sort((a,b)=>a[field]-b[field]);
  const observed=new Map((stats?.daily?.find(s=>s.D===day?.D)?.observations||[]).map(r=>[r.code,r.promoted]));
- for(const r of lst){const tr=el("tr"),t=cell(tr);const name=el("span",r.name||"名称未提供");name.className="stock";const code=el("span",r.code);code.className="ticker";t.append(name,code);
-  const p=cell(tr,"晋"+r.promotion_rank);if(r.promotion_rank<=2)p.className="rankTop";cell(tr,pct(r.promotion_probability));
-  const q=cell(tr,"盈"+r.profit_rank);if(r.profit_rank<=2)q.className="rankTop";direction(cell(tr,pct(r.profit_score,true)),r.profit_score);const v=observed.get(r.code);cell(tr,v===true?"已封二板":v===false?"未封二板":"待核验");body.append(tr);}
- set("rowCount",rows.length?"共 "+rows.length+" 只 · 当前显示 "+lst.length+" 只":"");visible("rowCount",!!rows.length);
+ function badge(tr,n,kind,prefix,value,sign){
+  const td=cell(tr);td.className="rankCol";
+  const tag=el("span",String(n));tag.className="rankBadge "+kind;
+  tag.setAttribute("aria-label",prefix+"第 "+n+" 名");td.append(tag);
+  const score=el("span",pct(value,sign));if(sign)direction(score,value);score.classList.add("phoneMetric");td.append(score);
+ }
+ for(const r of lst){
+  const tr=el("tr"),code=cell(tr,r.code);code.className="codeCol ticker";
+  const stock=cell(tr);stock.className="nameCol";
+  const name=el("span",r.name||"名称未提供");name.className="stock";
+  const phone=el("span",r.code);phone.className="phoneCode";stock.append(name,phone);
+  badge(tr,r.promotion_rank,"promotionBadge","晋级",r.promotion_probability,false);
+  cell(tr,pct(r.promotion_probability)).className="metricCol";
+  badge(tr,r.profit_rank,"profitBadge","盈利",r.profit_score,true);
+  const value=cell(tr,pct(r.profit_score,true));direction(value,r.profit_score);value.classList.add("metricCol");
+  const obs=observed.get(r.code),result=cell(tr,obs===true?"已封二板":obs===false?"未封二板":"待核验");result.className="resultCol"+(obs==null?" unverified":"");body.append(tr);
+ }
+ const filtered=rows.length>0&&($("onlyTen").checked||Boolean(term));
+ set("rowCount",filtered?" · 显示 "+lst.length+" 只":"");visible("rowCount",filtered);
  visible("rankTable",!!lst.length);
  msg("rankEmpty",lst.length?"":rows.length?"没有符合当前筛选条件的股票。":day?.status==="EMPTY"?"上游已确认，当日合格首板为 0 只。":day?.status==="DATA_PENDING"?"本交易日上游数据尚未齐备，暂无可核验名单。":day?.status==="BACKTEST"?"该历史回放未列出候选。":"暂无可核验榜单。");
 }
 function paint(d=null){
  const curr=day?.D||d;set("D",date(curr));set("T",date(day?.T));set("U",date(day?.U));set("rankDate","D 日 "+date(curr));
- set("headDates","D "+date(curr)+"　T "+date(day?.T)+"　T+1 "+date(day?.U));
+ const stamp=day?.frozen_at&&new Date(day.frozen_at);
+ const showStamp=stamp instanceof Date&&Number.isFinite(stamp.getTime())&&day.status==="READY";
+ set("freezeTime",showStamp?"冻结 "+new Intl.DateTimeFormat("sv-SE",{timeZone:"Asia/Shanghai",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(stamp).replaceAll("−","-"):"");
+ visible("freezeTime",showStamp);
+ set("headDates","D 日收盘研究 · 沪深主板一进二");
  const label={READY:"正式前瞻",BACKTEST:"历史回放",EMPTY:"已确认空池",DATA_PENDING:"上游待齐"}[day?.status]||"未取得数据";
  set("status",label);$("status").className="badge"+(day?.status==="READY"||day?.status==="EMPTY"?"":" warn");
  set("poolCount",day&&day.status!=="DATA_PENDING"?day.rows.length+" 只首板":"数量待核实");
- set("summaryTitle",day?{READY:"首板名单已生成",EMPTY:"当日无合格首板",DATA_PENDING:"当日数据待核实",BACKTEST:"历史研究回放 · 全首板名单"}[day.status]:"尚未取得当日榜单");
+ set("summaryTitle",day?{READY:"晋级榜与盈利排序已生成",EMPTY:"当日无合格首板",DATA_PENDING:"当日数据待核实",BACKTEST:"历史研究回放 · 全首板名单"}[day.status]:"尚未取得当日榜单");
  set("summaryNote",[day?.note||"",day?.status==="BACKTEST"?"回放不计入正式影子账户。":""].filter(Boolean).join(" ")||"每个名次对应当日排序。盈亏按账本实际结算状态显示。");
  const prov=$("provenance");prov.replaceChildren(el("span","模型 "+(day?.model_version||"待核实")+" · "));
  if(/^[a-f0-9]{40}$/i.test(day?.upstream_sha||"")){const a=el("a","上游 "+day.upstream_sha.slice(0,9));a.href="https://github.com/njedu2023-prog/a-share-top3-data/tree/"+day.upstream_sha;a.rel="noopener noreferrer";a.target="_blank";prov.append(a);}else prov.append(el("span","上游版本待核实"));
