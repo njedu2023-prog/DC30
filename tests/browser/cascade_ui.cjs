@@ -91,7 +91,7 @@ const density=await page.locator("#rankBody tr").first().evaluate(tr=>{
   return {row:rect(tr).height,wrapper:scroll.clientWidth,table:rect(table).width,nameWidth:n.width,codeWidth:c.width,
           codeFirst:c.right<=n.left+1,sameLine:Math.abs((c.top+c.bottom-n.top-n.bottom)/2)<=2};
 });
-assert.ok(Math.abs(density.row-38)<=1,"reference row height "+JSON.stringify(density));
+assert.ok(Math.abs(density.row-(width<=1100?50:38))<=1,"reference row height "+JSON.stringify(density));
 assert.ok(density.nameWidth>0&&density.codeWidth>0&&density.codeFirst&&density.sameLine,"stock code must precede name on the same line "+JSON.stringify(density));
 assert.ok(density.table<=density.wrapper+1,"all ranking columns must fit");
 assert.equal(await page.locator("#toggleAll").getAttribute("aria-expanded"),"false");
@@ -109,7 +109,7 @@ for(const [d,part,test] of [["20261202","#rankEmpty","0 只"],["20261201","#rank
 await page.locator("#refresh").click();await count(10);await verifyExitColumn(page);
 assert.equal(await page.locator("#accounts,#ledger,#accountBody,#detailBody").count(),0);
 assert.ok(!requests.some(x=>x.endsWith("/ledger.json")),"home must not load paper accounts");
-assert.match(await page.locator("#statsNote").innerText(),/尚无可核验/);
+assert.equal(await page.locator("#promotionStats,#statsBody,#statsNote").count(),0);
 const fits=async()=>assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,"document overflow at "+width);
 await fits();await page.locator(".workspace a[href$='accounts.html']").click();
 await page.locator("#accountBody a").nth(9).waitFor();await fits();

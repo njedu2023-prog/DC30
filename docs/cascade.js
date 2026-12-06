@@ -5,7 +5,7 @@ const {$,el,set,visible,datere,date,num,pct,direction,cell,msg,opts,read}=window
 let day=null,dates=[],latestD=null,sort="profit",stats=null,requestId=0,exitBook=null,exitMode="loading",expanded=false;
 function legacy(){
  const u=new URL(location.href), key=u.hash;
- const file=key==="#accounts"?"accounts.html":key==="#ledger"||(!key&&u.searchParams.get("view")==="paper-account")?"ledger.html":null;
+ const file=key==="#promotionStats"?"promotion.html":key==="#accounts"?"accounts.html":key==="#ledger"||(!key&&u.searchParams.get("view")==="paper-account")?"ledger.html":null;
  if(!file)return false;
  const dst=new URL(file,location.href),r=u.searchParams.get("rank");
  if(file==="ledger.html"&&/^(?:[1-9]|10)$/.test(r||""))dst.searchParams.set("rank",r);
@@ -156,16 +156,11 @@ async function loadDay(d,wantLatest){
  try{const out=await read(wantLatest||!d?"latest.json":"days/"+d+".json");if(id!==requestId)return;const x=validDay(out.data,d||null);day=x;if(wantLatest||!d)latestD=x.D;$("daySource").href=out.base;paint(d);void loadExits(x,id);}
  catch(e){if(id!==requestId)return;day=null;paint(d);summaryState("failure");set("summaryTitle","榜单读取或校验失败");msg("rankEmpty",(e.message||"读取失败")+"。请稍后刷新，当前未显示其他日期的名单。");}
 }
-function renderPromotion(s){
- $("statsBody").replaceChildren();const a=Array.isArray(s?.by_rank)?s.by_rank:[];set("statsDate",s?.as_of?"截至 "+date(s.as_of):"正式前瞻样本");
- for(const r of a){if(!Number.isInteger(r.rank)||r.rank<1)continue;const tr=el("tr");cell(tr,"晋"+r.rank);for(const f of ["signals","known","promoted"])cell(tr,num(r[f])?r[f]:"待核实");cell(tr,r.known>0?pct(r.rate):"待核验");$("statsBody").append(tr);}
- msg("statsNote",s?(a.some(r=>r.known>0)?"":"正式名单尚无可核验的次日结果。"):"晋级统计暂不可用。");
-}
 async function loadSupplement(){
  const [h,s]=await Promise.allSettled(["history.json","promotion.json"].map(read));
  if(h.status==="fulfilled"&&Array.isArray(h.value.data.dates)){dates=[...new Set(h.value.data.dates.filter(d=>typeof d==="string"&&datere.test(d)))].sort();nav(day?.D||new URL(location).searchParams.get("d"));}
  else{dates=[];nav(day?.D);msg("transport","历史索引暂不可用，请核对当前显示的榜单日期。");}
- stats=s.status==="fulfilled"?s.value.data:null;renderPromotion(stats);if(day)drawRank();
+ stats=s.status==="fulfilled"?s.value.data:null;if(day)drawRank();
 }
 $("datePicker").onchange=e=>navigate(e.target.value);$("refresh").onclick=()=>{dates=[];latestD=null;msg("transport","");navigate("",true);loadSupplement();};
 function selectSort(next){if(sort!==next)expanded=false;sort=next;drawRank();}
