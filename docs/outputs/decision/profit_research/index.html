@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light">
+<title>DC30 · 盈利模型研究台</title><link rel="stylesheet" href="research.css"><script defer src="research.js"></script>
+</head>
+<body><a class="skip" href="#overview">跳到研究概览</a>
+<header><div class="frame mast"><div><div class="eyebrow">DC30 / 首板研究</div><h1>盈利模型研究台</h1></div><a class="home" href="../../../index.html#rankings">← 每日首板名单</a></div></header>
+<main class="frame">
+<nav class="sections" aria-label="本页导航"><a href="#overview">概览</a><a href="#performance">排名表现</a><a href="#evidence">逐股证据</a><a href="#features">模型特征</a><a href="#model">模型档案</a></nav>
+<noscript><p class="note">请启用 JavaScript，或<a href="../../../data/profit-research.json">直接查看研究数据</a>。</p></noscript>
+<div id="loadState" class="note" role="status">正在读取研究数据…</div>
+<section class="panel" aria-label="研究范围"><div class="heading"><h2>研究范围</h2><span class="muted" id="asOf"></span></div>
+<div class="filterbar"><div role="group" aria-label="研究样本" class="seg"><button type="button" id="forward" aria-pressed="true">正式前瞻</button><button type="button" id="replay" aria-pressed="false">历史回放</button></div>
+<label>年份 <select id="year" aria-label="研究年份"><option value="">全部年份</option></select></label><label>月份 <select id="month" aria-label="研究月份"><option value="">全部月份</option></select></label><button id="latestMonth" type="button">最新月</button><button id="resetFilters" type="button">重置筛选</button>
+<details class="precise"><summary>精确日期</summary><div><label>起始 <input id="from" type="date"></label><label>截至 <input id="to" type="date"></label></div></details>
+<button id="exportJson" type="button" disabled>↓ 导出 JSON</button></div><p id="scopeNote" class="caption" role="status"></p></section>
+<section class="panel" id="overview"><div class="heading"><h2>证据概览</h2><span id="scopeLabel" class="tag">正式前瞻</span></div>
+<div class="metrics" id="metrics"></div><details class="strip"><summary>查看每日数据与缺口</summary><div id="dayCoverage" class="inset"></div></details></section>
+<section class="panel" id="performance"><div class="heading"><h2>盈利排名研究表现</h2><span class="muted">盈1 至盈10</span></div>
+<p class="caption">候选数包含当日该名次的全部记录。胜率、均值、中位数和最差单笔仅使用已核验的到期扣费收益，胜率按严格大于零计算。</p>
+<div class="scroll" role="region" aria-label="排名表现，可横向滑动" tabindex="0"><table><thead><tr><th>盈利排名</th><th>候选记录</th><th>已结算</th><th>胜率</th><th>平均扣费收益</th><th>中位收益</th><th>最差单笔</th></tr></thead><tbody id="rankBody"></tbody></table></div>
+<div id="sortingValue" class="inset"></div></section>
+<section class="panel" id="evidence"><div class="heading"><h2>逐日逐股证据</h2><span class="muted">当日全首板池</span></div>
+<div class="filterbar"><label>状态 <select id="rowStatus"><option value="">全部状态</option></select></label><label>盈利排名 <select id="rankFilter"><option value="">全部名次</option></select></label>
+<label>股票 <input id="query" type="search" placeholder="名称或代码"></label><span class="muted">此处筛选仅影响明细</span></div>
+<div class="scroll" role="region" aria-label="逐股证据，可横向滑动" tabindex="0"><table><thead><tr><th>D 信号日</th><th>代码 · 名称</th><th>盈利名次</th><th>盈利分</th><th>晋级名次</th><th>晋级概率</th><th>退出状态</th><th>到期净收益</th><th>核验明细</th></tr></thead><tbody id="evidenceBody"></tbody></table></div>
+<div class="pager"><span id="pagerInfo" role="status"></span><button id="previous" aria-label="上一页">‹</button><button id="next" aria-label="下一页">›</button></div></section>
+<section class="panel" id="features"><div class="heading"><h2>模型特征</h2><span class="muted">按模型划分</span></div>
+<div class="inset" id="featureList"></div></section>
+<section class="panel" id="model"><div class="heading"><h2>模型与训练档案</h2><span class="muted">只读</span></div><div class="inset" id="modelInfo"></div></section>
+<footer><a href="../../../data/profit-research.json">研究数据 JSON</a><a href="../../../index.html#rankings">返回每日名单</a><span>仅展示研究与模拟记录</span></footer>
+</main></body></html>

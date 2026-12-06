@@ -6,6 +6,8 @@ from . import source as s
 from . import model as m
 from .ledger import build_ledger
 from .quotes import SourceQuotes
+from .exits import refresh_exit_reports
+from .profit_research import refresh_research
 ROOT=Path(__file__).resolve().parents[1]
 LAUNCH='20261204'
 def jread(p):return json.loads(p.read_bytes())
@@ -88,6 +90,8 @@ def build(source,archive,out,now=None):
     book=build_ledger(all_days,quotes,as_of=as_of)
     book.update(upstream_sha=source.head,archive_sha=archive.head,simulation_only=True,updated_at=now.isoformat(timespec='seconds'))
     save(out/'ledger.json',book);save(out/'promotion.json',promotion(all_days,source,as_of))
+    refresh_exit_reports(all_days,quotes,as_of,out,upstream_sha=source.head,archive_sha=archive.head,save=save)
+    refresh_research(all_days,model,as_of,out,save=save)
     return days[D],book
 
 def main():

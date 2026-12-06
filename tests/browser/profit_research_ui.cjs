@@ -1,0 +1,90 @@
+// Run with PLAYWRIGHT_MODULE and CHROME_BIN as in tests/browser/cascade_ui.cjs.
+// Uses a project-prefixed static server so relative links match GitHub Pages.
+'use strict';
+const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright-core');
+const crypto=require('node:crypto');
+const http=require('node:http'),path=require('node:path'),fs=require('node:fs'),assert=require('node:assert/strict');
+const docs=path.resolve(__dirname,'../../docs'), routePath='/DC30/outputs/decision/profit_research/';
+const rootData='data/profit-research.json';
+const mime={'.css':'text/css','.html':'text/html; charset=utf-8','.js':'text/javascript','.json':'application/json'};
+function serve(req,res){
+  const u=new URL(req.url,'http://localhost');let key=decodeURIComponent(u.pathname).replace(/^\/DC30\//,'');
+  if(key.endsWith('/')||!key)key+='index.html';
+  const f=path.resolve(docs,key);
+  if(!f.startsWith(docs+path.sep)||!fs.existsSync(f)||!fs.statSync(f).isFile()){res.writeHead(404).end();return}
+  res.setHeader('Content-Type',mime[path.extname(f)]||'application/octet-stream');
+  fs.createReadStream(f).pipe(res);
+}
+async function download(page) {
+  const [d]=await Promise.all([page.waitForEvent('download'),page.locator('#exportJson').click()]);
+  assert.match(d.suggestedFilename(),/\.json$/);
+  const stream=await d.createReadStream();const parts=[];for await(const chunk of stream)parts.push(chunk);
+  return JSON.parse(Buffer.concat(parts).toString('utf8'));
+}
+function makeFixture(base) {
+  const candidate=(code,rank,settle,ret,baseRow={})=>({...baseRow,code,name:'验证样本'+rank,profit_rank:rank,promotion_rank:13-rank,
+    profit_score:(12-rank)*.001,promotion_probability:(12-rank)*.07,status:settle,net_return:ret,
+    reason:settle==='SETTLED'?'VERIFIED_MINUTE_PROXY':'AWAITING_EXIT_DAY',buy_price:10,sell_price:ret==null?null:11,bar_end:ret==null?null:'13:02:00'});
+  const sample=base.days.flatMap(d=>d.rows)[0]||{},bd=base.days[0]||{};
+  const day=(D,T,U,status,rows)=>({...bd,D,T,U,status,forward:status==='READY',model_version:base.model.id,rows:rows.length===1?rows.map(r=>({...r,promotion_rank:1})):rows});
+  const a=Array.from({length:12},(_,i)=>candidate('600'+String(i+1).padStart(3,'0')+'.SH',i+1,(i===0||i===2)?'SETTLED':i===1?'NO_FILL':'PENDING',i===0?.0234:i===2?0:null,sample));
+  return {...base,as_of:'20261222',days:[day('20261130','20261201','20261202','READY',[candidate('600101.SH',1,'SETTLED',-.01,sample)]),
+    day('20261204','20261207','20261208','READY',[...a].reverse()),
+    day('20261201','20261202','20261203','BACKTEST',[candidate('600999.SH',1,'SETTLED',-.18,sample)])]};
+}
+const compact=async page=>assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'overflow on viewport '+page.viewportSize().width);
+async function launch() {
+  const base=JSON.parse(fs.readFileSync(path.join(docs,rootData),'utf8')),sample=makeFixture(base);
+  const archived=sample.days.shift(),archivePath='profit-research/202611.json';
+  sample.archives=[{month:'202611',path:archivePath,day_count:1,row_count:1}];
+  const archive={schema:'dc30.profit-research.month.v1',month:'202611',days:[archived]};
+  const archiveText=JSON.stringify(archive)+'\n';sample.archives[0].sha256=crypto.createHash('sha256').update(archiveText).digest('hex');
+  const allDays=base.days.concat(...(base.archives||[]).map(a=>JSON.parse(fs.readFileSync(path.resolve(docs,'data',a.path),'utf8')).days));
+  const server=http.createServer(serve);await new Promise(r=>server.listen(0,'127.0.0.1',r));let browser;
+  try{const origin='http://127.0.0.1:'+server.address().port,url=origin+routePath;
+    browser=await chromium.launch({headless:true,...(process.env.CHROME_BIN?{executablePath:process.env.CHROME_BIN}:{})});
+    for(const width of [1280,375]){
+      const page=await browser.newPage({viewport:{width,height:830}}),errors=[];page.setDefaultTimeout(8000);page.on('pageerror',e=>errors.push(String(e)));
+      await page.route('**/'+rootData+'*',r=>r.fulfill({json:sample}));await page.route('**/'+archivePath,r=>r.fulfill({body:archiveText,contentType:'application/json'}));await page.goto(url);
+      const ranks=page.locator('#rankBody tr'), ev=page.locator('#evidenceBody tr');
+      const sync=async ()=>page.waitForFunction(()=>document.querySelectorAll('#rankBody tr').length===10);
+      await sync();await compact(page);
+      assert.equal(await ranks.count(),10);
+      const firstCells=await ranks.first().locator('td').allTextContents();
+      assert.equal(firstCells[1].trim(),'2');assert.equal(firstCells[2].trim(),'2');assert.match(firstCells[3],/50(?:\.00)?%/);assert.match(firstCells[4],/0\.67%/);assert.match(firstCells[5],/0\.67%/);assert.match(firstCells[6],/-1\.00%/);
+      const zero=await ranks.nth(2).locator('td').allTextContents();assert.equal(zero[2].trim(),'1');assert.match(zero[3],/^0(?:\.00)?%$/);
+      assert.match(await page.locator('#modelInfo').innerText(),new RegExp(base.model.id));
+      assert.ok((await page.locator('#featureList').innerText()).length>20);
+      assert.match(await ev.first().innerText(),/600001\.SH/);
+      assert.match(await ev.first().innerText(),/2\.34%/);
+      assert.doesNotMatch(await page.locator('#evidenceBody').innerText(),/600999/);
+      const all=await download(page);assert.equal(all.ranks.length,10);assert.equal(all.evidence.length,13);
+      for(let i=0;i<12;i++){assert.equal(all.evidence[i].code,sample.days.find(d=>d.D==='20261204').rows.find(r=>r.profit_rank===i+1).code)}
+      await page.locator('#rankFilter').selectOption('12');assert.equal(await ev.count(),1);assert.match(await ev.first().innerText(),/600012\.SH/);
+      assert.equal((await download(page)).evidence.length,1);
+      await page.locator('#resetFilters').click();
+      await page.locator('#rowStatus').selectOption('NO_FILL');assert.equal(await ev.count(),1);assert.match(await ev.first().innerText(),/600002\.SH/);
+      await page.locator('#resetFilters').click();
+      await page.locator('#query').fill('600001');assert.equal(await ev.count(),1);assert.match(await ev.first().innerText(),/验证样本1/);
+      await page.locator('#resetFilters').click();
+      await page.locator('#replay').click();await sync();
+      assert.equal(await ev.count(),1);assert.match(await ev.first().innerText(),/600999\.SH/);assert.match(await ev.first().innerText(),/-18\.00%/);
+      assert.equal((await download(page)).evidence.length,1);
+      await page.locator('#forward').click();await page.locator('#latestMonth').click();
+      const month=await download(page);assert.equal(month.evidence.length,12);
+      await page.locator('#resetFilters').click();await page.locator('details.precise summary').click();await page.locator('#from').fill('2026-11-30');await page.locator('#to').fill('2026-11-30');
+      const solo=await download(page);assert.equal(solo.evidence.length,1);assert.equal(solo.evidence[0].code,'600101.SH');
+      await page.locator('#resetFilters').click();assert.equal((await download(page)).evidence.length,13);
+      await compact(page);assert.deepEqual(errors,[]);await page.close();console.log('PASS evidence scope, ranking order, per-stock/status/rank/month/date filters, JSON download at '+width+'px');
+    }
+    const incomplete=await browser.newPage();await incomplete.route('**/'+rootData,r=>r.fulfill({json:sample}));await incomplete.route('**/'+archivePath,r=>r.fulfill({json:{...archive,days:[]}}));await incomplete.goto(url);await incomplete.locator('#rankBody tr').first().waitFor();assert.match(await incomplete.locator('#loadState').innerText(),/202611/);assert.equal((await download(incomplete)).evidence.length,12);await incomplete.close();
+    const live=await browser.newPage();await live.goto(url);await live.locator('#rankBody tr').first().waitFor();
+    const receipt=await download(live);
+    assert.equal(receipt.evidence.length,allDays.filter(d=>d.status==='READY').reduce((n,d)=>n+d.rows.length,0));
+    assert.equal(receipt.ranks.length,10);
+    if(allDays.some(d=>d.status==='BACKTEST')){await live.locator('#replay').click();assert.equal((await download(live)).evidence.length,allDays.filter(d=>d.status==='BACKTEST').reduce((n,d)=>n+d.rows.length,0));
+      if(await live.locator('#next').isEnabled()){const top=await live.locator('#evidenceBody tr').first().innerText();await live.locator('#next').click();assert.notEqual(await live.locator('#evidenceBody tr').first().innerText(),top);await live.locator('#previous').click();assert.equal(await live.locator('#evidenceBody tr').first().innerText(),top);}}
+    await live.close();console.log('PASS locally published data, forward and replay view');
+  } finally {if(browser)await browser.close();await new Promise(r=>server.close(r))}
+}
+launch().catch(e=>{console.error(e);process.exitCode=1});

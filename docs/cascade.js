@@ -2,7 +2,7 @@
 "use strict";
 (()=>{
 const {$,el,set,visible,datere,date,num,pct,direction,cell,msg,opts,read}=window.DC30View;
-let day=null,dates=[],latestD=null,sort="promotion",stats=null,requestId=0;
+let day=null,dates=[],latestD=null,sort="profit",stats=null,requestId=0,exitBook=null,exitMode="loading";
 function legacy(){
  const u=new URL(location.href), key=u.hash;
  const file=key==="#accounts"?"accounts.html":key==="#ledger"||(!key&&u.searchParams.get("view")==="paper-account")?"ledger.html":null;
@@ -33,6 +33,34 @@ function nav(d){
 function navigate(d,replace=false){
  const u=new URL(location.href);if(d)u.searchParams.set("d",d);else u.searchParams.delete("d");if(replace)history.replaceState(null,"",u);else history.pushState(null,"",u); loadDay(d||"",!d);
 }
+const exitLabels=Object.freeze({PENDING:"未到期",NO_FILL:"未成交",DEFERRED:"到期受限",ENTRY_UNKNOWN:"买入待核",EXIT_UNKNOWN:"退出待核",CALENDAR_PENDING:"日期待核"});
+function checkedExits(v,ranked){
+ if(v?.D!==ranked.D||!datere.test(v.as_of)||v.round_trip_cost!==0.0045||!Array.isArray(v.rows)||v.rows.length!==ranked.rows.length)throw Error("到期数据与名单不符");
+ for(const k of ["T","U"])if((v[k]!=null&&!datere.test(v[k]))||(ranked[k]&&v[k]&&v[k]!==ranked[k]))throw Error("到期日历不符");
+ const expected=new Set(ranked.rows.map(r=>r.code)), byCode=new Map();
+ for(const r of v.rows){
+  if(!expected.delete(r?.code))throw Error("到期股票不符");
+  if(r.status==="SETTLED"){
+   if(!num(r.net_return)||!datere.test(v.T)||!datere.test(v.U)||!(v.D<v.T&&v.T<v.U&&v.U<=v.as_of)||!/^\d{2}:\d{2}$/.test(v.exit_clock))throw Error("到期收益不完整");
+  }else if(!Object.hasOwn(exitLabels,r.status)||r.net_return!==null)throw Error("到期状态不符");
+  byCode.set(r.code,r);
+ }
+ return {...v,byCode};
+}
+async function loadExits(ranked,id){
+ if(!ranked.rows.length)return;
+ try{const {data,base}=await read("exits/"+ranked.D+".json");if(id!==requestId)return;
+  exitBook=checkedExits(data,ranked);exitMode="ready";$("exitSource").href=base;visible("exitSource",true);
+  if(!ranked.T&&exitBook.T)set("T",date(exitBook.T));if(!ranked.U&&exitBook.U)set("U",date(exitBook.U));
+ }catch{if(id!==requestId)return;exitBook=null;exitMode="missing";}
+ drawRank();
+}
+function exitCell(tr,code){
+ const r=exitBook?.byCode.get(code),value=r?.status==="SETTLED"?r.net_return:null;
+ const td=cell(tr,num(value)?pct(value,true):r?exitLabels[r.status]:exitMode==="loading"?"读取中":"待核验");
+ if(num(value))direction(td,value);else td.className="unverified";td.classList.add("exitCol");
+ if(exitBook){td.title="到期日 "+date(exitBook.U)+" · 计划退出 "+(exitBook.exit_clock||"待核实")+" · 数据截至 "+date(exitBook.as_of);}
+}
 function drawRank(){
  const body=$("rankBody");body.replaceChildren(); const rows=day?.rows||[];const field=sort+"_rank";
  $("byPromo").setAttribute("aria-pressed",String(sort==="promotion"));$("byProfit").setAttribute("aria-pressed",String(sort==="profit"));
@@ -48,12 +76,17 @@ function drawRank(){
   const tr=el("tr"),stock=cell(tr);stock.className="nameCol";
   const code=el("span",r.code),name=el("span",r.name||"名称未提供");
   code.className="ticker";name.className="stock";stock.append(code," ",name);
-  badge(tr,r.promotion_rank,"promotionBadge","晋级",r.promotion_probability,false);
-  cell(tr,pct(r.promotion_probability)).className="metricCol";
   badge(tr,r.profit_rank,"profitBadge","盈利",r.profit_score,true);
   const value=cell(tr,pct(r.profit_score,true));direction(value,r.profit_score);value.classList.add("metricCol");
-  const obs=observed.get(r.code),result=cell(tr,obs===true?"已封二板":obs===false?"未封二板":"待核验");result.className="resultCol"+(obs==null?" unverified":"");body.append(tr);
+  badge(tr,r.promotion_rank,"promotionBadge","晋级",r.promotion_probability,false);
+  cell(tr,pct(r.promotion_probability)).className="metricCol";
+  const obs=observed.get(r.code),result=cell(tr,obs===true?"已封二板":obs===false?"未封二板":"待核验");result.className="resultCol"+(obs==null?" unverified":"");exitCell(tr,r.code);body.append(tr);
  }
+ if(rows.length){
+  const basis="全池按 T 日竞价模拟买入，T+1 到期退出，已扣 0.45% 往返成本。";
+  const t=exitBook?basis+" 到期数据截至 "+date(exitBook.as_of)+"。":exitMode==="missing"?"该日退出数据暂不可核验。":null;
+  msg("exitNote",t);
+ }else msg("exitNote","");
  const filtered=rows.length>0&&($("onlyTen").checked||Boolean(term));
  set("rowCount",filtered?" · 显示 "+lst.length+" 只":"");visible("rowCount",filtered);
  visible("rankTable",!!lst.length);
@@ -76,9 +109,9 @@ function paint(d=null){
  if(day?.as_of)prov.append(el("span"," · 数据截至 "+day.as_of));nav(curr);drawRank();
 }
 async function loadDay(d,wantLatest){
- const id=++requestId;day=null;paint(d);$("daySource").removeAttribute("href");set("summaryTitle","正在读取榜单");msg("rankEmpty","正在读取榜单…");
+ const id=++requestId;day=null;exitBook=null;exitMode="loading";visible("exitSource",false);$("exitSource").removeAttribute("href");paint(d);$("daySource").removeAttribute("href");set("summaryTitle","正在读取榜单");msg("rankEmpty","正在读取榜单…");
  if(d&&!datere.test(d)){set("summaryTitle","无效的历史日期");msg("rankEmpty","请选择历史日期或刷新最新名单。");return;}
- try{const out=await read(wantLatest||!d?"latest.json":"days/"+d+".json");if(id!==requestId)return;const x=validDay(out.data,d||null);day=x;if(wantLatest||!d)latestD=x.D;$("daySource").href=out.base;paint(d);}
+ try{const out=await read(wantLatest||!d?"latest.json":"days/"+d+".json");if(id!==requestId)return;const x=validDay(out.data,d||null);day=x;if(wantLatest||!d)latestD=x.D;$("daySource").href=out.base;paint(d);void loadExits(x,id);}
  catch(e){if(id!==requestId)return;day=null;paint(d);set("summaryTitle","榜单读取或校验失败");msg("rankEmpty",(e.message||"读取失败")+"。请稍后刷新，当前未显示其他日期的名单。");}
 }
 function renderPromotion(s){

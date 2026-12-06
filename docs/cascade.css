@@ -57,3 +57,17 @@ a.acctLink:hover{text-decoration:underline}
  #rankTable .phoneMetric{margin-left:1px}
  #rankTable .rankBadge{min-width:1.4em;padding-inline:1px}
 }
+
+#rankTable .exitCol{font-variant-numeric:tabular-nums}
+@media(max-width:420px){
+ #rankTable th,#rankTable td{padding-inline:2px}
+ #rankTable th,#rankTable .resultCol,#rankTable .exitCol{font-size:11px}
+ #rankTable .phoneMetric{margin-left:1px;font-size:10px}
+ #rankTable .rankBadge{min-width:1.45em}
+}
+
+@media(max-width:360px){
+ main.wrap{padding-inline:2px}
+ #rankTable th,#rankTable td{padding-inline:1px}
+ #rankTable .rankBadge{min-width:1.3em;font-size:10px}
+}
