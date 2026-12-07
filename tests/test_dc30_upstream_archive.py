@@ -67,6 +67,12 @@ class ArchiveTest(unittest.TestCase):
 
     def test_prior_gap_retried_after_later_opportunity(self):
         from types import SimpleNamespace
+        class ClosedSession(m.dt.datetime):
+            @classmethod
+            def now(cls,tz=None):
+                fixed=cls(2026,12,7,20,15,tzinfo=m.TZ)
+                return fixed.astimezone(tz) if tz else fixed.replace(tzinfo=None)
+        self.enterContext(mock.patch.object(m.dt,'datetime',ClosedSession))
         c='600001.SH'
         dates=['20261201','20261202','20261203','20261204','20261207','20261208','20261209']
         ds={d:1 for d in dates}

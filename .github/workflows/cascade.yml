@@ -1,6 +1,11 @@
 name: DC30 daily rankings and paper ledger
 on:
   workflow_dispatch:
+    inputs:
+      signal_date:
+        description: Optional expected D in YYYYMMDD, checked before scoring
+        required: false
+        type: string
   push:
     branches: [main]
     paths:
@@ -11,15 +16,15 @@ on:
       - 'scripts/source_rank_outcome.py'
       - 'src/dc30/exit_policy.py'
       - '.github/workflows/cascade.yml'
+      - 'ops/ranking-recovery.json'
   schedule:
-    # Beijing 17:35 (status), 23:25 (after the upstream archive), and daily 07:40 recovery.
-    - cron: '35 9 * * 1-5'
-    - cron: '25 15 * * 1-5'
-    - cron: '40 23 * * *'
+    # 19:30 Asia/Shanghai. The verified exchange calendar handles holidays.
+    - cron: '30 11 * * 1-5'
 permissions:
   contents: write
 concurrency:
-  group: dc30-cascade-main
+  group: >-
+    ${{ github.event_name == 'push' && !startsWith(github.event.head_commit.message, 'dc30-recover: ') && 'dc30-cascade-ci' || 'dc30-cascade-main' }}
   cancel-in-progress: false
 jobs:
   rank:
@@ -37,7 +42,52 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m unittest discover -s tests -p 'test_cascade*.py'
+      - name: Select scheduled delivery or dated recovery (ordinary code pushes only test)
+        id: route
+        env:
+          EVENT: ${{ github.event_name }}
+          EXPECTED: ${{ inputs.signal_date }}
+          MESSAGE: ${{ github.event.head_commit.message }}
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          python - <<'PYCODE'
+          import base64, datetime, json, os, re, subprocess
+          e=os.environ
+          allowed=e['EVENT'] in ('schedule','workflow_dispatch')
+          d=e.get('EXPECTED','')
+          if e['EVENT']=='push':
+              match=re.fullmatch(r'dc30-recover: ([0-9]{8})',e.get('MESSAGE','').splitlines()[0] if e.get('MESSAGE') else '')
+              if match:
+                  path='repos/'+e['GITHUB_REPOSITORY']+'/contents/ops/ranking-recovery.json?ref='+e['GITHUB_SHA']
+                  encoded=subprocess.check_output(['gh','api',path,'--jq','.content'])
+                  marker=json.loads(base64.b64decode(encoded))
+                  d=match.group(1)
+                  if marker.get('signal_date')!=d: raise ValueError('mismatched recovery request')
+                  allowed=True
+          if d:
+              if not re.fullmatch('[0-9]{8}',d):raise ValueError('invalid signal date')
+              datetime.datetime.strptime(d,'%Y%m%d')
+          with open(e['GITHUB_OUTPUT'],'a') as f:
+              f.write('eligible='+('yes' if allowed else 'no')+'\nrequested='+d+'\n')
+          PYCODE
+      - name: Read independent minute evidence from the same repository
+        if: steps.route.outputs.eligible == 'yes'
+        uses: actions/checkout@v4
+        with:
+          repository: njedu2023-prog/a-share-top3-data
+          ref: dc30-minute-archive
+          path: minute_archive
+          persist-credentials: false
+          sparse-checkout: data/dc30_exit_archive
+      - name: Check the exchange session and existing delivery
+        id: guard
+        if: steps.route.outputs.eligible == 'yes'
+        env:
+          EXPECTED: ${{ steps.route.outputs.requested }}
+        run: python -m cascade.schedule_guard plan --archive minute_archive --requested "$EXPECTED"
       - name: Read market source
+        if: steps.guard.outputs.action == 'run'
         uses: actions/checkout@v4
         with:
           repository: njedu2023-prog/a-share-top3-data
@@ -52,17 +102,18 @@ jobs:
             /data/raw/20??/????????/daily_basic.csv
             /data/raw/20??/????????/limit_list_d.csv
             /data/raw/20??/????????/minute/1min/*.csv
-      - name: Read independent minute evidence from the same repository
-        uses: actions/checkout@v4
-        with:
-          repository: njedu2023-prog/a-share-top3-data
-          ref: dc30-minute-archive
-          path: minute_archive
-          persist-credentials: false
-          sparse-checkout: data/dc30_exit_archive
       - name: Score frozen weights and settle paper accounts
-        run: python -m cascade.daily --upstream upstream --archive minute_archive
+        if: steps.guard.outputs.action == 'run'
+        env:
+          SIGNAL_DATE: ${{ steps.guard.outputs.signal_date }}
+        run: python -m cascade.daily --upstream upstream --archive minute_archive --expected-date "$SIGNAL_DATE"
       - name: Publish derived JSON to DC30
+        if: steps.guard.outputs.action == 'run'
         env:
           GH_TOKEN: ${{ github.token }}
         run: python -m cascade.publish
+      - name: Confirm frozen lists and paper nominations
+        if: steps.guard.outputs.action == 'run'
+        env:
+          SIGNAL_DATE: ${{ steps.guard.outputs.signal_date }}
+        run: python -m cascade.schedule_guard verify --requested "$SIGNAL_DATE"

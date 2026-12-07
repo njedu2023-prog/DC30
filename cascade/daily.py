@@ -45,9 +45,10 @@ def promotion(days,source,as_of):
     for b in counts.values():b['rate']=b['promoted']/b['known'] if b['known'] else None
     return dict(scope='FORWARD_ONLY',method='T_CLOSE_LIMIT',as_of=as_of,by_rank=[counts[i] for i in sorted(counts)],daily=hist)
 
-def build(source,archive,out,now=None):
+def build(source,archive,out,now=None,*,expected_date=None):
     live_clock=now is None
     now=(now or dt.datetime.now(s.BJ)).astimezone(s.BJ); today=now.strftime('%Y%m%d'); flags,windows=s.cal(archive); D=s.target(now,flags)
+    if expected_date is not None and D!=m.date(expected_date):raise ValueError('eligible signal date changed before scoring')
     if D<LAUNCH:raise ValueError('before new system launch')
     model=m.load_model();out=Path(out); dst=out/'days'
     dst.mkdir(parents=True,exist_ok=True)
@@ -98,6 +99,7 @@ def build(source,archive,out,now=None):
 
 def main():
     a=argparse.ArgumentParser(description=__doc__);a.add_argument('--upstream',type=Path,required=True);a.add_argument('--archive',type=Path,required=True);a.add_argument('--out',type=Path,default=ROOT/'docs/data')
-    c=a.parse_args();d,b=build(s.Source(c.upstream),s.Source(c.archive),c.out)
+    a.add_argument('--expected-date',help='Abort if the eligible ranking day changed while queued')
+    c=a.parse_args();d,b=build(s.Source(c.upstream),s.Source(c.archive),c.out,expected_date=c.expected_date)
     print(d['D'],d['status'],len(d['rows']),'profit paper accounts',len(b['accounts']))
 if __name__=='__main__':main()
