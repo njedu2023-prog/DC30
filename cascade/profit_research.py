@@ -5,6 +5,7 @@ import math
 from itertools import groupby
 from pathlib import Path
 
+from .model_metrics import ModelMetrics
 from .exits import SCHEMA as EXIT_SCHEMA
 from .ledger import CODE, date8
 from .model import SOURCE, rank4_release, R4_SHA256
@@ -91,7 +92,7 @@ def merge_day(day, evidence, as_of):
     return out
 
 
-def refresh_research(days, model, as_of, out, *, save):
+def refresh_research(days, model, as_of, out, *, save, promotion=None):
     """Keep the latest month inline. Older months are separate immutable-sized files."""
     date8(as_of)
     out = Path(out)
@@ -99,12 +100,15 @@ def refresh_research(days, model, as_of, out, *, save):
     check(len({d['D'] for d in days}) == len(days), 'duplicate ranking day')
     latest_month = days[-1]['D'][:6] if days else None
     index = dict(schema=SCHEMA, as_of=as_of, simulation_only=True, model=model_card(model, days[-1]["D"] if days else None), days=[], archives=[])
+    metrics = ModelMetrics(promotion) if promotion is not None else None
     for month, group in groupby(days, lambda d:d['D'][:6]):
         chunk=[]
         for d in group:
             f=out/'exits'/(d['D']+'.json')
             e=json.loads(f.read_bytes()) if d['status']!='DATA_PENDING' else None
             chunk.append(merge_day(d,e,as_of))
+            if metrics is not None:
+                metrics.add(chunk[-1])
         if month==latest_month:
             index['days']=chunk
         else:
@@ -115,3 +119,7 @@ def refresh_research(days, model, as_of, out, *, save):
                                           row_count=sum(len(d['rows']) for d in chunk),
                                           sha256=hashlib.sha256((out/path).read_bytes()).hexdigest()))
     save(out/'profit-research.json',index)
+    if metrics is not None:
+        fold = next(f for f in model['training']['promotion_folds'] if f['asof'] == model['effective_from'])
+        save(out/'model-profile.json', dict(schema='dc30.model-profile.v1', as_of=as_of, model=index['model'],
+                                          promotion_fit=fold, evidence=metrics.rows()))

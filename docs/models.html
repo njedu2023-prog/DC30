@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DC30 · 模型与数据</title><link rel="stylesheet" href="./cascade.css?v=split1"><link rel="stylesheet" href="./models.css">
+<script defer src="./cascade-common.js?v=split1"></script><script defer src="./models.js"></script></head><body>
+<a class="skip" href="#training">跳到模型档案</a>
+<header><div class="wrap head"><div><h1>DC30 · 模型与数据</h1><p>首板双榜模型档案</p></div><a class="backHome" id="back" href="./index.html">返回双榜</a></div></header>
+<main class="wrap paperPage"><nav class="workspace" aria-label="页面导航"><a href="./index.html#rankings">名单与两项排序</a><a href="./accounts.html">盈利累计统计</a><a href="./promotion.html">晋级次日表现</a><a href="./ledger.html">模拟账本</a><a href="./models.html" class="active" aria-current="page">模型与数据</a><a href="./outputs/decision/profit_research/">盈利模型研究台 ↗</a></nav>
+<div id="transport" class="notice" role="status" hidden></div>
+<section id="training" class="panel"><div class="panelHead"><h2>在用模型与训练记录</h2><span id="asof" class="chip">读取中</span></div>
+<p class="help">D 收盘后，全池先计算晋级概率，再计算预计扣费净收益。所有首板都参加两次排序。</p>
+<div class="modelGrid"><article><h3>盈利模型</h3><p id="profitFit">正在读取冻结权重资料…</p><p id="adjust"></p></article>
+<article><h3>晋级模型</h3><p id="promoFit">正在读取冻结权重资料…</p><p id="calib"></p></article></div>
+<p class="help">训练截止日指拟合或校准所用的最后已知结果日期。权重入库时间见版本记录，训练完成的具体时刻未留档。每日出榜沿用冻结权重。</p></section>
+<section class="panel"><div class="panelHead"><h2>盈利模型能力参考</h2><a href="./outputs/decision/profit_research/">查看逐股研究</a></div>
+<div class="scroll" tabindex="0" aria-label="盈利模型能力指标"><table><thead><tr><th>版本 · 样本</th><th>信号日数</th><th>可核验 / 前十席位</th><th>已平仓 / 确认未买</th><th>前十平均净收益</th><th>平仓胜率</th><th>前十超全池</th><th>可比日数</th></tr></thead><tbody id="profitMetrics"></tbody></table></div>
+<p class="help">每个已核验席位等权，确认未买按零收益；未核实和未到期保留未知。胜率只算已平仓交易。超全池按同日等权比较，再对全池结果齐全的交易日取平均，单位为百分点。这里统计模拟席位。</p></section>
+<section class="panel"><div class="panelHead"><h2>晋级模型能力参考</h2><a href="./promotion.html">查看分名次表现</a></div>
+<div class="scroll" tabindex="0" aria-label="晋级模型能力指标"><table><thead><tr><th>版本 · 正式前瞻</th><th>前十晋级 / 已核验</th><th>前十晋级率</th><th>全池晋级 / 已核验</th><th>全池晋级率</th><th>Brier 分数</th></tr></thead><tbody id="promotionMetrics"></tbody></table></div>
+<p class="help">以 T 日收盘是否封二板核验。Brier 分数是预测概率与实际 0/1 结果的均方差，越低越好。未取得结果时不计算。样本很少时，单日晋级率不能代表长期能力。</p></section>
+<section class="panel"><div class="panelHead"><h2>历史使用版本</h2></div><div class="scroll" tabindex="0" aria-label="版本使用记录"><table><thead><tr><th>版本</th><th>权重入库（北京时间）</th><th>生效信号日</th><th>已归档正式名单</th><th>当前状态</th></tr></thead><tbody id="versions"></tbody></table></div><p class="help">正式使用日期取自提前冻结的名单。历史回放单列，不计入正式前瞻。</p></section>
+<section class="panel"><div class="panelHead"><h2>交易规则与数据来源</h2></div><div class="modelGrid"><article><h3>模拟结算</h3><p>D 日排名，T 日竞价模拟买入，T+1 日按该名单约定的退出时间核验。13:01 指令对应结束于 13:02 的首根分钟线。往返成本 0.45%。仅盈利前十进入影子账户。</p></article>
+<article><h3>核验所选名单</h3><p id="selected" role="status">正在读取…</p><p id="sources"></p></article></div>
+<p class="help"><a href="https://github.com/njedu2023-prog/a-share-top3-data">日常行情来源</a> · <a href="https://github.com/njedu2023-prog/DC30/tree/main/cascade/artifacts">冻结权重与训练说明</a> · <a href="./data/model-profile.json">查看指标数据</a> · <a href="https://github.com/njedu2023-prog/DC30">DC30 工程</a></p></section>
+<noscript><p>请启用 JavaScript，或直接打开上面的指标数据和冻结权重。</p></noscript>
+<footer>历史回放和正式前瞻分开统计，均不代表真实委托成交。</footer></main></body></html>

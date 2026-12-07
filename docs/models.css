@@ -1,0 +1,5 @@
+.modelGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;padding:10px 12px}
+.modelGrid article p{margin:5px 0;font-size:13px;line-height:1.6;overflow-wrap:anywhere}
+.paperPage table a,.modelGrid a,.panelHead a{font-size:12px}.paperPage th,.paperPage td{padding:6px 9px}
+.versionId{display:block;color:var(--muted);font-size:11px;white-space:normal;overflow-wrap:anywhere}
+@media(max-width:640px){.modelGrid{grid-template-columns:1fr;gap:6px}.panelHead{flex-wrap:wrap}}

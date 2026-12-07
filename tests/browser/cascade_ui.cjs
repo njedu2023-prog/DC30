@@ -16,6 +16,8 @@ const exitReport=(cohort,settled)=>({D:cohort.D,T:cohort.T,U:cohort.U,as_of:"202
  }).reverse()});
 data["exits/"+day.D+".json"]=exitReport(day,false);
 data["exits/"+historyDay.D+".json"]=exitReport(historyDay,true);
+data["t-close/"+historyDay.D+".json"]={D:historyDay.D,T:historyDay.T,as_of:historyDay.T,status:"OBSERVED",upstream_sha:"1".repeat(40),source_blob:"2".repeat(40),
+ changes:Object.fromEntries(historyDay.rows.map((r,i)=>[r.code,[.1,-.08,0][i]??null]))};
 async function waitForRows(page, expected) {
   await page.waitForFunction(n => document.querySelectorAll("#rankBody tr").length === n, expected);
 }
@@ -43,7 +45,7 @@ async function verifyNameBadges(page) {
     const expected = day.rows.find(r => r.name === actual.name);
     assert.ok(expected);
     assert.doesNotMatch(actual.nameCell, /盈\s*[12]/);
-    assert.deepEqual(actual.tags, expected.promotion_rank <= 3 ? ["晋" + expected.promotion_rank] : []);
+    assert.deepEqual(actual.tags, []);
     assert.equal(actual.profitRank, String(expected.profit_rank));
   }
 }
@@ -59,12 +61,18 @@ async function verifyExitColumn(page){
  const h=page.locator("#rankTable thead th").last();
  assert.ok(await h.isVisible());assert.match(await h.innerText(),/T\+1/);
  await showFullPool(page, day.rows.length);
- await lastCell(page,byCode(1),/^未到期$/);
+ await lastCell(page,byCode(1),/^2026-12-08$/);
  await page.locator("#datePicker").selectOption(historyDay.D);
  await waitForRows(page, 10);
  await showFullPool(page, historyDay.rows.length);
  await lastCell(page,byCode(1),/^\+2\.55%$/);
  assert.equal(await page.locator("#rankBody tr td.exitCol:last-child").count(),historyDay.rows.length);
+ assert.equal(await page.locator("#rankTable th.resultCol + th.tCloseCol").innerText(),"T 日涨跌");
+ for(const [idx,label] of [[1,"+10.00%"],[2,"-8.00%"],[3,"0.00%"],[4,"待核验"]]){
+   const row=page.locator("#rankBody tr").filter({has:page.getByText(byCode(idx),{exact:true})});
+   await row.locator("td.resultCol + td.tCloseCol").filter({hasText:label}).waitFor();
+   assert.equal(await row.locator("td.tCloseCol").innerText(),label);
+ }
  for(const [i,expected] of [[2,/^未成交$/],[3,/^到期受限$/],[4,/^买入待核$/],[5,/^退出待核$/],[6,/^日期待核$/],[7,/^-1\.45%$/],[8,/^\+?0\.00%$/]])
    await lastCell(page,byCode(i),expected);
  await page.locator("#byPromo").click();
@@ -78,7 +86,7 @@ async function verifyExitColumn(page){
  await page.locator("#datePicker").selectOption("20261203"); // deliberately missing exits file
  await showFullPool(page,day.rows.length);
  await lastCell(page,byCode(1),/^待核验$/);
- await page.locator("#datePicker").selectOption(day.D);await showFullPool(page,day.rows.length);await lastCell(page,byCode(1),/^未到期$/);
+ await page.locator("#datePicker").selectOption(day.D);await showFullPool(page,day.rows.length);await lastCell(page,byCode(1),/^2026-12-08$/);
 }
 // Hold the old report until the trader switches dates, then ensure it cannot repaint the new cohort.
 async function staleExitResponse(page){
@@ -171,7 +179,7 @@ for(const altered of [{...goodReport,D:day.D},{...goodReport,round_trip_cost:0},
  await race.route(tamperPattern,r=>r.fulfill({json:altered}));
  await race.locator("#datePicker").selectOption(historyDay.D);await showFullPool(race,17);await lastCell(race,historyDay.rows[0].code,/^待核验$/);
  assert.equal(await race.locator("#rankBody tr").count(),historyDay.rows.length);
- await race.locator("#datePicker").selectOption(day.D);await showFullPool(race,17);await lastCell(race,day.rows[0].code,/^未到期$/);
+ await race.locator("#datePicker").selectOption(day.D);await showFullPool(race,17);await lastCell(race,day.rows[0].code,/^2026-12-08$/);
  await race.unroute(tamperPattern);
 }
 await race.close();console.log("PASS full-pool after-cost outcomes, each settlement state, missing/mismatched report and delayed old response");
@@ -195,6 +203,13 @@ if(fs.existsSync(path.join(root,"data","latest.json"))){
  await q.goto(origin); await q.waitForFunction(d=>document.querySelector("#D").textContent===d,snap.D.slice(0,4)+"-"+snap.D.slice(4,6)+"-"+snap.D.slice(6));
  await waitForRows(q,Math.min(10,snap.rows.length));await showFullPool(q,snap.rows.length);assert.equal(await q.locator("#accountBody,#detailBody").count(),0);await q.locator("#byProfit").click();
  if(snap.rows.length){assert.equal(await tickerOf(q.locator("#rankBody tr").first()),snap.rows.find(r=>r.profit_rank===1).code);}
+ await q.locator("#modelLink").click(); await q.locator("#asof").filter({hasText:"统计截至"}).waitFor();
+ assert.ok(await q.locator("#profitMetrics tr").count()>0);
+ assert.ok(await q.locator("#versions tr").count()>=2);
+ assert.match(await q.locator("#profitFit").innerText(),/岭回归/);
+ await q.locator("#selected").filter({hasText:snap.model_version}).waitFor();
+ await q.goto(origin+"/?d="+snap.D+"#method");await q.waitForURL("**/models.html?d="+snap.D);
+ await q.locator("#back").click();await waitForRows(q,Math.min(10,snap.rows.length));
  await q.locator(".workspace a[href$='accounts.html']").click();await q.locator("#accountBody a").last().waitFor();assert.equal(await q.locator("#accountBody a").count(),10);await q.locator("#accountBody a").last().click();await q.waitForFunction(()=>document.querySelector("#ledgerTitle")?.textContent.includes("盈10")&&document.querySelector("#slotSummary")?.textContent.includes("期初"));await q.locator("#historyTab").click();const book=JSON.parse(fs.readFileSync(path.join(root,"data","ledger.json"),"utf8"));
  assert.equal(await q.locator("#detailBody tr").count(),book.accounts[9].history.length);await q.close();console.log("PASS actual bundle "+snap.D+" "+snap.rows.length+" ranked, 10 independent accounts");}
 }finally{if(browser)await browser.close();await new Promise(r=>server.close(r));}})().catch(e=>{console.error(e);process.exitCode=1;});

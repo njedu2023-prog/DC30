@@ -1,0 +1,50 @@
+/* Read-only view of the frozen weights, verified lists and per-version outcome summaries. */
+"use strict";
+(async()=>{
+ const {$,el,cell,set,read,date,datere,pct,num,msg}=window.DC30View;
+ const base="dc30-firstboard-hgb-platt-ridge-1301-v1-20261201", v2="dc30-firstboard-rank4-residual-1301-v2-20261207";
+ const catalogue=new Map([
+  [base,["V1 · 基础双榜","2026-12-06 19:00:58","af56bf39c782eba0e02671bff8ef86fabdf086d6"]],
+  [v2,["V2 · 盈4修正","2026-12-06 23:00:23","ca273d45272927d0651d001f9c2c367b56bde048"]]
+ ]);
+ const short=v=>catalogue.get(v)?.[0]||v, fmt=v=>num(v)?pct(v,true):"样本不足", fraction=(x,n)=>n?pct(x/n):"待核验";
+ const link=(url,label)=>{const a=el("a",label);a.href=url;return a;};
+ function row(id,values){const tr=el("tr");for(const v of values)cell(tr,v);$(id).append(tr);return tr;}
+ const d=new URL(location.href).searchParams.get("d");
+ async function source(){
+  if(d&&!datere.test(d)){set("selected","名单日期无效");return;}
+  try{
+   const {data:x,base:url}=await read(d?"days/"+d+".json":"latest.json");
+   if(!datere.test(x.D)||(d&&d!==x.D))throw Error();
+   set("selected","D "+date(x.D)+" · "+(x.model_version||"版本待核验")+" · 名单数据截至 "+(x.as_of||"待核验"));
+   $("back").href="./index.html?d="+x.D;
+   const links=$("sources");links.append(link(url,"冻结名单"));
+   if(["READY","BACKTEST","EMPTY"].includes(x.status))links.append(" · ",link("./data/exits/"+x.D+".json","到期收益明细"));
+   if(/^[a-f0-9]{40}$/.test(x.upstream_sha))links.append(" · ",link("https://github.com/njedu2023-prog/a-share-top3-data/tree/"+x.upstream_sha,"上游 "+x.upstream_sha.slice(0,9)));
+  }catch{set("selected","本期名单来源待核验");}
+ }
+ void source();
+ try{
+  const {data:x}=await read("model-profile.json");
+  if(x.schema!=="dc30.model-profile.v1"||!datere.test(x.as_of)||!Array.isArray(x.evidence))throw Error();
+  const m=x.model, a=m.official_profit_release, f=x.promotion_fit, ev=x.evidence;
+  set("asof","统计截至 "+date(x.as_of));
+  set("profitFit","Ridge 岭回归依据 "+m.features.length+" 项输入给全池打分，包括量价、缺值标志、池大小、晋级概率及其分位。训练截至 "+date(m.training_end)+"，共 "+m.profit_training_days+" 个信号日、"+m.profit_training_rows+" 个席位，其中 "+m.verified_sells+" 个已平仓、"+m.verified_no_fills+" 个确认未买。正则化参数为 "+m.ridge_alpha+"。");
+  set("adjust","盈4修正层使用截至 "+date(a.training_end)+" 的 "+a.training_rows+" 个历史盈4样本，学习原盈利分的预测误差。自 "+date(a.effective_from)+" 起，向每只股票的基础分加入 "+pct(a.weight)+" 的预计误差，再对全池排序。"+a.training_origin);
+  set("promoFit","直方图梯度提升分类器使用 "+m.promotion_features.length+" 项首板特征、"+m.promotion_trees+" 棵树预测次日收盘封二板。最终一轮拟合覆盖 "+f.train_dates+" 个信号日、"+m.promotion_fit_rows+" 条样本，拟合标签截至 "+date(f.fit_max_label)+"。");
+  set("calib","Platt 概率校准覆盖 "+f.calibration_dates+" 个信号日、"+m.promotion_calibration_rows+" 条样本，首个校准信号日为 "+date(f.calibration_first_signal)+"，标签截至 "+date(f.calibration_max_label)+"。盈利层训练时使用按月份向前预测的晋级分。");
+  const sorted=ev.slice().sort((a,b)=>(b.scope==="forward")-(a.scope==="forward")||b.last.localeCompare(a.last));
+  for(const z of sorted){
+   const title=short(z.version)+" · "+(z.scope==="forward"?"正式前瞻":"历史回放");
+   row("profitMetrics",[title,z.days,z.known+" / "+z.top,z.settled+" / "+z.cash,fmt(z.mean),num(z.win_rate)?pct(z.win_rate):"样本不足",num(z.spread)?(z.spread>0?"+":"")+(z.spread*100).toFixed(2)+" 个百分点":"样本不足",z.paired_days]);
+   if(z.scope==="forward")row("promotionMetrics",[short(z.version),z.promo10_hits+" / "+z.promo10_known,fraction(z.promo10_hits,z.promo10_known),z.promo_hits+" / "+z.promo_known,fraction(z.promo_hits,z.promo_known),num(z.brier)?z.brier.toFixed(4):"待核验"]);
+  }
+  for(const id of [...new Set([m.id,...sorted.map(z=>z.version),m.base_id])]){
+   const rec=catalogue.get(id), z=ev.find(z=>z.version===id&&z.scope==="forward");
+   const when=id===a.id?a.effective_from:id===m.base_id?m.effective_from:null;
+   const tr=row("versions",[short(id),"",when?date(when):"未记录",z?(z.first===z.last?date(z.first):date(z.first)+" 至 "+date(z.last))+"（"+z.days+" 份）":"尚无正式名单",id===m.id?"当前在用":"历史版本"]);
+   const sub=el("span",id);sub.className="versionId";tr.cells[0].append(sub);
+   if(rec)tr.cells[1].append(link("https://github.com/njedu2023-prog/DC30/commit/"+rec[2],rec[1]));else tr.cells[1].textContent="未记录";
+  }
+ }catch{set("asof","数据暂不可用");set("profitFit","训练记录待核验");set("promoFit","训练记录待核验");msg("transport","模型档案暂时无法读取，请稍后刷新，或查看页面下方的权重与指标数据。");}
+})();

@@ -28,10 +28,10 @@ function makeDay(date, count) {
 }
 function report(day) {
   return { D: day.D, T: day.T, U: day.U, exit_clock: "13:01", round_trip_cost: 0.0045,
-    as_of: "20261206", rows: day.rows.map(r => ({ code: r.code, status: "PENDING", net_return: null })) };
+    as_of: day.D, rows: day.rows.map(r => ({ code: r.code, status: "PENDING", net_return: null })) };
 }
 const latest = makeDay(currentDate, 13);
-const few = makeDay(shortDate, 2);
+const few = { ...makeDay(shortDate, 2), T: "20261125", U: "20261126" };
 const data = new Map([
   ["latest.json", latest], [`days/${currentDate}.json`, latest], [`days/${shortDate}.json`, few],
   [`days/${emptyDate}.json`, { D: emptyDate, status: "EMPTY", rows: [] }],
@@ -147,7 +147,7 @@ async function exercise(page, width) {
   await page.route(base + "**", serve);
   await page.goto(base);
   await rowCount(page, 10);
-  await page.locator("#rankBody tr").first().locator("td:last-child").filter({ hasText: "未到期" }).waitFor();
+  await page.locator("#rankBody tr").first().locator("td:last-child").filter({ hasText: "2026-12-08" }).waitFor();
   assert.equal(await page.locator("#byProfit").getAttribute("aria-pressed"), "true");
   assert.equal(await page.locator("#rowCount,#poolCount,#onlyTen,#search").count(), 0);
   const top = page.locator("#rankBody tr").first();
@@ -156,6 +156,9 @@ async function exercise(page, width) {
   assert.doesNotMatch(await page.locator("body").innerText(), /连板路径|路径变化|首板起点/);
   await checkIndustryColumn(page, top, latest.rows[12]);
   const height = await checkLayout(page, width);
+  assert.equal(await top.locator(".estimatedProfit:visible").evaluate(el=>getComputedStyle(el).fontWeight),"700");
+  assert.equal(await page.locator("section#method,#provenance").count(),0);
+  assert.match(await page.locator("#modelLink").getAttribute("href"), /models\.html\?d=20261204$/);
   assert.equal(await page.locator("nav.workspace a[href*='profit_research']").count(), 1);
   assert.equal(await page.locator("#downloadRows").isVisible(), true);
   const toggle = page.locator("#toggleAll");
@@ -182,6 +185,7 @@ async function exercise(page, width) {
   await toggle.click();
   await page.locator("#datePicker").selectOption(shortDate);
   await rowCount(page, 2);
+  await top.locator("td:last-child").filter({hasText:"2026-11-26"}).waitFor();
   await top.locator("td.industryCol").filter({hasText:"行业600001.SH"}).waitFor();
   await checkIndustryColumn(page, top, few.rows[0]);
   const [download]=await Promise.all([page.waitForEvent("download"),page.locator("#downloadRows").click()]);

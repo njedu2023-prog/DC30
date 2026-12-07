@@ -2,13 +2,14 @@
 "use strict";
 (()=>{
 const {$,el,set,visible,datere,date,num,pct,direction,cell,msg,opts,read}=window.DC30View;
-let day=null,dates=[],latestD=null,sort="profit",stats=null,industries=new Map(),requestId=0,exitBook=null,exitMode="loading",expanded=false;
+let day=null,dates=[],latestD=null,sort="profit",stats=null,industries=new Map(),tCloses=null,requestId=0,exitBook=null,exitMode="loading",expanded=false;
 function legacy(){
  const u=new URL(location.href), key=u.hash;
- const file=key==="#promotionStats"?"promotion.html":key==="#accounts"?"accounts.html":key==="#ledger"||(!key&&u.searchParams.get("view")==="paper-account")?"ledger.html":null;
+ const file=key==="#method"?"models.html":key==="#promotionStats"?"promotion.html":key==="#accounts"?"accounts.html":key==="#ledger"||(!key&&u.searchParams.get("view")==="paper-account")?"ledger.html":null;
  if(!file)return false;
  const dst=new URL(file,location.href),r=u.searchParams.get("rank");
  if(file==="ledger.html"&&/^(?:[1-9]|10)$/.test(r||""))dst.searchParams.set("rank",r);
+ if(file==="models.html"&&datere.test(u.searchParams.get("d")))dst.searchParams.set("d",u.searchParams.get("d"));
  location.replace(dst.href);return true;
 }
 if(legacy())return;
@@ -33,7 +34,7 @@ function nav(d){
 function navigate(d,replace=false){
  const u=new URL(location.href);if(d)u.searchParams.set("d",d);else u.searchParams.delete("d");if(replace)history.replaceState(null,"",u);else history.pushState(null,"",u); loadDay(d||"",!d);
 }
-const exitLabels=Object.freeze({PENDING:"未到期",NO_FILL:"未成交",DEFERRED:"到期受限",ENTRY_UNKNOWN:"买入待核",EXIT_UNKNOWN:"退出待核",CALENDAR_PENDING:"日期待核"});
+const exitLabels=Object.freeze({PENDING:"日期待核",NO_FILL:"未成交",DEFERRED:"到期受限",ENTRY_UNKNOWN:"买入待核",EXIT_UNKNOWN:"退出待核",CALENDAR_PENDING:"日期待核"});
 function checkedExits(v,ranked){
  if(v?.D!==ranked.D||!datere.test(v.as_of)||v.round_trip_cost!==0.0045||!Array.isArray(v.rows)||v.rows.length!==ranked.rows.length)throw Error("到期数据与名单不符");
  for(const k of ["T","U"])if((v[k]!=null&&!datere.test(v[k]))||(ranked[k]&&v[k]&&v[k]!==ranked[k]))throw Error("到期日历不符");
@@ -49,8 +50,8 @@ function checkedExits(v,ranked){
 }
 async function loadExits(ranked,id){
  if(!ranked.rows.length)return;
- try{const {data,base}=await read("exits/"+ranked.D+".json");if(id!==requestId)return;
-  exitBook=checkedExits(data,ranked);exitMode="ready";$("exitSource").href=base;visible("exitSource",true);
+ try{const {data}=await read("exits/"+ranked.D+".json");if(id!==requestId)return;
+  exitBook=checkedExits(data,ranked);exitMode="ready";
   updateDates(ranked.D);
  }catch{if(id!==requestId)return;exitBook=null;exitMode="missing";}
  drawRank();
@@ -76,10 +77,35 @@ async function loadIndustries(ranked,id){
  }catch{if(id!==requestId)return;industries=new Map();}
  drawRank();
 }
+async function loadTCloses(ranked,id){
+ if(!ranked.T||!ranked.rows.length)return;
+ try{
+  const {data:x}=await read("t-close/"+ranked.D+".json");if(id!==requestId)return;
+  if(x?.D!==ranked.D||x.T!==ranked.T||!datere.test(x.as_of)||!x.changes||
+     !["PENDING","MISSING","OBSERVED"].includes(x.status)||!/^([a-f0-9]{40})$/.test(x.upstream_sha)||
+     (x.status==="PENDING")!==(x.T>x.as_of)||
+     (x.status==="OBSERVED"?!/^[a-f0-9]{40}$/.test(x.source_blob):x.source_blob!==null)||
+     Object.keys(x.changes).length!==ranked.rows.length||
+     !ranked.rows.every(r=>Object.hasOwn(x.changes,r.code)&&(x.changes[r.code]===null||
+       (x.status==="OBSERVED"&&num(x.changes[r.code])))))throw Error("T 日收盘数据与名单不符");
+  tCloses=x;
+ }catch{if(id!==requestId)return;tCloses=null;}
+ drawRank();
+}
+const beijingClock=new Intl.DateTimeFormat("sv-SE",{timeZone:"Asia/Shanghai",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"});
+function tChange(code){
+ const value=tCloses?.changes[code];
+ if(num(value))return {value,label:pct(value,true)};
+ const clock=beijingClock.format(new Date()).replace(/[^0-9]/g,"");
+ const pending=day?.T&&clock<day.T+"1500";
+ return {value:null,label:pending?"待收盘":"待核验"};
+}
 function industryFor(code){return industries.get(code)||"行业待核";}
 function resultFor(code){
  const r=exitBook?.byCode.get(code),value=r?.status==="SETTLED"?r.net_return:null;
- return {value,label:num(value)?pct(value,true):r?exitLabels[r.status]:exitMode==="loading"?"读取中":"待核验",
+ const due=exitBook?.U||day?.U, buy=exitBook?.T||day?.T;
+ const pendingDate=r?.status==="PENDING"&&datere.test(due)&&datere.test(buy)&&day.D<buy&&buy<due;
+ return {value,label:num(value)?pct(value,true):pendingDate?date(due):r?exitLabels[r.status]:exitMode==="loading"?"读取中":"待核验",
   tone:r?.status==="NO_FILL"?"neutral":r?.status==="PENDING"||r?.status==="DEFERRED"?"pending":"missing"};
 }
 function truth(label,tone){const tag=el("span",label);tag.className="truthBadge "+tone;return tag;}
@@ -97,13 +123,13 @@ const observedResults=()=>new Map((stats?.daily?.find(s=>s.D===day?.D)?.observat
 const promotionLabel=observed=>observed===true?"已封二板":observed===false?"未封二板":"待核验";
 function downloadRows(){
  const rows=visibleRows();if(!day||!rows.length)return;
- const headers=["D 信号日","T 竞价买入日","T+1 退出日","代码","名称","行业","盈利名次","盈利分（预计净收益）","晋级名次","晋级概率","T 日收盘晋级","T+1 退出收益率","退出状态","到期数据截至"];
+ const headers=["D 信号日","T 竞价买入日","T+1 退出日","代码","名称","行业","盈利名次","盈利分（预计净收益）","晋级名次","晋级概率","T 日收盘晋级","T 日涨跌","T+1 退出收益率","退出状态","到期数据截至"];
  const observed=observedResults();
  // Numeric percentages are produced from verified numbers; text cells cannot become spreadsheet formulas.
  const safeText=v=>{const x=String(v??"");return /^[\s]*[=+@-]/.test(x)?"'"+x:x;};
  const lines=[headers,...rows.map(r=>{
   const {value,label}=resultFor(r.code);
-  return [date(day.D),date(day.T||exitBook?.T),date(day.U||exitBook?.U),safeText(r.code),safeText(r.name),safeText(industryFor(r.code)),r.profit_rank,pct(r.profit_score),r.promotion_rank,pct(r.promotion_probability),promotionLabel(observed.get(r.code)),num(value)?pct(value):"",num(value)?"已核验":label,exitBook?date(exitBook.as_of):""];
+  return [date(day.D),date(day.T||exitBook?.T),date(day.U||exitBook?.U),safeText(r.code),safeText(r.name),safeText(industryFor(r.code)),r.profit_rank,pct(r.profit_score),r.promotion_rank,pct(r.promotion_probability),promotionLabel(observed.get(r.code)),tChange(r.code).label,num(value)?pct(value):"",num(value)?"已核验":exitBook?.byCode.get(r.code)?.status==="PENDING"?"待退出":label,exitBook?date(exitBook.as_of):""];
  })];
  const csv=lines.map(fields=>fields.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(",")).join("\r\n");
  const url=URL.createObjectURL(new Blob(["\uFEFF",csv,"\r\n"],{type:"text/csv;charset=utf-8"})),a=el("a");
@@ -118,7 +144,7 @@ function drawRank(){
   const td=cell(tr);td.className="rankCol";
   const tag=el("span",String(n));tag.className="rankBadge "+kind;
   tag.setAttribute("aria-label",prefix+"第 "+n+" 名");td.append(tag);
-  const score=el("span",pct(value,sign));if(sign)direction(score,value);score.classList.add("phoneMetric");td.append(score);
+  const score=el("span",pct(value,sign));if(sign){direction(score,value);score.classList.add("estimatedProfit");}score.classList.add("phoneMetric");td.append(score);
  }
  for(const r of lst){
   const tr=el("tr"),codeCell=cell(tr),code=el("span",r.code),stock=cell(tr);
@@ -128,16 +154,13 @@ function drawRank(){
   inline.className="inlineCode";name.className="stock";
   stock.append(inline," ",name);
   cell(tr,industryFor(r.code)).className="industryCol industry";
-  if(r.promotion_rank<=3){
-   const tags=el("span");tags.className="stockTags";tags.setAttribute("aria-hidden","true");
-   const mark=el("span","晋"+r.promotion_rank);mark.className="rankBadge promotionBadge";
-   tags.append(mark);stock.append(tags);
-  }
   badge(tr,r.profit_rank,"profitBadge","盈利",r.profit_score,true);
-  const value=cell(tr,pct(r.profit_score,true));direction(value,r.profit_score);value.classList.add("metricCol");
+  const value=cell(tr,pct(r.profit_score,true));direction(value,r.profit_score);value.classList.add("metricCol","estimatedProfit");
   badge(tr,r.promotion_rank,"promotionBadge","晋级",r.promotion_probability,false);
   cell(tr,pct(r.promotion_probability)).className="metricCol";
-  const obs=observed.get(r.code),result=cell(tr);result.className="resultCol";result.append(truth(promotionLabel(obs),obs==null?"pending":obs?"final":"neutral"));exitCell(tr,r.code);body.append(tr);
+  const obs=observed.get(r.code),result=cell(tr);result.className="resultCol";result.append(truth(promotionLabel(obs),obs==null?"pending":obs?"final":"neutral"));
+  const change=tChange(r.code),closeCell=cell(tr,change.label);direction(closeCell,change.value);closeCell.classList.add("tCloseCol");
+  exitCell(tr,r.code);body.append(tr);
  }
  if(rows.length){
   const basis="全池按 T 日竞价模拟买入，T+1 到期退出，已扣 0.45% 往返成本。";
@@ -171,14 +194,12 @@ function paint(d=null){
  set("status",label);$("status").className="badge"+(day?.status==="READY"||day?.status==="EMPTY"?"":" warn");
  set("summaryTitle",day?{READY:"晋级榜与盈利排序已生成",EMPTY:"当日无合格首板",DATA_PENDING:"当日数据待核实",BACKTEST:"历史研究回放 · 全首板名单"}[day.status]:"尚未取得当日榜单");
  set("summaryNote",[day?.note||"",day?.status==="BACKTEST"?"回放不计入正式影子账户。":""].filter(Boolean).join(" ")||"每个名次对应当日排序。盈亏按账本实际结算状态显示。");
- const prov=$("provenance");prov.replaceChildren(el("span","模型 "+(day?.model_version||"待核实")+" · "));
- if(/^[a-f0-9]{40}$/i.test(day?.upstream_sha||"")){const a=el("a","上游 "+day.upstream_sha.slice(0,9));a.href="https://github.com/njedu2023-prog/a-share-top3-data/tree/"+day.upstream_sha;a.rel="noopener noreferrer";a.target="_blank";prov.append(a);}else prov.append(el("span","上游版本待核实"));
- if(day?.as_of)prov.append(el("span"," · 数据截至 "+day.as_of));nav(curr);drawRank();
+ $("modelLink").href="./models.html"+(datere.test(curr)?"?d="+curr:"");nav(curr);drawRank();
 }
 async function loadDay(d,wantLatest){
- const id=++requestId;expanded=false;day=null;industries=new Map();exitBook=null;exitMode="loading";visible("exitSource",false);$("exitSource").removeAttribute("href");paint(d);$("daySource").removeAttribute("href");set("summaryTitle","正在读取榜单");msg("rankEmpty","正在读取榜单…");
+ const id=++requestId;expanded=false;day=null;industries=new Map();tCloses=null;exitBook=null;exitMode="loading";paint(d);set("summaryTitle","正在读取榜单");msg("rankEmpty","正在读取榜单…");
  if(d&&!datere.test(d)){summaryState("failure");set("summaryTitle","无效的历史日期");msg("rankEmpty","请选择历史日期或刷新最新名单。");return;}
- try{const out=await read(wantLatest||!d?"latest.json":"days/"+d+".json");if(id!==requestId)return;const x=validDay(out.data,d||null);day=x;if(wantLatest||!d)latestD=x.D;$("daySource").href=out.base;paint(d);void loadExits(x,id);void loadIndustries(x,id);}
+ try{const out=await read(wantLatest||!d?"latest.json":"days/"+d+".json");if(id!==requestId)return;const x=validDay(out.data,d||null);day=x;if(wantLatest||!d)latestD=x.D;paint(d);void loadExits(x,id);void loadIndustries(x,id);void loadTCloses(x,id);}
  catch(e){if(id!==requestId)return;day=null;paint(d);summaryState("failure");set("summaryTitle","榜单读取或校验失败");msg("rankEmpty",(e.message||"读取失败")+"。请稍后刷新，当前未显示其他日期的名单。");}
 }
 async function loadSupplement(){
