@@ -16,7 +16,9 @@
 
 **20:15 Codex 监控。** 先查本仓库 main 的当日归档、首页最新名单和盈1至盈10提名，并查 GitHub 运行状态。可用仓库中的 `python -m cascade.schedule_guard verify --requested YYYYMMDD` 核验最新交付。查明缺失后仅通过同一个 GitHub 工作流恢复。运行中等待原 run；遇故障先查日志与上游证据。源库与页面短时不同步时，分别查账本、Pages 部署；已完整冻结的榜单不再次计算。超出 T 日 09:15 后不补造前瞻记录。
 
-优先使用 `workflow_dispatch` 并传入预期信号日 `signal_date`。若当前 Connector 没有 dispatch 能力，通过一次普通仓库内容提交写 `ops/ranking-recovery.json`，内容为当日 `signal_date`、短的故障原因和原 run ID（无 run 则记 null），提交标题必须为 `dc30-recover: YYYYMMDD`。工作流从该提交读取请求并核对日期。下发前复查 main、同一工作流及当日已有请求。遇到请求竞态必须重读结果，不连续提交同一请求。所有入口共用 GitHub 并发组，在组内读取最新 main，再核对当日冻结记录、全池名次和十个账户。当日已交付则直接退出。普通代码推送只运行测试，不出榜。
+若上游当天日行情已齐，专用归档的计划时间已过，且当天仍缺完整首板池，请先核对该工作流没有活动运行。可用 Connector 向上游 main 新增一次 `ops/dc30-archive-recovery/YYYYMMDD.json`，写入 `signal_date`、原因及原运行 ID（无则为 null），提交标题为 `dc30-archive-recover: YYYYMMDD`。日期使用八位数字。专用工作流在同一并发组内复核请求；已归档的完整首板池和日历直接跳过。归档结束后核对名册、日历以及当日和前一交易日的行情指纹，再通过 DC30 原有出榜入口恢复。仅网页显示延迟时无需补跑归档。
+
+出榜优先使用 `workflow_dispatch` 并传入预期信号日 `signal_date`。若当前 Connector 没有 dispatch 能力，通过一次普通仓库内容提交写 `ops/ranking-recovery.json`，内容为当日 `signal_date`、短的故障原因和原 run ID（无 run 则记 null），提交标题必须为 `dc30-recover: YYYYMMDD`。工作流从该提交读取请求并核对日期。下发前复查 main、同一工作流及当日已有请求。遇到请求竞态必须重读结果，不连续提交同一请求。所有入口共用 GitHub 并发组，在组内读取最新 main，再核对当日冻结记录、全池名次和十个账户。当日已交付则直接退出。普通代码推送只运行测试，不出榜。
 
 ## 账户与收益
 

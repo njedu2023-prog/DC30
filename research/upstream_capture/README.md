@@ -14,6 +14,8 @@
 
 程序读取 main 已有的日线、限价、证券基础信息和逐日采集状态，核对上游文件日期、行数和重复记录。复用 [已固定版本的 DC30 首板资格逻辑](https://github.com/njedu2023-prog/DC30/blob/72cff92c6153a99ab403efb842ab7cd945ccb4d0/scripts/build_source_rank_panel.py)，从候选 D 和上一交易日的官方快照独立复建全池。没有用盈利榜或晋级榜前十缩小采集范围。资格争议单列，其股票一并请求。源文件不完整时保留未齐状态。12 月 2 日作为首次追溯的最早 D，之前的历史不会自动补拉。
 
+若上游当天日行情已齐，专用归档的计划时间已过，且当天仍缺完整首板池，请先核对该工作流没有活动运行。可用 Connector 向上游 main 新增一次 `ops/dc30-archive-recovery/YYYYMMDD.json`，写入 `signal_date`、原因及原运行 ID（无则为 null），提交标题为 `dc30-archive-recover: YYYYMMDD`。日期使用八位数字。专用工作流在同一并发组内复核请求；已归档的完整首板池和日历直接跳过。归档结束后核对名册、日历以及当日和前一交易日的行情指纹，再通过 DC30 原有出榜入口恢复。仅网页显示延迟时无需补跑归档。
+
 ## 分支与证据
 
 程序读取上游 main 中既有的标准文件。采集任务自身的提交限于同一仓库的 [dc30-minute-archive 分支](https://github.com/njedu2023-prog/a-share-top3-data/tree/dc30-minute-archive/data/dc30_exit_archive) 内以下路径。该分支最初从部署时的 main 创建，之后不借此任务移动 main。分支写入使用 GitHub API 非强制快进，仅允许白名单内的普通文件。
