@@ -10,14 +10,14 @@ const data={"days/20261126.json":historyDay,"latest.json":day,"days/20261204.jso
 const outcomes=["SETTLED","NO_FILL","DEFERRED","ENTRY_UNKNOWN","EXIT_UNKNOWN","CALENDAR_PENDING","SETTLED","SETTLED"];
 const exitReport=(cohort,settled)=>({D:cohort.D,T:cohort.T,U:cohort.U,as_of:"20261204",exit_clock:"13:01",round_trip_cost:.0045,
  rows:cohort.rows.map(({code},i)=>{
-  const status=settled?(outcomes[i]||"EXIT_UNKNOWN"):"PENDING";
-  const net_return=status==="SETTLED"?(i===0?.0255:i===6?-.0145:0):null;
+  const status=settled?([12,13].includes(i)?"SETTLED":outcomes[i]||"EXIT_UNKNOWN"):"PENDING";
+  const net_return=status==="SETTLED"?(i===0?.0255:i===6?-.0145:i===12?.08:i===13?-.11:0):null;
   return {code,status,net_return};
  }).reverse()});
 data["exits/"+day.D+".json"]=exitReport(day,false);
 data["exits/"+historyDay.D+".json"]=exitReport(historyDay,true);
 data["t-close/"+historyDay.D+".json"]={D:historyDay.D,T:historyDay.T,as_of:historyDay.T,status:"OBSERVED",upstream_sha:"1".repeat(40),source_blob:"2".repeat(40),
- changes:Object.fromEntries(historyDay.rows.map((r,i)=>[r.code,[.1,-.08,0][i]??null]))};
+ changes:Object.fromEntries(historyDay.rows.map((r,i)=>[r.code,({0:.10,1:-.08,2:0,12:.13,13:-.15})[i]??null]))};
 data["promotion.json"].daily=[{D:day.D,observations:[{code:day.rows[8].code,promoted:true},{code:day.rows[9].code,promoted:false}]}];
 async function verifyPromotionColor(page){
  const badge=page.locator(".resultCol .truthBadge.final");
@@ -71,12 +71,36 @@ async function verifyExitColumn(page){
  assert.ok(await h.isVisible());assert.match(await h.innerText(),/T\+1/);
  await showFullPool(page, day.rows.length);
  await lastCell(page,byCode(1),/^2026-12-08$/);
+ assert.equal(await page.locator("#exitShares button:visible").count(),0);
+ assert.match(await page.locator("#exitShares").innerText(),/待退出/);
  await page.locator("#datePicker").selectOption(historyDay.D);
  await waitForRows(page, 10);
+ for(const [metric,indices] of [["close",[13,1,3,2,14]],["exit",[13,1,8,7,14]]]){
+   const box=page.locator("#"+metric+"Shares");
+   await box.locator(".up").waitFor();
+   assert.deepEqual(await box.locator("button").allInnerTexts(),["+11.76%","-11.76%"]);
+   assert.match(await box.getAttribute("title"),/全名单 17 只.*持平 1/);
+   if(metric==="exit")assert.match(await box.getAttribute("title"),/未成交 1.*到期受限 1/);
+   assert.equal(await page.locator("#rankBody tr").count(),10);
+   for(const [cls,order] of [["up",indices],["down",indices.slice().reverse()]]){
+     const button=box.locator("."+cls);await button.focus();await button.press("Enter");
+     await waitForRows(page,17);
+     assert.equal(await page.locator("#toggleAll").getAttribute("aria-expanded"),"true");
+     assert.equal(await button.getAttribute("aria-pressed"),"true");
+     assert.equal(await box.locator("..").getAttribute("aria-sort"),cls==="up"?"descending":"ascending");
+     const shown=await page.locator("#rankBody .ticker").allTextContents();
+     assert.deepEqual(shown.slice(0,5),order.map(byCode));assert.equal(new Set(shown).size,17);
+     assert.equal(await page.locator("#rankBody tr").first().locator(".profitBadge").textContent(),String(18-order[0]));
+     assert.deepEqual(await button.evaluate(b=>[getComputedStyle(b).color,Number(getComputedStyle(b).fontWeight)>=700]),
+       [cls==="up"?"rgb(180, 35, 24)":"rgb(22, 114, 72)",true]);
+   }
+   await page.locator("#toggleAll").click();await waitForRows(page,10);
+   assert.equal(await page.locator("#byProfit").getAttribute("aria-pressed"),"true");
+ }
  await showFullPool(page, historyDay.rows.length);
  await lastCell(page,byCode(1),/^\+2\.55%$/);
  assert.equal(await page.locator("#rankBody tr td.exitCol:last-child").count(),historyDay.rows.length);
- assert.equal(await page.locator("#rankTable th.resultCol + th.tCloseCol").innerText(),"T 日涨跌");
+ assert.equal(await page.locator("#rankTable th.resultCol + th.tCloseCol > span").first().innerText(),"T 日涨跌");
  for(const [idx,label] of [[1,"+10.00%"],[2,"-8.00%"],[3,"0.00%"],[4,"待核验"]]){
    const row=page.locator("#rankBody tr").filter({has:page.getByText(byCode(idx),{exact:true})});
    await row.locator("td.resultCol + td.tCloseCol").filter({hasText:label}).waitFor();

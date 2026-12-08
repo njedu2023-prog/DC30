@@ -2,7 +2,7 @@
 "use strict";
 (()=>{
 const {$,el,set,visible,datere,date,num,pct,direction,cell,msg,opts,read}=window.DC30View;
-let day=null,dates=[],latestD=null,sort="profit",stats=null,industries=new Map(),tCloses=null,requestId=0,exitBook=null,exitMode="loading",expanded=false;
+let day=null,dates=[],latestD=null,sort="profit",outcomeSort=null,stats=null,industries=new Map(),tCloses=null,requestId=0,exitBook=null,exitMode="loading",expanded=false;
 function legacy(){
  const u=new URL(location.href), key=u.hash;
  const file=key==="#method"?"models.html":key==="#promotionStats"?"promotion.html":key==="#accounts"?"accounts.html":key==="#ledger"||(!key&&u.searchParams.get("view")==="paper-account")?"ledger.html":null;
@@ -115,8 +115,56 @@ function exitCell(tr,code){
  td.classList.add("exitCol");
  if(exitBook)td.title="到期日 "+date(exitBook.U)+" · 计划退出 "+(exitBook.exit_clock||"待核实")+" · 数据截至 "+date(exitBook.as_of);
 }
+const measures={close:"T 日涨跌",exit:"T+1 退出收益率"};
+const shareFormat=new Intl.NumberFormat("zh-CN",{style:"percent",maximumFractionDigits:2});
+function outcomeValue(metric,code){
+ if(metric==="close")return tCloses?.changes[code]??null;
+ const row=exitBook?.byCode.get(code);
+ return row?.status==="SETTLED"?row.net_return:null;
+}
+function updateShares(metric,rows){
+ const box=$(metric+"Shares"),pair=box.querySelector(".sharePair"),empty=box.querySelector(".shareEmpty");
+ let up=0,down=0,flat=0,noFill=0,pending=0,deferred=0;
+ for(const {code} of rows){
+  const v=outcomeValue(metric,code);
+  if(num(v)){if(v>0)up++;else if(v<0)down++;else flat++;continue;}
+  if(metric==="exit"){
+   const state=exitBook?.byCode.get(code)?.status;
+   if(state==="NO_FILL")noFill++;else if(state==="PENDING")pending++;else if(state==="DEFERRED")deferred++;
+  }else if(tCloses?.status==="PENDING")pending++;
+ }
+ const total=rows.length,known=up+down+flat,unknown=total-known-pending-noFill-deferred;
+ const detail=["全名单 "+total+" 只","上涨 "+up,"下跌 "+down,"持平 "+flat];
+ if(noFill)detail.push("未成交 "+noFill);
+ if(pending)detail.push((metric==="exit"?"待退出 ":"待收盘 ")+pending);
+ if(deferred)detail.push("到期受限 "+deferred);
+ if(unknown)detail.push("待核验 "+unknown);
+ box.title="占比按全名单计算。"+detail.join(" · ");
+ pair.hidden=!known;empty.hidden=!!known;
+ empty.textContent="（"+(metric==="exit"&&pending?"待退出":metric==="close"&&pending?"待收盘":noFill===total&&total?"未成交":"待核验")+"）";
+ const th=box.closest("th"),active=outcomeSort?.metric===metric;
+ if(active)th.setAttribute("aria-sort",outcomeSort.desc?"descending":"ascending");else th.removeAttribute("aria-sort");
+ for(const [cls,count,desc] of [["up",up,true],["down",down,false]]){
+  const btn=pair.querySelector("."+cls),share=known?shareFormat.format(count/total):"—";
+  btn.textContent=(desc?"+":"-")+share;
+  const action=desc?"展开全部，涨幅最大在前":"展开全部，跌幅最大在前";
+  btn.title=box.title+"。"+action;
+  btn.setAttribute("aria-label",measures[metric]+(desc?"上涨":"下跌")+"占比 "+share+"，"+action);
+  btn.setAttribute("aria-pressed",String(active&&outcomeSort.desc===desc));
+ }
+}
+function sortByOutcome(metric,desc){
+ outcomeSort={metric,desc};expanded=true;drawRank();
+}
 function visibleRows(){
- const key=sort+"_rank",sorted=(day?.rows||[]).slice().sort((a,b)=>a[key]-b[key]);
+ const key=sort+"_rank",sorted=(day?.rows||[]).slice().sort((a,b)=>{
+  if(outcomeSort){
+   const {metric,desc}=outcomeSort,x=outcomeValue(metric,a.code),y=outcomeValue(metric,b.code);
+   if(num(x)!==num(y))return num(x)?-1:1;
+   if(num(x)&&x!==y)return desc?y-x:x-y;
+  }
+  return a[key]-b[key];
+ });
  return expanded?sorted:sorted.slice(0,10);
 }
 const observedResults=()=>new Map((stats?.daily?.find(s=>s.D===day?.D)?.observations||[]).map(r=>[r.code,r.promoted]));
@@ -133,12 +181,13 @@ function downloadRows(){
  })];
  const csv=lines.map(fields=>fields.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(",")).join("\r\n");
  const url=URL.createObjectURL(new Blob(["\uFEFF",csv,"\r\n"],{type:"text/csv;charset=utf-8"})),a=el("a");
- a.href=url;a.download="DC30-"+day.D+"-"+(sort==="profit"?"盈利":"晋级")+"-"+rows.length+"只.csv";
+ a.href=url;const orderName=outcomeSort?measures[outcomeSort.metric]+(outcomeSort.desc?"降序":"升序"):(sort==="profit"?"盈利":"晋级");a.download="DC30-"+day.D+"-"+orderName+"-"+rows.length+"只.csv";
  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 function drawRank(){
  const body=$("rankBody");body.replaceChildren(); const rows=day?.rows||[],lst=visibleRows();
- $("byPromo").setAttribute("aria-pressed",String(sort==="promotion"));$("byProfit").setAttribute("aria-pressed",String(sort==="profit"));
+ for(const metric of Object.keys(measures))updateShares(metric,rows);
+ $("byPromo").setAttribute("aria-pressed",String(!outcomeSort&&sort==="promotion"));$("byProfit").setAttribute("aria-pressed",String(!outcomeSort&&sort==="profit"));
  const observed=observedResults();
  function badge(tr,n,kind,prefix,value,sign){
   const td=cell(tr);td.className="rankCol";
@@ -197,7 +246,7 @@ function paint(d=null){
  $("modelLink").href="./models.html"+(datere.test(curr)?"?d="+curr:"");nav(curr);drawRank();
 }
 async function loadDay(d,wantLatest){
- const id=++requestId;expanded=false;day=null;industries=new Map();tCloses=null;exitBook=null;exitMode="loading";paint(d);set("summaryTitle","正在读取榜单");msg("rankEmpty","正在读取榜单…");
+ const id=++requestId;expanded=false;outcomeSort=null;day=null;industries=new Map();tCloses=null;exitBook=null;exitMode="loading";paint(d);set("summaryTitle","正在读取榜单");msg("rankEmpty","正在读取榜单…");
  if(d&&!datere.test(d)){summaryState("failure");set("summaryTitle","无效的历史日期");msg("rankEmpty","请选择历史日期或刷新最新名单。");return;}
  try{const out=await read(wantLatest||!d?"latest.json":"days/"+d+".json");if(id!==requestId)return;const x=validDay(out.data,d||null);day=x;if(wantLatest||!d)latestD=x.D;paint(d);void loadExits(x,id);void loadIndustries(x,id);void loadTCloses(x,id);}
  catch(e){if(id!==requestId)return;day=null;paint(d);summaryState("failure");set("summaryTitle","榜单读取或校验失败");msg("rankEmpty",(e.message||"读取失败")+"。请稍后刷新，当前未显示其他日期的名单。");}
@@ -209,9 +258,14 @@ async function loadSupplement(){
  stats=s.status==="fulfilled"?s.value.data:null;if(day)drawRank();
 }
 $("datePicker").onchange=e=>navigate(e.target.value);$("refresh").onclick=()=>{dates=[];latestD=null;msg("transport","");navigate("",true);loadSupplement();};
-function selectSort(next){if(sort!==next)expanded=false;sort=next;drawRank();}
+for(const metric of Object.keys(measures)){
+ const box=$(metric+"Shares");
+ box.querySelector(".up").onclick=()=>sortByOutcome(metric,true);
+ box.querySelector(".down").onclick=()=>sortByOutcome(metric,false);
+}
+function selectSort(next){if(outcomeSort||sort!==next)expanded=false;outcomeSort=null;sort=next;drawRank();}
 $("byPromo").onclick=()=>selectSort("promotion");$("byProfit").onclick=()=>selectSort("profit");
-$("toggleAll").onclick=()=>{expanded=!expanded;drawRank();};$("downloadRows").onclick=downloadRows;
+$("toggleAll").onclick=()=>{expanded=!expanded;if(!expanded)outcomeSort=null;drawRank();};$("downloadRows").onclick=downloadRows;
 function highlight(){
  const hash=location.hash||"#rankings";
  document.querySelectorAll(".workspace a").forEach(a=>{const active=a.pathname===location.pathname&&a.hash===hash;a.classList.toggle("active",active);if(active)a.setAttribute("aria-current","location");else a.removeAttribute("aria-current");});
