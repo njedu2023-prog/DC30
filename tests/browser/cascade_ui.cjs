@@ -79,11 +79,18 @@ async function verifyExitColumn(page){
    const box=page.locator("#"+metric+"Shares");
    await box.locator(".up").waitFor();
    assert.deepEqual(await box.locator("button").allInnerTexts(),["+11.76%","-11.76%"]);
+   const column=metric==="close"?"tCloseCol":"exitCol";
+   assert.ok(await page.locator("#rankTable ."+column).evaluateAll(cells=>
+     cells.length>1 && cells.every(cell=>getComputedStyle(cell).textAlign==="left")));
    assert.match(await box.getAttribute("title"),/全名单 17 只.*持平 1/);
    if(metric==="exit")assert.match(await box.getAttribute("title"),/未成交 1.*到期受限 1/);
    assert.equal(await page.locator("#rankBody tr").count(),10);
    for(const [cls,order] of [["up",indices],["down",indices.slice().reverse()]]){
-     const button=box.locator("."+cls);await button.focus();await button.press("Enter");
+     const button=box.locator("."+cls);
+     const decoration=()=>button.evaluate(b=>getComputedStyle(b).textDecorationLine);
+     await button.hover();assert.equal(await decoration(),"none");
+     await button.focus();await button.press("Enter");await page.mouse.move(0,0);
+     assert.equal(await decoration(),"none");
      await waitForRows(page,17);
      assert.equal(await page.locator("#toggleAll").getAttribute("aria-expanded"),"true");
      assert.equal(await button.getAttribute("aria-pressed"),"true");
