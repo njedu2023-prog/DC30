@@ -161,6 +161,13 @@ if(width>600)assert.ok(density.table<=density.wrapper+1,"all desktop ranking col
 else assert.ok(await page.locator("#rankTable").evaluate(t=>t.parentElement.clientWidth<=innerWidth&&
   (t.scrollWidth<=t.parentElement.clientWidth+1||getComputedStyle(t.parentElement).overflowX==="auto")),
   "wide tables must scroll inside the phone viewport");
+const outcomeGaps=await page.locator("#rankTable thead tr, #rankBody tr:first-child").evaluateAll(rows=>rows.map(tr=>{
+  const result=tr.querySelector(".resultCol"),change=tr.querySelector(".tCloseCol");
+  const edges=cell=>{const range=new Range();range.selectNodeContents(cell);
+    return [...range.getClientRects()].filter(r=>r.width&&r.height);};
+  return Math.min(...edges(change).map(r=>r.left))-Math.max(...edges(result).map(r=>r.right));
+}));
+assert.ok(outcomeGaps.length===2 && outcomeGaps.every(g=>g>=(width>1100?48:12)), "Outcome column gaps: "+outcomeGaps);
 assert.equal(await page.locator("#toggleAll").getAttribute("aria-expanded"),"false");
 const firstStock=()=>page.locator("#rankBody tr").first().locator(".stock").innerText();
 assert.equal(await firstStock(),"股票17");assert.equal(await page.locator("#byProfit").getAttribute("aria-pressed"),"true");

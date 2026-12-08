@@ -135,6 +135,9 @@ footer{padding:4px 0 18px;color:var(--muted);font-size:11px;line-height:1.6}
 
 #rankTable .estimatedProfit{font-weight:700}
 
+/* Give the right-aligned promotion result room before the left-aligned change. */
+#rankTable .resultCol{padding-inline-end:clamp(12px,calc(9vw - 50px),100px)}
+
 /* Keep the full-list percentages beside their own outcome, including on a collapsed list. */
 #rankTable :is(.tCloseCol,.exitCol){text-align:left}
 .outcomeShares{display:inline-block;white-space:nowrap;font-size:11px;font-weight:400}
