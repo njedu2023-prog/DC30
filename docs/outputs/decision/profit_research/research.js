@@ -37,6 +37,32 @@ async function read(path,expected){
  }
  return JSON.parse(new TextDecoder().decode(bytes));
 }
+async function trainingCoverage(){
+ try{
+  const report=await read("forward-training/index.json");
+  if(report.schema!=="dc30.forward.index.v1"||!Array.isArray(report.days))throw Error();
+  const ds=report.days, sum=k=>ds.reduce((a,d)=>a+d[k],0);
+  const frag=document.createDocumentFragment();
+  for(const d of ds.slice().reverse()){
+   if(!dateRx.test(d.D)||!["at_freeze","pinned_reconstruction","missing"].includes(d.origin)||
+      !Array.isArray(d.revisions)||!d.revisions.length)throw Error();
+   const rev=d.revisions.at(-1).path;
+   if(!new RegExp("^labels/"+d.D+"-[0-9a-f]{20}\\.json$").test(rev)||
+      (d.feature_path!==null&&d.feature_path!=="features/"+d.D+".json"))throw Error();
+   const tr=mk("tr"), text=({at_freeze:"出榜时冻结",pinned_reconstruction:"原版本重建",missing:"特征缺失"})[d.origin];
+   for(const v of [date(d.D),text,d.feature_rows+" / "+d.n,d.auction_observed,d.promoted_known,d.settled,d.no_fill,d.unknown_profit])tr.append(mk("td",String(v)));
+   const td=mk("td");if(d.feature_path)td.append(link("D 特征",new URL("forward-training/"+d.feature_path,root))," · ");
+   td.append(link("结果",new URL("forward-training/"+rev,root)));tr.append(td);frag.append(tr);
+  }
+  $("trainingDays").replaceChildren(frag);
+  const latest=ds.filter(d=>d.feature_rows).at(-1);
+  if(latest){
+   const missing=Object.entries(latest.input_known).filter(([,n])=>n<latest.n);
+   txt("trainingMissing","最近一期模型输入覆盖（"+date(latest.D)+"） · "+(missing.length?missing.map(([k,n])=>k+" "+n+"/"+latest.n).join("，"):"全部模型输入均有观测"));
+  }
+  txt("trainingOverview","截至 "+date(report.as_of)+" · "+ds.length+" 个正式信号日 · 全池 "+sum("n")+" 条 · 出榜时采集 "+ds.filter(d=>d.origin==="at_freeze").reduce((n,d)=>n+d.feature_rows,0)+" 条 · 按原版本重建 "+ds.filter(d=>d.origin==="pinned_reconstruction").reduce((n,d)=>n+d.feature_rows,0)+" 条 · 已核验晋级结果 "+sum("promoted_known")+" 条 · 到期已结算 "+sum("settled")+" 条。");
+ }catch{txt("trainingOverview","采集索引暂不可核验。");}
+}
 async function init(){
  try{
  const base=await read("profit-research.json");if(base?.schema!=="dc30.profit-research.v1"||!Array.isArray(base.days)||!base.model||base.archives!=null&&!Array.isArray(base.archives))throw Error("研究数据格式不符");
@@ -129,5 +155,5 @@ $("latestMonth").onclick=()=>{const latest=inScope()[0];if(latest){$("year").val
 for(const id of ["version","year","month","from","to"])$(id).onchange=draw;
 for(const id of ["rowStatus","rankFilter"])$(id).onchange=()=>{pg=1;drawEvidence();};
 $("query").oninput=()=>{pg=1;drawEvidence();};
-$("previous").onclick=()=>{pg--;drawEvidence();};$("next").onclick=()=>{pg++;drawEvidence();};$("exportJson").onclick=exportData;init();
+$("previous").onclick=()=>{pg--;drawEvidence();};$("next").onclick=()=>{pg++;drawEvidence();};$("exportJson").onclick=exportData;init();void trainingCoverage();
 })();

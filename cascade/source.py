@@ -72,6 +72,17 @@ def daily(b,d,codes=None):
         require(c not in out,'重复行情记录 '+d+' '+c);out[c]=r
     return out
 
+def optional_rows(source, day, name, codes):
+    """A missing or ambiguous optional observation stays unknown for that code."""
+    key=rawkey(day,name)
+    if key not in source.index:return {}
+    out={}
+    for r in records(source.read(key)):
+        code=r.get('ts_code')
+        if code in codes and r.get('trade_date')==day:
+            out[code]=None if code in out else r
+    return {c:r for c,r in out.items() if r is not None}
+
 def historical_daily(main,day,pins):
     # No retrospective addition of a formerly missing bar into the fitted indicator window.
     proof=pins.get(day) or {}
@@ -86,7 +97,7 @@ def historical_daily(main,day,pins):
     require(hashlib.sha1(b'blob '+str(len(b)).encode()+b'\0'+b).hexdigest()==oid,'历史版本校验失败')
     return b
 
-def candidates(main,archive,d,live_pins=None):
+def candidates(main,archive,d,live_pins=None,*,research=None):
     """D-only roster is attested by the upstream archive and its primary input checksums."""
     rec=archive.record('pools',d)
     require(rec and rec.get('D')==d and rec.get('complete') is True and rec.get('unresolved')==[], '当日首板池尚未核实完整')
@@ -114,6 +125,17 @@ def candidates(main,archive,d,live_pins=None):
                 p.ipo_state(b.get('list_date'),d,dates)=='seasoned' and p.valid_bar(r) and ref and
                 p.normal_limits(ref,cap) and p.cents(r['close'])==p.cents(cap['up_limit']) and
                 p.prior_class(c,b['list_date'],prev,pq.get(c),pl.get(c),dates)=='open','上游首板资格与训练定义不符 '+c)
+    if research is not None:
+        # All observations in this block are from the frozen D checkout.
+        groups={'observed':0,'up':0,'flat':0,'down':0}
+        for c,r in q.items():
+            ref=p.pos(r.get('pre_close'))
+            if p.MAIN_CODE.fullmatch(c) and basic.get(c,{}).get('market')=='主板' and ref and p.valid_bar(r):
+                delta=p.cents(r['close'])-p.cents(ref)
+                groups['observed']+=1;groups['up' if delta>0 else 'down' if delta<0 else 'flat']+=1
+        research.update(market_main_board=groups, input_blobs={k:main.index.get(k) for k in
+            [*(rawkey(d,n) for n in ('daily','stk_limit','stock_basic','daily_basic','limit_list_d','stk_auction','intraday_features')),
+             rawkey(prev,'daily'),rawkey(prev,'stk_limit')]},history_pins={})
     if not selected:return [],rec
     dtl=daily(read_raw(d,'limit_list_d',False) or b'',d,selected); db=daily(read_raw(d,'daily_basic',False) or b'',d,selected)
     # Match the historical feature contract. Unexplained weekday gaps reset indicator windows.
@@ -121,6 +143,8 @@ def candidates(main,archive,d,live_pins=None):
     for past in reversed(dates[:-1]):
         if p._next([past,session[0]],past,False)!=session[0] or len(session)>=120:break
         session.insert(0,past)
+    if research is not None:
+        research['history_pins']={k:pins.get(k) for k in session if k!=d}
     hist={c:[] for c in selected}
     for day in session:
         qs=q if day==d else daily(historical_daily(main,day,pins),day,selected)
@@ -128,6 +152,9 @@ def candidates(main,archive,d,live_pins=None):
             if c not in qs:continue
             r=qs[c];ref,_=p.reference(r)
             hist[c].append(dict(ts_code=c,trade_date=day,open=r.get('open'),high=r.get('high'),low=r.get('low'),close=r.get('close'),pre_close=ref,vol=r.get('vol'),amount=r.get('amount')))
+    if research is not None:
+        auction=optional_rows(main,d,'stk_auction',selected)
+        intraday=optional_rows(main,d,'intraday_features',selected)
     vt=sum(p.pos(q[c].get('vol')) or 0 for c in selected)
     at=sum(p.pos(q[c].get('amount')) for c in selected) if all(p.pos(q[c].get('amount')) for c in selected) else None
     rows=[]
@@ -136,5 +163,17 @@ def candidates(main,archive,d,live_pins=None):
         if z.get('limit_type')!='U' or (z.get('close') and p.cents(z['close'])!=p.cents(q[c]['close'])):z={}
         tech=compute_dclose(hist[c],d,ts_code=c,pool_vol=vt,pool_amount=at,sessions=session)
         f=p.make_f(q[c],p.reference(q[c])[0],z,db.get(c,{}),tech)
-        rows.append(dict(date=d,ts_code=c,name=basic[c]['name'],f=f))
+        row=dict(date=d,ts_code=c,name=basic[c]['name'],f=f)
+        if research is not None:
+            minute=intraday.get(c,{})
+            if minute.get('minute_freq')!='1min' or minute.get('has_minute_data')!='1' or not p.pos(minute.get('minute_rows')):
+                minute={}
+            row['context']=dict(industry=basic[c].get('industry') or None,
+                auction={k:p.pos(auction.get(c,{}).get(k)) for k in ('price','vol','amount')},
+                intraday={k:p.num(minute.get(k)) for k in ('minute_rows','limit_touch_count','open_board_count',
+                    'reseal_count','reseal_minutes_avg','intraday_vwap','late_volume_ratio','late_price_change_pct','late_limit_hold_minutes')},
+                **{k:tech[k] for k in ('open','high','low','close','pre_close','vol','amount','vol_share','amount_share',
+                    'ma5','ma10','ma20','ma30','ma60','kdj_k','kdj_d','history_bars','price_bars','kdj_bars')},
+                **{k:p.num(db.get(c,{}).get(k)) for k in ('total_mv','float_mv','turnover_rate_f','volume_ratio')})
+        rows.append(row)
     return rows,rec

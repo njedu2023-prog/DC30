@@ -79,6 +79,14 @@ async function launch() {
     }
     const incomplete=await browser.newPage();await incomplete.route('**/'+rootData,r=>r.fulfill({json:sample}));await incomplete.route('**/'+archivePath,r=>r.fulfill({json:{...archive,days:[]}}));await incomplete.goto(url);await incomplete.locator('#rankBody tr').first().waitFor();assert.match(await incomplete.locator('#loadState').innerText(),/202611/);assert.equal((await download(incomplete)).evidence.length,12);await incomplete.close();
     const live=await browser.newPage();await live.goto(url);await live.locator('#rankBody tr').first().waitFor();
+    const coverage=JSON.parse(fs.readFileSync(path.join(docs,"data/forward-training/index.json")));
+    await live.locator("#trainingOverview").filter({hasText:"截至"}).waitFor();
+    assert.match(await live.locator("#trainingOverview").innerText(),new RegExp("全池 "+coverage.days.reduce((n,d)=>n+d.n,0)+" 条"));
+    await live.locator("#training summary").click();
+    assert.equal(await live.locator("#trainingDays tr").count(),coverage.days.length);
+    for(const href of await live.locator("#trainingDays a").evaluateAll(xs=>xs.map(a=>a.href))){
+      assert.equal((await live.request.get(href)).status(),200);
+    }
     const receipt=await download(live);
     assert.equal(receipt.evidence.length,allDays.filter(d=>d.status==='READY').reduce((n,d)=>n+d.rows.length,0));
     assert.equal(receipt.ranks.length,10);

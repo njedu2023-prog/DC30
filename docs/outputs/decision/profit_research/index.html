@@ -2,12 +2,12 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light">
-<title>DC30 · 盈利模型研究台</title><link rel="stylesheet" href="research.css"><script defer src="research.js"></script>
+<title>DC30 · 盈利模型研究台</title><link rel="stylesheet" href="research.css"><script defer src="research.js?v=forward-1"></script>
 </head>
 <body><a class="skip" href="#overview">跳到研究概览</a>
 <header><div class="frame mast"><div><div class="eyebrow">DC30 / 首板研究</div><h1>盈利模型研究台</h1></div><a class="home" href="../../../index.html#rankings">← 每日首板名单</a></div></header>
 <main class="frame">
-<nav class="sections" aria-label="本页导航"><a href="#overview">概览</a><a href="#performance">排名表现</a><a href="#evidence">逐股证据</a><a href="#features">模型特征</a><a href="#model">模型档案</a></nav>
+<nav class="sections" aria-label="本页导航"><a href="#overview">概览</a><a href="#performance">排名表现</a><a href="#evidence">逐股证据</a><a href="#training">前瞻训练数据</a><a href="#features">模型特征</a><a href="#model">模型档案</a></nav>
 <noscript><p class="note">请启用 JavaScript，或<a href="../../../data/profit-research.json">直接查看研究数据</a>。</p></noscript>
 <div id="loadState" class="note" role="status">正在读取研究数据…</div>
 <section class="panel" aria-label="研究范围"><div class="heading"><h2>研究范围</h2><span class="muted" id="asOf"></span></div>
@@ -26,6 +26,11 @@
 <label>股票 <input id="query" type="search" placeholder="名称或代码"></label><span class="muted">此处筛选仅影响明细</span></div>
 <div class="scroll" role="region" aria-label="逐股证据，可横向滑动" tabindex="0"><table><thead><tr><th>D 信号日</th><th>代码 · 名称</th><th>盈利名次</th><th>盈利分</th><th>晋级名次</th><th>晋级概率</th><th>退出状态</th><th>到期净收益</th><th>核验明细</th></tr></thead><tbody id="evidenceBody"></tbody></table></div>
 <div class="pager"><span id="pagerInfo" role="status"></span><button id="previous" aria-label="上一页">‹</button><button id="next" aria-label="下一页">›</button></div></section>
+<section class="panel" id="training"><div class="heading"><h2>前瞻训练数据</h2><a href="../../../data/forward-training/index.json">下载采集索引</a></div>
+<p id="trainingOverview" class="caption" role="status">正在读取全池采集进度…</p>
+<p class="caption">每个 D 日保存整份首板池的模型输入、量价、行业和冻结预测。晋级与到期扣费收益随后单独核验。确认未成交的席位收益记 0，缺行情保留未知。每日采集，模型仍使用冻结权重。</p>
+<p class="caption" id="trainingMissing"></p>
+<details class="strip"><summary>逐日覆盖与下载</summary><div class="scroll" tabindex="0" aria-label="各日训练样本"><table><thead><tr><th>D 信号日</th><th>特征来源</th><th>有特征 / 全池</th><th>T 竞价有行情</th><th>晋级已核验</th><th>到期已结算</th><th>确认未成交</th><th>盈利待核验</th><th>逐股数据</th></tr></thead><tbody id="trainingDays"></tbody></table></div></details></section>
 <section class="panel" id="features"><div class="heading"><h2>模型特征</h2><span class="muted">按模型划分</span></div>
 <div class="inset" id="featureList"></div></section>
 <section class="panel" id="model"><div class="heading"><h2>模型与训练档案</h2><span class="muted">只读</span></div><div class="inset" id="modelInfo"></div></section>

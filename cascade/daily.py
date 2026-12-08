@@ -4,6 +4,7 @@ import argparse, datetime as dt, hashlib, json, os, re, tempfile
 from pathlib import Path
 from . import source as s
 from . import model as m
+from . import forward_training as ft
 from .ledger import build_ledger
 from .quotes import SourceQuotes
 from .exits import refresh_exit_reports
@@ -73,7 +74,8 @@ def build(source,archive,out,now=None,*,expected_date=None):
             pins[d]=dict(ref=source.head,blob=source.index[pin])
         try:
             s.require(t and u,'上游交易日历未齐')
-            rows,rec=s.candidates(source,archive,d,pins)
+            research_context={}
+            rows,rec=s.candidates(source,archive,d,pins,research=research_context)
             s.require((rec.get('T'),rec.get('U'))==(t,u),'首板池与交易日历不一致')
             ranked=prove(m.score(model,rows,d),d);stamp=dt.datetime.now(s.BJ) if live_clock else now
             cutoff=dt.datetime.combine(dt.datetime.strptime(t,'%Y%m%d').date(),dt.time(9,15),s.BJ)
@@ -84,6 +86,8 @@ def build(source,archive,out,now=None,*,expected_date=None):
                        rows=ranked,pool_size=len(ranked),source_pool_digest=hashlib.sha256(archive.read(s.PREFIX+'/pools/'+d+'.json')).hexdigest(),
                        note='交易日前冻结。仅模拟，无真实委托。' if eligible else '事后回放，不进入模拟账户。')
         except s.Incomplete as e:day['note']=str(e)
+        if day['forward']:
+            ft.freeze(day,rows,research_context,model,day['frozen_at'],'at_freeze',out,save)
         days[d]=day;save(dst/(d+'.json'),day)
     save(key,pins)
     all_days=[days[d] for d in sorted(days)]; save(out/'latest.json',days[D]);save(out/'history.json',dict(dates=sorted(days,reverse=True)))
@@ -98,6 +102,8 @@ def build(source,archive,out,now=None,*,expected_date=None):
     refresh_industries(all_days,source,out,save)
     refresh_t_closes(all_days,source,as_of,out,save)
     refresh_research(all_days,model,as_of,out,save=save,promotion=verification)
+    observed_at=(dt.datetime.now(s.BJ) if live_clock else now).isoformat(timespec='seconds')
+    ft.refresh(all_days,dict(verification,upstream_sha=source.head),out,as_of,observed_at,save,source=source)
     return days[D],book
 
 def main():
