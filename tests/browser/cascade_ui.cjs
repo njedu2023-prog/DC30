@@ -256,6 +256,13 @@ if(fs.existsSync(path.join(root,"data","latest.json"))){
  assert.ok(await q.locator("#profitMetrics tr").count()>0);
  assert.ok(await q.locator("#versions tr").count()>=2);
  assert.match(await q.locator("#profitFit").innerText(),/岭回归/);
+ assert.equal(await q.locator(".archive details[open]").count(),0);
+ const profile=JSON.parse(fs.readFileSync(path.join(root,"data","model-profile.json"),"utf8"));
+ const ev=profile.evidence.find(z=>z.scope==="forward"&&z.version===profile.model.id);
+ if(ev){assert.equal(await q.locator("#profitValue").innerText(),ev.mean==null?"待核验":(ev.mean>0?"+":"")+(ev.mean*100).toFixed(2)+"%");
+  assert.equal(await q.locator("#promoValue").innerText(),ev.promo10_known?(ev.promo10_hits/ev.promo10_known*100).toFixed(2)+"%":"待核验");}
+ await q.locator("#fitArchive summary").click();assert.match(await q.locator("#profitFacts").innerText(),/标签截止/);
+ await q.locator("#fitArchive summary").click();await q.locator("#sourceArchive summary").click();
  await q.locator("#selected").filter({hasText:snap.model_version}).waitFor();
  await q.goto(origin+"/?d="+snap.D+"#method");await q.waitForURL("**/models.html?d="+snap.D);
  await q.locator("#back").click();await waitForRows(q,Math.min(10,snap.rows.length));
