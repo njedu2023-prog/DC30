@@ -4,6 +4,7 @@ import hashlib
 import json
 import math
 from pathlib import Path
+from . import quant_features as quant
 from . import model as m
 from . import source as s
 
@@ -81,7 +82,7 @@ def label_rows(day, observation, exits, closes, as_of):
     return rows
 
 
-def refresh(days, verification, out, as_of, observed_at, save, *, source=None):
+def refresh(days, verification, out, as_of, observed_at, save, *, source=None, evidence=None, market_archive_sha=None):
     out=Path(out);root=out/'forward-training';idx=root/'index.json'
     previous={i['D']:i for i in read(idx)['days']} if idx.exists() else {}
     stamp=dt.datetime.fromisoformat(observed_at)
@@ -111,7 +112,12 @@ def refresh(days, verification, out, as_of, observed_at, save, *, source=None):
                 for code,r in s.optional_rows(source,t,'stk_auction',{row['code'] for row in rows}).items():
                     vals={k:s.p.pos(r.get(k)) for k in ('price','vol','amount')}
                     if all(v is not None for v in vals.values()):auction[code]=vals
-        for r in rows:r['t_auction']=auction.get(r['code'])
+        for r in rows:
+            r['t_auction']=auction.get(r['code'])
+            if evidence is not None:
+                # References to the as-observed minute/daily source objects, never a fill claim.
+                r['market_evidence']={stage:evidence(session,r['code'],True)
+                    for stage,session in [('T',day['T']),('U',day['U'])] if session and session<=as_of}
         content=digest(rows)
         if revisions and (revisions[-1]['as_of']>as_of or dt.datetime.fromisoformat(revisions[-1]['observed_at'])>stamp):
             raise ValueError('cannot backdate a label revision')
@@ -119,12 +125,22 @@ def refresh(days, verification, out, as_of, observed_at, save, *, source=None):
             item=dict(schema=LABEL_SCHEMA,D=d,T=day['T'],U=day['U'],as_of=as_of,observed_at=observed_at,
                       upstream_repository=s.REPO,exit_upstream_sha=ex['upstream_sha'],exit_archive_sha=ex['archive_sha'],
                       t_auction_blob=auction_blob,t_close_blob=tc['source_blob'],promotion_upstream_sha=verification.get('upstream_sha'),
+                      market_main_sha=source.head if evidence is not None and source else None,
+                      market_archive_sha=market_archive_sha if evidence is not None else None,
                       exit_fingerprint=ex['input_fingerprint'],exit_clock=ex['exit_clock'],round_trip_cost=ex['round_trip_cost'],
                       rows_sha256=content,rows=rows)
             path='labels/'+d+'-'+digest(item)[:20]+'.json'
             immutable(root/path,item,save)
             revisions.append(dict(path=path,as_of=as_of,observed_at=observed_at,rows_sha256=content))
-        entries.append(dict(D=d,n=len(rows),origin=ft['origin'] if ft else 'missing',
+        prev=previous.get(d,{})
+        feature_hash=digest(ft) if ft else None
+        if prev.get('feature_sha256') and feature_hash!=prev['feature_sha256']:
+            raise ValueError('frozen feature content changed')
+        coverage=prev.get('quant_coverage') if prev.get('feature_path') and prev.get('quant_contract')==quant.VERSION else None
+        if coverage is None and ft:coverage=quant.coverage(ft)
+        entries.append(dict(D=d,n=len(rows),feature_sha256=feature_hash,quant_contract=quant.VERSION,quant_coverage=coverage,
+            quant_native=bool(ft and ft['context'].get('quant_contract')==quant.VERSION),
+            origin=ft['origin'] if ft else 'missing',
             feature_path='features/'+d+'.json' if ft else None,feature_rows=len(ft['rows']) if ft else 0,
             input_known={k:sum(r['inputs'][k] is not None for r in ft['rows']) for k in m.FEATURES} if ft else {},
             auction_observed=sum(r['t_auction'] is not None for r in rows),

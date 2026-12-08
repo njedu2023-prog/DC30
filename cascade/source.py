@@ -97,7 +97,7 @@ def historical_daily(main,day,pins):
     require(hashlib.sha1(b'blob '+str(len(b)).encode()+b'\0'+b).hexdigest()==oid,'历史版本校验失败')
     return b
 
-def candidates(main,archive,d,live_pins=None,*,research=None):
+def candidates(main,archive,d,live_pins=None,*,research=None,extensions=False):
     """D-only roster is attested by the upstream archive and its primary input checksums."""
     rec=archive.record('pools',d)
     require(rec and rec.get('D')==d and rec.get('complete') is True and rec.get('unresolved')==[], '当日首板池尚未核实完整')
@@ -127,12 +127,27 @@ def candidates(main,archive,d,live_pins=None,*,research=None):
                 p.prior_class(c,b['list_date'],prev,pq.get(c),pl.get(c),dates)=='open','上游首板资格与训练定义不符 '+c)
     if research is not None:
         # All observations in this block are from the frozen D checkout.
+        industry_obs=[]
         groups={'observed':0,'up':0,'flat':0,'down':0}
         for c,r in q.items():
             ref=p.pos(r.get('pre_close'))
             if p.MAIN_CODE.fullmatch(c) and basic.get(c,{}).get('market')=='主板' and ref and p.valid_bar(r):
                 delta=p.cents(r['close'])-p.cents(ref)
+                if extensions:industry_obs.append((basic[c].get('industry'),float(r['close'])/ref-1))
                 groups['observed']+=1;groups['up' if delta>0 else 'down' if delta<0 else 'flat']+=1
+        if extensions:
+            from . import quant_features as quant
+            sectors=quant.industry_context(industry_obs,(basic[c].get('industry') for c in selected))
+            research['quant_contract']=quant.VERSION
+            # The two pinned Git trees also preserve evidence for stocks from earlier pools.
+            # Count files visible in the trees, without implying minute continuity or fills.
+            main_prefix=f'data/raw/{d[:4]}/{d}/minute/1min/'
+            archive_prefix=f'{PREFIX}/sessions/{d}/minute/1min/'
+            research['session_evidence']=dict(session=d,main_sha=main.head,archive_sha=archive.head,
+                main_minute_dir=main_prefix,archive_minute_dir=archive_prefix,
+                main_minute_files=sum(k.startswith(main_prefix) and k.endswith('.csv') for k in main.index),
+                archive_minute_files=sum(k.startswith(archive_prefix) and k.endswith('.csv') for k in archive.index),
+                daily_blob=main.index.get(rawkey(d,'daily')),limit_blob=main.index.get(rawkey(d,'stk_limit')))
         research.update(market_main_board=groups, input_blobs={k:main.index.get(k) for k in
             [*(rawkey(d,n) for n in ('daily','stk_limit','stock_basic','daily_basic','limit_list_d','stk_auction','intraday_features')),
              rawkey(prev,'daily'),rawkey(prev,'stk_limit')]},history_pins={})
@@ -175,5 +190,13 @@ def candidates(main,archive,d,live_pins=None,*,research=None):
                 **{k:tech[k] for k in ('open','high','low','close','pre_close','vol','amount','vol_share','amount_share',
                     'ma5','ma10','ma20','ma30','ma60','kdj_k','kdj_d','history_bars','price_bars','kdj_bars')},
                 **{k:p.num(db.get(c,{}).get(k)) for k in ('total_mv','float_mv','turnover_rate_f','volume_ratio')})
+            if extensions:
+                if row['context']['float_mv'] is None:
+                    row['context']['float_mv']=p.num(db.get(c,{}).get('circ_mv'))
+                extra=quant.window_features(hist[c],session)
+                extra.update(sectors.get(basic[c].get('industry'),{}))
+                extra.update({key:p.num(db.get(c,{}).get(key)) for key in
+                              ('pe_ttm','pb','ps_ttm','total_share','float_share','free_share','dv_ttm')})
+                row['context']['research_v1']=extra
         rows.append(row)
     return rows,rec

@@ -55,10 +55,18 @@ async function launch() {
       const zero=await ranks.nth(2).locator('td').allTextContents();assert.equal(zero[2].trim(),'1');assert.match(zero[3],/^0(?:\.00)?%$/);
       assert.match(await page.locator('#modelInfo').innerText(),new RegExp(base.model.id));
       assert.ok((await page.locator('#featureList').innerText()).length>20);
+      assert.equal(await page.locator('#metrics .metric').count(),5);
+      assert.equal(await page.locator('#progress progress').count(),3);
+      assert.match(await page.locator('#quality').innerText(),/尚未完整匹配/);
+      await page.locator('details').filter({has:page.locator('#dayCoverage')}).locator('summary').click();
+      await page.locator('#dayCoverage button').filter({hasText:'2026-11-30'}).click();
+      assert.equal(await ev.count(),1);assert.match(await ev.first().innerText(),/600101/);
+      assert.equal((await download(page)).evidence.length,1);
+      await page.locator('#evidenceDay').selectOption('');
       assert.match(await ev.first().innerText(),/600001\.SH/);
       assert.match(await ev.first().innerText(),/2\.34%/);
       assert.doesNotMatch(await page.locator('#evidenceBody').innerText(),/600999/);
-      const all=await download(page);assert.equal(all.ranks.length,10);assert.equal(all.evidence.length,13);
+      const all=await download(page);assert.equal(all.comparison.days,1);assert.equal(all.comparison.difference,0);assert.equal(all.comparison.settled_only.days,2);assert.equal(all.ranks.length,10);assert.equal(all.evidence.length,13);
       for(let i=0;i<12;i++){assert.equal(all.evidence[i].code,sample.days.find(d=>d.D==='20261204').rows.find(r=>r.profit_rank===i+1).code)}
       await page.locator('#rankFilter').selectOption('12');assert.equal(await ev.count(),1);assert.match(await ev.first().innerText(),/600012\.SH/);
       assert.equal((await download(page)).evidence.length,1);
@@ -86,6 +94,28 @@ async function launch() {
     assert.equal(await live.locator("#trainingDays tr").count(),coverage.days.length);
     for(const href of await live.locator("#trainingDays a").evaluateAll(xs=>xs.map(a=>a.href))){
       assert.equal((await live.request.get(href)).status(),200);
+    }
+    const total=(field)=>coverage.days.reduce((n,d)=>n+d[field],0);
+    const mature=coverage.days.filter(d=>d.n&&d.feature_rows===d.n&&d.promoted_known===d.n&&d.unknown_profit===0).length;
+    assert.deepEqual(await live.locator('#progress strong').allTextContents(),[mature,mature,mature].map(String));
+    const d=allDays.filter(d=>d.status==='READY').sort((a,b)=>b.D.localeCompare(a.D))[0];
+    if(d?.rows?.length&&coverage.days.some(k=>k.D===d.D&&k.feature_path)){
+      await live.locator('#evidenceDay').selectOption(d.D);await live.locator('#evidenceBody .eDetail > summary').first().click();
+      await live.locator('#evidenceBody .eDetail').first().getByText('查看逐项输入').waitFor();
+      assert.match(await live.locator('#evidenceBody .eDetail').first().innerText(),/T 收盘晋级/);await live.locator('#evidenceDay').selectOption('');
+    }
+    await live.locator('.study summary').click();
+    assert.match(await live.locator('#promotionView').innerText(),/Brier 分数/);
+    await live.locator('#features .strip > summary').click();
+    const defs=JSON.parse(fs.readFileSync(path.join(docs,'data/forward-training/contract-v1.json')));
+    assert.match(await live.locator('#quantFields').innerText(),new RegExp(Object.keys(defs.fields).length+" 个 D 日"));
+    assert.equal((await live.request.get(new URL('framework.html',url).href)).status(),200);
+    await live.locator('#resetFilters').click();
+    if(coverage.as_of===base.as_of && allDays.filter(d=>d.status==='READY').length===coverage.days.length){
+      assert.equal(await live.locator('#metrics b').nth(3).innerText(),String(total('feature_rows')));
+    }
+    if(process.env.LAB_SCREENSHOT_DIR){
+      for(const width of [1580,390]){await live.setViewportSize({width,height:880});await live.evaluate(()=>window.scrollTo(0,0));await compact(live);await live.screenshot({path:path.join(process.env.LAB_SCREENSHOT_DIR,'dc30-'+width+'.png')});}
     }
     const receipt=await download(live);
     assert.equal(receipt.evidence.length,allDays.filter(d=>d.status==='READY').reduce((n,d)=>n+d.rows.length,0));

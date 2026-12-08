@@ -75,7 +75,7 @@ def build(source,archive,out,now=None,*,expected_date=None):
         try:
             s.require(t and u,'上游交易日历未齐')
             research_context={}
-            rows,rec=s.candidates(source,archive,d,pins,research=research_context)
+            rows,rec=s.candidates(source,archive,d,pins,research=research_context,extensions=True)
             s.require((rec.get('T'),rec.get('U'))==(t,u),'首板池与交易日历不一致')
             ranked=prove(m.score(model,rows,d),d);stamp=dt.datetime.now(s.BJ) if live_clock else now
             cutoff=dt.datetime.combine(dt.datetime.strptime(t,'%Y%m%d').date(),dt.time(9,15),s.BJ)
@@ -103,7 +103,7 @@ def build(source,archive,out,now=None,*,expected_date=None):
     refresh_t_closes(all_days,source,as_of,out,save)
     refresh_research(all_days,model,as_of,out,save=save,promotion=verification)
     observed_at=(dt.datetime.now(s.BJ) if live_clock else now).isoformat(timespec='seconds')
-    ft.refresh(all_days,dict(verification,upstream_sha=source.head),out,as_of,observed_at,save,source=source)
+    ft.refresh(all_days,dict(verification,upstream_sha=source.head),out,as_of,observed_at,save,source=source,evidence=getattr(quotes,"evidence",None),market_archive_sha=archive.head)
     return days[D],book
 
 def main():
