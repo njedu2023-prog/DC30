@@ -144,6 +144,8 @@ const fits=async()=>assert.equal(await page.evaluate(()=>document.documentElemen
 await fits();await page.locator(".workspace a[href$='accounts.html']").click();
 await page.locator("#accountBody a").nth(9).waitFor();await fits();
 assert.equal(await page.locator("#ledger,#rankings").count(),0);assert.equal(await page.locator("#accountBody tr").count(),10);
+assert.equal(await page.locator("#accountBody tr td:nth-child(2)").allInnerTexts().then(xs=>xs.join(",")),Array(10).fill("0").join(","));
+assert.match(await page.locator("#accountPeriod").innerText(),/尚无已平仓交易.*合计已平仓 0 笔/);
 const accountHeight=await page.locator("#accountBody tr").first().evaluate(x=>x.getBoundingClientRect().height);
 assert.ok(accountHeight<=25,"compact account row "+accountHeight);
 for(let i=1;i<=10;i++)assert.equal(new URL(await page.locator("#accountBody a").nth(i-1).getAttribute("href"),origin).search,"?rank="+i);
@@ -210,6 +212,17 @@ if(fs.existsSync(path.join(root,"data","latest.json"))){
  await q.locator("#selected").filter({hasText:snap.model_version}).waitFor();
  await q.goto(origin+"/?d="+snap.D+"#method");await q.waitForURL("**/models.html?d="+snap.D);
  await q.locator("#back").click();await waitForRows(q,Math.min(10,snap.rows.length));
- await q.locator(".workspace a[href$='accounts.html']").click();await q.locator("#accountBody a").last().waitFor();assert.equal(await q.locator("#accountBody a").count(),10);await q.locator("#accountBody a").last().click();await q.waitForFunction(()=>document.querySelector("#ledgerTitle")?.textContent.includes("盈10")&&document.querySelector("#slotSummary")?.textContent.includes("期初"));await q.locator("#historyTab").click();const book=JSON.parse(fs.readFileSync(path.join(root,"data","ledger.json"),"utf8"));
+ await q.locator(".workspace a[href$='accounts.html']").click();await q.locator("#accountBody a").last().waitFor();assert.equal(await q.locator("#accountBody a").count(),10);
+ const snapshot=JSON.parse(fs.readFileSync(path.join(root,"data","ledger.json"),"utf8"));
+ const closed=snapshot.accounts.flatMap(a=>a.trades.filter(t=>t.status==="CLOSED"));
+ const firstD=snapshot.accounts.flatMap(a=>a.trades.map(t=>t.D)).sort()[0];
+ const last=closed.map(t=>t.sell_date+" "+t.sell_time).sort().at(-1);
+ const iso=s=>s.slice(0,4)+"-"+s.slice(4,6)+"-"+s.slice(6);
+ const summary=await q.locator("#accountPeriod").innerText();
+ if(firstD)assert.ok(summary.includes(iso(firstD)));
+ if(last)assert.ok(summary.includes(iso(last)));
+ assert.ok(summary.includes("合计已平仓 "+closed.length+" 笔"));
+ assert.deepEqual(await q.locator("#accountBody tr td:nth-child(2)").allInnerTexts(),snapshot.accounts.map(a=>String(a.closed_count)));
+ await q.locator("#accountBody a").last().click();await q.waitForFunction(()=>document.querySelector("#ledgerTitle")?.textContent.includes("盈10")&&document.querySelector("#slotSummary")?.textContent.includes("期初"));await q.locator("#historyTab").click();const book=JSON.parse(fs.readFileSync(path.join(root,"data","ledger.json"),"utf8"));
  assert.equal(await q.locator("#detailBody tr").count(),book.accounts[9].history.length);await q.close();console.log("PASS actual bundle "+snap.D+" "+snap.rows.length+" ranked, 10 independent accounts");}
 }finally{if(browser)await browser.close();await new Promise(r=>server.close(r));}})().catch(e=>{console.error(e);process.exitCode=1;});

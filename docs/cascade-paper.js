@@ -5,8 +5,52 @@ const {$,el,set,date,num,fixed,pct,direction,cell,msg,opts,order,read}=window.DC
 const overview=document.body.dataset.page==="accounts";
 let accounts=[],accountError="",tab="trades",rank=1;
 function drawAccounts(){
- const body=$("accountBody");body.replaceChildren();for(const a of accounts){const tr=el("tr");const bt=el("a","盈"+a.rank);bt.className="acctLink";bt.href="./ledger.html?rank="+a.rank;bt.setAttribute("aria-label","打开盈"+a.rank+"的模拟账本");cell(tr).append(bt);cell(tr,fixed(a.initial_cash));cell(tr,fixed(a.cash));direction(cell(tr,fixed(a.realized_pnl)),a.realized_pnl);cell(tr,fixed(a.nav));direction(cell(tr,num(a.return_pct)?pct(a.return_pct/100,true):"待核实"),a.return_pct);body.append(tr);}
- msg("accountsNote",accounts.length?"":accountError||"暂无已发布账户。");
+ const body=$("accountBody");
+ body.replaceChildren();
+ if(!accounts.length){
+  set("accountPeriod","统计区间待核验");
+  msg("accountsNote",accountError||"暂无已发布账户。");
+  return;
+ }
+ let firstSignal="", lastSellDate="", lastSellTime="", totalClosed=0;
+ let completeDates=true, completeTime=true;
+ for(const account of accounts){
+  let closed=0;
+  for(const trade of account.trades){
+   if(/^\d{8}$/.test(trade.D)&&(!firstSignal||trade.D<firstSignal))firstSignal=trade.D;
+   if(trade.status!=="CLOSED"&&trade.status!=="SETTLED")continue;
+   closed++;
+   if(!/^\d{8}$/.test(trade.sell_date)){completeDates=false;continue;}
+   if(trade.sell_date<lastSellDate)continue;
+   if(trade.sell_date>lastSellDate){
+    lastSellDate=trade.sell_date;
+    lastSellTime="";
+    completeTime=true;
+   }
+   if(!/^(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d)?$/.test(trade.sell_time)){completeTime=false;continue;}
+   const clock=trade.sell_time.length===5?trade.sell_time+":00":trade.sell_time;
+   if(clock>lastSellTime)lastSellTime=clock;
+  }
+  totalClosed+=closed;
+  const tr=el("tr"), link=el("a","盈"+account.rank);
+  link.className="acctLink";
+  link.href="./ledger.html?rank="+account.rank;
+  link.setAttribute("aria-label","打开盈"+account.rank+"的模拟账本");
+  cell(tr).append(link);
+  cell(tr,String(closed));
+  cell(tr,fixed(account.initial_cash));
+  cell(tr,fixed(account.cash));
+  direction(cell(tr,fixed(account.realized_pnl)),account.realized_pnl);
+  cell(tr,fixed(account.nav));
+  direction(cell(tr,num(account.return_pct)?pct(account.return_pct/100,true):"待核实"),account.return_pct);
+  body.append(tr);
+ }
+ let lastExit="尚无已平仓交易";
+ if(totalClosed){
+  lastExit=completeDates?date(lastSellDate)+" "+(completeTime?lastSellTime:"时刻待核验"):"待核验";
+ }
+ set("accountPeriod","统计起始信号日 "+(firstSignal?date(firstSignal):"尚无信号记录")+"　·　最近平仓时间（北京时间） "+lastExit+"　·　合计已平仓 "+totalClosed+" 笔");
+ msg("accountsNote","");
 }
 const stateName={SKIPPED_OCCUPIED:"已有持仓，本席跳过",PRIOR_EVIDENCE_MISSING:"前序交易待核验",CALENDAR_PENDING:"交易日历待核实",ENTRY_UNKNOWN:"竞价成交待核验",EXIT_UNKNOWN:"退出待核验",HELD_BLOCKED:"暂不可卖，持仓顺延",NO_LOT:"不足一手",CASH:"现金",PENDING_T:"待买入",PENDING_ENTRY:"待买入",PENDING_BUY:"待买入",PENDING_EXIT:"待退出",OPEN:"持仓",CLOSED:"已平仓",SETTLED:"已结算",NO_FILL:"未买入",SKIPPED:"跳过",NO_CANDIDATE:"当日无该名次",MISSING_MARK:"估值待核实",UNRESOLVED:"待核验",OPEN_LIMIT_UP:"开盘涨停未买",T_OPEN_LIMIT_UP:"开盘涨停未买",OPEN_EVIDENCE_MISSING:"买入证据缺失",EXIT_EVIDENCE_MISSING:"退出证据缺失",BLOCKED:"资金或持仓占用",SKIP_OCCUPIED:"持仓占用"};
 function stateLabel(s){return stateName[s]||s||"待核实";}
@@ -84,7 +128,8 @@ async function init(){
   const {data:v}=await read("ledger.json");
   const ac=Array.isArray(v?.accounts)?v.accounts.slice().sort((a,b)=>a.rank-b.rank):[];
   if(ac.length!==10||!ac.every((r,i)=>r?.rank===i+1))throw Error("账户名次不完整");
-  accounts=ac;set("ledgerDate","截至 "+date(v.as_of));
+  if(overview&&!ac.every(a=>Array.isArray(a.trades)))throw Error("交易明细不完整");
+  accounts=ac;set("ledgerDate",(overview?"账本截至 ":"截至 ")+date(v.as_of));
  } catch(e){accounts=[];accountError="暂不能核验模拟账本，请稍后刷新。";set("ledgerDate","待核验");}
  if(overview)drawAccounts();else drawLedger();
 }
