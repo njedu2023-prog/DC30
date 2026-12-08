@@ -11,7 +11,7 @@ from .profit_research import refresh_research
 from .industries import refresh_industries
 from .t_close import refresh_t_closes
 ROOT=Path(__file__).resolve().parents[1]
-LAUNCH='20261204'
+LAUNCH='20261207'  # First included D for published rankings and all forward statistics.
 def jread(p):return json.loads(p.read_bytes())
 def save(p,v):
     b=(json.dumps(v,ensure_ascii=False,allow_nan=False,sort_keys=True,separators=(',',':'))+'\n').encode()
@@ -53,7 +53,7 @@ def build(source,archive,out,now=None,*,expected_date=None):
     if D<LAUNCH:raise ValueError('before new system launch')
     model=m.load_model();out=Path(out); dst=out/'days'
     dst.mkdir(parents=True,exist_ok=True)
-    days={p.stem:jread(p) for p in dst.glob('????????.json')}
+    days={p.stem:jread(p) for p in dst.glob('????????.json') if p.stem>=LAUNCH}
     for k,v in days.items():
         if v['D']!=k:raise ValueError('历史日期不匹配')
         prove(v.get('rows',[]),k)

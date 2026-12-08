@@ -18,6 +18,15 @@ data["exits/"+day.D+".json"]=exitReport(day,false);
 data["exits/"+historyDay.D+".json"]=exitReport(historyDay,true);
 data["t-close/"+historyDay.D+".json"]={D:historyDay.D,T:historyDay.T,as_of:historyDay.T,status:"OBSERVED",upstream_sha:"1".repeat(40),source_blob:"2".repeat(40),
  changes:Object.fromEntries(historyDay.rows.map((r,i)=>[r.code,[.1,-.08,0][i]??null]))};
+data["promotion.json"].daily=[{D:day.D,observations:[{code:day.rows[8].code,promoted:true},{code:day.rows[9].code,promoted:false}]}];
+async function verifyPromotionColor(page){
+ const badge=page.locator(".resultCol .truthBadge.final");
+ await badge.waitFor();
+ assert.equal(await badge.innerText(),"已封二板");
+ assert.deepEqual(await badge.evaluate(b=>[getComputedStyle(b).color,getComputedStyle(b).backgroundColor,getComputedStyle(b).borderTopColor]),
+   ["rgb(180, 35, 24)","rgb(255, 241, 240)","rgb(229, 161, 156)"]);
+ assert.notEqual(await page.locator(".resultCol .truthBadge.neutral").first().evaluate(b=>getComputedStyle(b).color),"rgb(180, 35, 24)");
+}
 async function waitForRows(page, expected) {
   await page.waitForFunction(n => document.querySelectorAll("#rankBody tr").length === n, expected);
 }
@@ -126,9 +135,9 @@ const firstStock=()=>page.locator("#rankBody tr").first().locator(".stock").inne
 assert.equal(await firstStock(),"股票17");assert.equal(await page.locator("#byProfit").getAttribute("aria-pressed"),"true");
 assert.ok(await page.locator("#byProfit").evaluate(el=>Boolean(el.compareDocumentPosition(document.getElementById("byPromo"))&Node.DOCUMENT_POSITION_FOLLOWING)));
 assert.ok(await page.locator("#rankBody tr").first().evaluate(tr=>tr.querySelector(".rankCol .profitBadge").closest("td").cellIndex<tr.querySelector(".rankCol .promotionBadge").closest("td").cellIndex));
-await verifyNameBadges(page);
+await verifyNameBadges(page);await verifyPromotionColor(page);
 await page.locator("#byPromo").click();assert.equal(await firstStock(),"股票1");
-await showFullPool(page,day.rows.length);await verifyNameBadges(page);
+await showFullPool(page,day.rows.length);await verifyNameBadges(page);await verifyPromotionColor(page);
 await page.locator("#byProfit").click();assert.equal(await firstStock(),"股票17");
 await page.reload();await count(10);assert.equal(await firstStock(),"股票17");assert.equal(await page.locator("#byProfit").getAttribute("aria-pressed"),"true");
 await showFullPool(page,17);

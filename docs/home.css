@@ -84,7 +84,7 @@ tbody tr:hover td{background:#f3f8f6}
 .promotionBadge{color:#205e9a;background:#edf5ff;border-color:#a9c8e8}
 .truthBadge{min-height:16px;border-radius:4px;font-weight:650;background:var(--soft);color:var(--muted);border-color:var(--line)}
 .truthBadge.pending,.truthBadge.missing{color:var(--warn);border-color:#ddc47f;background:var(--warn-soft)}
-.truthBadge.final{color:var(--good);border-color:#8cc6a8;background:var(--good-soft)}
+.truthBadge.final{color:var(--up);border-color:#e5a19c;background:#fff1f0}
 .up{color:var(--up)}.down{color:var(--down)}
 .exitCol.up,.exitCol.down{font-weight:650}
 .expandRows{display:block;margin:4px auto;color:var(--ink);border-color:transparent;background:transparent;font-weight:650}

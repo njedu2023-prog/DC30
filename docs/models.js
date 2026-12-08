@@ -42,7 +42,7 @@
   for(const id of [...new Set([m.id,...sorted.map(z=>z.version),m.base_id])]){
    const rec=catalogue.get(id), z=ev.find(z=>z.version===id&&z.scope==="forward");
    const when=id===a.id?a.effective_from:id===m.base_id?m.effective_from:null;
-   const tr=row("versions",[short(id),"",when?date(when):"未记录",z?(z.first===z.last?date(z.first):date(z.first)+" 至 "+date(z.last))+"（"+z.days+" 份）":"尚无正式名单",id===m.id?"当前在用":"历史版本"]);
+   const tr=row("versions",[short(id),"",when?date(when):"未记录",z?(z.first===z.last?date(z.first):date(z.first)+" 至 "+date(z.last))+"（"+z.days+" 份）":"本统计期无正式名单",id===m.id?"当前在用":"历史版本"]);
    const sub=el("span",id);sub.className="versionId";tr.cells[0].append(sub);
    if(rec)tr.cells[1].append(link("https://github.com/njedu2023-prog/DC30/commit/"+rec[2],rec[1]));else tr.cells[1].textContent="未记录";
   }
