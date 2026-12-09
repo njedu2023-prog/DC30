@@ -20,13 +20,19 @@ class ScheduleGuard(unittest.TestCase):
         orders=[dict(rank=r['profit_rank'],trades=[dict(D=d,code=r['code'],rank=r['profit_rank'],
                     freeze=dict(model_version='v',frozen_at=frozen))]) for r in rows[:10]]
         files={'days/'+d:day,'latest':day,'history':dict(dates=[d]),
-               'exits/'+d:dict(D=d,ranking_status='READY',rows=rows),'ledger':dict(as_of=d,accounts=orders)}
+               'exits/'+d:dict(D=d,ranking_status='READY',rows=rows),'ledger':dict(schema=g.LEDGER_SCHEMA,funding_policy=g.FUNDING,as_of=d,accounts=orders)}
         for name,obj in files.items():
             p=self.out/(name+'.json');p.parent.mkdir(parents=True,exist_ok=True);p.write_text(json.dumps(obj))
     def test_skip_same_valid_release_and_run_next_date(self):
         self.assertTrue(g.receipt(self.out,'20261204')[0])
         self.assertEqual('skip',g.decision(when('2026-12-04 20:15'),F,self.out)[0])
         self.assertEqual(('run','20261207'),g.decision(when('2026-12-07 19:30'),F,self.out)[:2])
+    def test_ledger_migration_runs_once(self):
+        p=self.out/'ledger.json';b=g.read(p); good=p.read_bytes()
+        b.pop('funding_policy');p.write_text(json.dumps(b))
+        self.assertEqual('run',g.decision(when('2026-12-04 20:15'),F,self.out)[0])
+        p.write_bytes(good)
+        self.assertEqual('skip',g.decision(when('2026-12-04 20:15'),F,self.out)[0])
     def test_holiday_and_late_recovery(self):
         self.assertEqual('skip',g.decision(when('2026-12-07 19:30'),dict(F,**{'20261207':False}),self.out)[0])
         self.assertEqual(('run','20261207'),g.decision(when('2026-12-08 07:40'),F,self.out,'20261207')[:2])

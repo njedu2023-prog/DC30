@@ -1,6 +1,8 @@
 {
   "signal_date": "20261209",
-  "reason": "Refresh the 2026-12-07 frozen cohort's matured exit results with the 2026-12-09 upstream session. Preserve blocked exits for later verification.",
+  "reason": "Rebuild the shadow ledger from the original frozen nominations using 100,000 CNY per ticket, including December 8 entries formerly skipped for prior exposure.",
   "archive_run_id": 48293388264,
-  "archive_commit": "1fc8c9d70edf85742c645f403f334597535db0f0"
+  "archive_commit": "1fc8c9d70edf85742c645f403f334597535db0f0",
+  "original_run_id": 48293721169,
+  "policy": "independent_budget_per_nomination"
 }

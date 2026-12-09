@@ -38,18 +38,35 @@ class LedgerTests(unittest.TestCase):
         q=BookQuotes();ds=[forward("20261204"),forward("20261207"),forward("20261208")]
         q.ent["20261207",S]=dict(state="NO_FILL",reason="OPEN_AT_UPPER_LIMIT")
         a,b,*rest=build_ledger(ds,q,"20261209")["accounts"]
-        self.assertEqual([x["status"] for x in a["trades"]],["CLOSED","SKIPPED_OCCUPIED","OPEN"])
+        self.assertEqual([x["status"] for x in a["trades"]],["CLOSED","CLOSED","OPEN"])
         self.assertEqual(a["trades"][0]["qty"],9000);self.assertEqual(a["trades"][0]["pnl"],8595.)
-        self.assertEqual(a["cash"],18595.);self.assertEqual(a["realized_pnl"],8595.)
-        self.assertEqual([x["status"] for x in b["trades"]],["NO_FILL","CLOSED","SKIPPED_OCCUPIED"])
-        self.assertEqual(b["nav"],108595.);self.assertEqual(len(rest),8)
-        self.assertTrue(all(x["nav"]==100000 and len(x["trades"])==0 for x in rest))
+        self.assertEqual(a["cash"],227190.);self.assertEqual(a["realized_pnl"],17190.)
+        self.assertEqual([x["status"] for x in b["trades"]],["NO_FILL","CLOSED","OPEN"])
+        self.assertEqual(b["nav"],308190.);self.assertEqual(len(rest),8)
+        self.assertTrue(all(x["nav"]==0 and len(x["trades"])==0 for x in rest))
         self.assertEqual(a["trades"][0]["sell_time"],"13:01:00")
     def test_gap_never_look_through(self):
         q=BookQuotes();d=forward("20261204",(C,));q.x["20261208",C]=dict(state="UNKNOWN",reason="MINUTE_GAP")
         a=build_ledger([d,forward("20261208",(C,))],q,"20261210")["accounts"][0]
-        self.assertIsNone(a["nav"]);self.assertIsNone(a["cash"]);self.assertEqual(len(q.calls),1)
-        self.assertEqual([t["status"] for t in a["trades"]],["EXIT_UNKNOWN","PRIOR_EVIDENCE_MISSING"])
+        self.assertIsNone(a["nav"]);self.assertIsNone(a["cash"]);self.assertEqual(len(q.calls),2)
+        self.assertEqual([t["status"] for t in a["trades"]],["EXIT_UNKNOWN","CLOSED"])
+    def test_overlap_same_code_is_two_tickets_and_replay_is_idempotent(self):
+        q=BookQuotes();ds=[forward("20261204",(C,)),forward("20261207",(C,))]
+        q.x["20261208",C]=dict(state="BLOCKED",reason="HALTED",suspended=True)
+        first=build_ledger(ds,q,"20261208")
+        a=first["accounts"][0]
+        self.assertEqual(a["open_count"],2)
+        self.assertEqual([t["qty"] for t in a["open_positions"]],[9000,9000])
+        self.assertEqual(a["allocated_capital"],200000.)
+        self.assertEqual(first,build_ledger(ds,q,"20261208"))
+        later=build_ledger(ds,q,"20261209")["accounts"][0]
+        self.assertEqual(later["closed_count"],2)
+        self.assertEqual(later["realized_pnl"],sum(t["pnl"] for t in later["trades"]))
+    def test_unknown_entry_does_not_block_next_ticket(self):
+        q=BookQuotes();q.ent["20261207",C]=dict(state="UNKNOWN",reason="MISSING")
+        a=build_ledger([forward("20261204",(C,)),forward("20261207",(C,))],q,"20261209")["accounts"][0]
+        self.assertEqual([t["status"] for t in a["trades"]],["ENTRY_UNKNOWN","CLOSED"])
+        self.assertIsNone(a["trades"][0]["pnl"]);self.assertEqual(a["realized_pnl"],8595.)
     def test_entry_unknown_no_zero(self):
         q=BookQuotes();q.ent["20261207",C]=dict(state="UNKNOWN",reason="ENTRY_EVIDENCE_MISSING")
         a=build_ledger([forward("20261204",(C,))],q,"20261208")["accounts"][0]
@@ -60,14 +77,14 @@ class LedgerTests(unittest.TestCase):
         a=build_ledger([forward("20261204",(C,)),forward("20261208",(C,))],q,"20261209")["accounts"][0]
         self.assertEqual(q.calls,[("20261208",C,"13:01"),("20261209",C,"09:30")])
         self.assertEqual(a["trades"][0]["reference_multiplier"],2.);self.assertEqual(a["trades"][0]["pnl"],4995)
-        self.assertEqual(a["trades"][1]["status"],"SKIPPED_OCCUPIED")
+        self.assertEqual(a["trades"][1]["status"],"OPEN")
     def test_frozen_time_and_replay(self):
         d=forward("20261204");q=BookQuotes()
         for overrides in [dict(status="BACKTEST"),dict(forward=False),dict(frozen_at="2026-12-07T09:15:00+08:00"),dict(frozen_at="2026-12-04T06:00:00Z"),dict(frozen_at="2026-12-04T18:00:00")]:
             for a in build_ledger([{**d,**overrides}],q,"20261210")["accounts"]:
                 self.assertEqual(a["trades"],[])
         with self.assertRaises(ValueError): build_ledger([{**d,"T":"20261206"}],q,"20261210")
-        b=build_ledger([d],q,"20261204")["accounts"][0];self.assertEqual(b["trades"][0]["status"],"PENDING_T");self.assertEqual(b["nav"],100000.)
+        b=build_ledger([d],q,"20261204")["accounts"][0];self.assertEqual(b["trades"][0]["status"],"PENDING_T");self.assertEqual(b["nav"],0.)
         self.assertEqual(build_ledger([d],q,"20261203")["forward_dates"],0)
     def test_legacy_exit_policy(self):
         q=BookQuotes();q.sessions=["20261202","20261203","20261204"]

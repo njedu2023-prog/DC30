@@ -38,11 +38,9 @@ function drawAccounts(){
   link.setAttribute("aria-label","打开盈"+account.rank+"的模拟账本");
   cell(tr).append(link);
   cell(tr,String(closed));
-  cell(tr,fixed(account.initial_cash));
-  cell(tr,fixed(account.cash));
+  cell(tr,String(account.open_count??"—"));
+  cell(tr,fixed(account.ticket_budget));
   direction(cell(tr,fixed(account.realized_pnl)),account.realized_pnl);
-  cell(tr,fixed(account.nav));
-  direction(cell(tr,num(account.return_pct)?pct(account.return_pct/100,true):"待核实"),account.return_pct);
   body.append(tr);
  }
  let lastExit="尚无已平仓交易";
@@ -96,27 +94,27 @@ function initRankTabs(){
 }
 function drawLedger(){
  const a=accounts.find(x=>x.rank===rank),hist=tab==="history";set("ledgerTitle","盈"+rank+" · 模拟账本");
- set("slotSummary",a?"每个账户独立记账 · 期初 "+fixed(a.initial_cash)+" 元 · 可用现金 "+fixed(a.cash)+" 元 · 状态 "+stateLabel(a.status):accountError||"该名次账本暂未取得。");
+ set("slotSummary",a?"每笔预算 "+fixed(a.ticket_budget)+" 元 · 可同时持有多笔 · 当前持仓 "+(a.open_count??"—")+" 笔 · 累计已实现净盈亏 "+fixed(a.realized_pnl)+" 元":accountError||"该名次账本暂未取得。");
  $("tradeTab").setAttribute("aria-pressed",String(!hist));$("historyTab").setAttribute("aria-pressed",String(hist));
  const items=Array.isArray(a?.[tab])?a[tab].slice().sort((x,y)=>order(y.date||y.D,x.date||x.D)):[];
  const getMonth=x=>String(x.date||x.D||"").slice(0,6), available=[...new Set(items.map(getMonth).filter(m=>/^\d{6}$/.test(m)))].sort().reverse(), present=$("month").value;
  opts($("month"),[["","全部月份"],...available.map(v=>[v,v.slice(0,4)+"-"+v.slice(4)])],available.includes(present)?present:"");
  const rows=items.filter(x=>!$("month").value||getMonth(x)===$("month").value);
- const trh=el("tr");for(const h of hist?["日期","可用现金","已实现盈亏","净资产","状态"]:["D 信号日","代码 · 名称","状态","T 竞价日","计划退出日","数量（股）","买入价","实际卖出时间","卖出价","净盈亏（元）","净收益"]){trh.append(el("th",h));}$("detailHead").replaceChildren(trh);
+ const trh=el("tr");for(const h of hist?["日期","持仓笔数","累计已实现净盈亏（元）"]:["D 信号日","代码 · 名称","状态","T 竞价日","计划退出日","数量（股）","买入价","实际卖出时间","卖出价","净盈亏（元）","净收益"]){trh.append(el("th",h));}$("detailHead").replaceChildren(trh);
  const tb=$("detailBody");tb.replaceChildren();for(const t of rows){const tr=el("tr");
-  if(hist){cell(tr,date(t.date));cell(tr,fixed(t.cash));direction(cell(tr,fixed(t.realized_pnl)),t.realized_pnl);cell(tr,fixed(t.nav));cell(tr,stateLabel(t.status));}
+  if(hist){cell(tr,date(t.date));cell(tr,String(t.open_count??"—"));direction(cell(tr,fixed(t.realized_pnl)),t.realized_pnl);}
   else{cell(tr,date(t.D));cell(tr,[t.code,t.name].filter(Boolean).join(" ")||"—").className="ledgerStock";cell(tr,stateLabel(t.status));cell(tr,date(t.T));cell(tr,date(t.U));cell(tr,num(t.qty)?String(t.qty):"—");cell(tr,num(t.buy_price)?fixed(t.buy_price):"—");cell(tr,t.sell_date?[date(t.sell_date),t.sell_time].filter(Boolean).join(" "):"—");cell(tr,num(t.sell_price)?fixed(t.sell_price):"—");direction(cell(tr,fixed(t.pnl)),t.pnl);direction(cell(tr,pct(t.net_return,true)),t.net_return);}
- tb.append(tr);}navChart(hist?rows.slice().reverse():[]);msg("detailNote",rows.length?"":accountError||"该名次在当前范围内暂无"+(hist?"已发布的净值历史。":"交易记录。"));
+ tb.append(tr);}navChart(hist?rows.slice().reverse():[]);msg("detailNote",rows.length?"":accountError||"该名次在当前范围内暂无"+(hist?"已发布的盈亏历史。":"交易记录。"));
 }
 function navChart(rows){
- const host=$("navChart");const vals=rows.filter(r=>num(r.nav));host.replaceChildren();host.hidden=vals.length<2;if(host.hidden)return;
+ const host=$("navChart");const vals=rows.filter(r=>num(r.realized_pnl));host.replaceChildren();host.hidden=vals.length<2;if(host.hidden)return;
  const svg=(tag,attrs={})=>{const s=document.createElementNS("http://www.w3.org/2000/svg",tag);for(const [k,v] of Object.entries(attrs))s.setAttribute(k,String(v));return s;};
- const lo=Math.min(...vals.map(r=>r.nav)),hi=Math.max(...vals.map(r=>r.nav)),range=hi-lo;
- const chart=svg("svg",{viewBox:"0 0 610 115",role:"img","aria-label":"盈"+rank+"账户净资产变化，从"+date(rows[0].date)+"至"+date(rows.at(-1).date)});
+ const lo=Math.min(...vals.map(r=>r.realized_pnl)),hi=Math.max(...vals.map(r=>r.realized_pnl)),range=hi-lo;
+ const chart=svg("svg",{viewBox:"0 0 610 115",role:"img","aria-label":"盈"+rank+"累计已实现净盈亏变化，从"+date(rows[0].date)+"至"+date(rows.at(-1).date)});
  const y=v=>range?80-65*(v-lo)/range:48,x=i=>8+i*594/Math.max(1,rows.length-1); const path=[];let connected=false;
- for(let i=0;i<rows.length;i++){const v=rows[i].nav;if(!num(v)){connected=false;continue;}path.push((connected?"L":"M")+x(i)+" "+y(v));connected=true;chart.append(svg("circle",{cx:x(i),cy:y(v),r:1.3,fill:"#116b5a"}));}
+ for(let i=0;i<rows.length;i++){const v=rows[i].realized_pnl;if(!num(v)){connected=false;continue;}path.push((connected?"L":"M")+x(i)+" "+y(v));connected=true;chart.append(svg("circle",{cx:x(i),cy:y(v),r:1.3,fill:"#116b5a"}));}
  chart.append(svg("path",{d:path.join(" "),fill:"none",stroke:"#116b5a","stroke-width":2}));
- const title=el("strong","盈"+rank+" · 净资产");const desc=el("p",date(rows[0].date)+" 至 "+date(rows.at(-1).date)+" · 最低 "+fixed(lo)+" 元 · 最高 "+fixed(hi)+" 元，估值未知处留空。");host.append(title,chart,desc);
+ const title=el("strong","盈"+rank+" · 累计已实现净盈亏");const desc=el("p",date(rows[0].date)+" 至 "+date(rows.at(-1).date)+" · 最低 "+fixed(lo)+" 元 · 最高 "+fixed(hi)+" 元，仅计已平仓交易。");host.append(title,chart,desc);
 }
 async function init(){
  if(!overview){

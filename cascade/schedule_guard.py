@@ -7,6 +7,7 @@ from pathlib import Path
 import re
 from . import source as s
 from .daily import prove
+from .ledger import SCHEMA as LEDGER_SCHEMA, FUNDING
 from .model import date
 
 def read(path):
@@ -35,6 +36,10 @@ def receipt(out, d):
             or sorted(x['code'] for x in exits.get('rows',[])) != sorted(x['code'] for x in rows)):
         return False,'exit report not delivered for this pool'
     book = read(out/'ledger.json') or {}; accounts=book.get('accounts',[])
+    if book.get('schema')!=LEDGER_SCHEMA or book.get('funding_policy')!=FUNDING:
+        return False,'paper ledger uses a retired funding policy'
+    if any(t.get('status') in ('SKIPPED_OCCUPIED','PRIOR_EVIDENCE_MISSING') for a in accounts for t in a.get('trades',[])):
+        return False,'legacy occupied-funds skip in paper ledger'
     if book.get('as_of','')<d or sorted(a['rank'] for a in accounts)!=list(range(1,11)):
         return False,'paper ledger is missing or stale'
     expected={r['profit_rank']:r['code'] for r in rows if r['profit_rank']<=10}
