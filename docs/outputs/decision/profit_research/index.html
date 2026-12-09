@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light">
-<title>DC30 · 盈利模型研究台</title><link rel="stylesheet" href="research.css?v=lab-2"><script defer src="research.js?v=lab-2"></script>
+<title>DC30 · 盈利模型研究台</title><link rel="stylesheet" href="research.css?v=exit-study-1"><script defer src="research.js?v=exit-study-1"></script>
 </head>
 <body><a class="skip" href="#overview">跳到研究概览</a>
 <header><div class="frame mast"><div><div class="eyebrow">DC30 / RESEARCH LAB</div><h1>盈利模型研究台 <span>独立研究</span></h1><p>全首板双榜 · 逐日积累证据 · 人工评估模型升级</p></div><a class="home" href="../../../index.html#rankings">← 正式每日名单</a></div></header>
@@ -17,6 +17,8 @@
 <details class="precise"><summary>＋ 精确筛选</summary><div><label>起始 <input id="from" type="date"></label><label>截至 <input id="to" type="date"></label></div></details>
 <button id="exportJson" type="button" disabled>↓ 导出 JSON</button></div><p id="scopeNote" class="caption" role="status"></p></section>
 <div class="metrics" id="metrics" aria-label="所选区间概览"></div>
+<section class="panel" id="exitStudy" aria-labelledby="studyTitle"><div class="heading"><div><h2 id="studyTitle">盈利前十退出验证</h2><span class="tag">模拟 · 扣费后</span></div><label>D 名单 <select id="studyDay" aria-label="选择退出验证的 D 名单"></select></label></div>
+<p class="caption" id="studyStatus" role="status">正在读取全池退出记录…</p><div id="studyResult"></div></section>
 <div class="overviewGrid"><section class="panel"><h2>训练准备度 <span class="tag">全部正式前瞻</span></h2><div id="progress" class="progressGrid">正在读取采集记录…</div><p id="readyNote" class="caption"></p>
 <details><summary>成熟日与评估口径</summary><p class="caption">一个成熟日须有非空全池特征档案，且全池晋级及席位盈亏结果均可核对。确认未成交按现金计，待退出或缺行情继续等待。按冻结版本重建的特征另行标记。60、120、250 日仅作积累参照，达到进度不会自动训练。</p></details></section>
 <section class="panel"><h2>数据质量与缺口 <span id="scopeLabel" class="tag">正式前瞻</span></h2><p class="caption">所选区间 · 按 D 日、T 日和退出分别核对</p><div id="quality"></div></section></div>

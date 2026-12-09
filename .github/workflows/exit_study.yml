@@ -1,0 +1,59 @@
+name: DC30 profit exit research
+on:
+  workflow_run:
+    workflows: ["DC30 daily rankings and paper ledger"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'cascade/exit_study.py'
+      - '.github/workflows/exit_study.yml'
+permissions:
+  contents: write
+concurrency:
+  group: dc30-profit-exit-study
+  cancel-in-progress: false
+jobs:
+  observe:
+    if: >-
+      github.repository == 'njedu2023-prog/DC30' && github.ref == 'refs/heads/main' &&
+      (github.event_name != 'workflow_run' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+      (github.event.workflow_run.event != 'push' || startsWith(github.event.workflow_run.head_commit.message, 'dc30-recover: '))))
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s tests -p 'test_cascade_exit_study.py'
+      - uses: actions/checkout@v4
+        with:
+          repository: njedu2023-prog/a-share-top3-data
+          ref: main
+          path: upstream
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /data/raw/20??/????????/daily.csv
+            /data/raw/20??/????????/stk_limit.csv
+            /data/raw/20??/????????/minute/1min/*.csv
+      - uses: actions/checkout@v4
+        with:
+          repository: njedu2023-prog/a-share-top3-data
+          ref: dc30-minute-archive
+          path: minutes
+          persist-credentials: false
+          sparse-checkout: data/dc30_exit_archive
+      - name: Record full-pool outcomes without scoring or settling accounts
+        run: python -m cascade.exit_study --upstream upstream --archive minutes
+      - name: Publish research data only
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python -c "from cascade.publish import publish; publish(study_only=True)"

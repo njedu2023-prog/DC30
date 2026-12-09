@@ -3,7 +3,7 @@ import datetime as dt,json,os,re,subprocess
 from pathlib import Path
 from .source import BJ
 ROOT='njedu2023-prog/DC30'; API='/repos/'+ROOT
-ALLOWED=re.compile(r'docs/data/(latest|history|feature-vintages|model-profile|ledger|promotion|profit-research|profit-research/[0-9]{6}|forward-training/(?:index|features/[0-9]{8}|labels/[0-9]{8}-[0-9a-f]{20})|(?:days|exits|industries|t-close)/[0-9]{8})\.json\Z')
+ALLOWED=re.compile(r'docs/data/(exit-study/(?:index|[0-9]{8}-[0-9a-f]{20})|latest|history|feature-vintages|model-profile|ledger|promotion|profit-research|profit-research/[0-9]{6}|forward-training/(?:index|features/[0-9]{8}|labels/[0-9]{8}-[0-9a-f]{20})|(?:days|exits|industries|t-close)/[0-9]{8})\.json\Z')
 def gh(method,path,body=None):
     args=['gh','api','--method',method,API+path]
     if body is not None:args+=['--input','-']
@@ -20,9 +20,10 @@ def timely(names):
         if not v.get('forward'):continue
         cut=dt.datetime.strptime(v['T']+'0915','%Y%m%d%H%M').replace(tzinfo=BJ)
         if dt.datetime.now(BJ)>=cut:raise ValueError('Auction deadline passed before publication; rebuild')
-def publish():
+def publish(*, study_only=False):
     if(os.environ.get('GITHUB_REPOSITORY'),os.environ.get('GITHUB_REF'))!=(ROOT,'refs/heads/main'):raise ValueError('Wrong repository/branch')
     initial=subprocess.check_output(['git','rev-parse','HEAD']).decode().strip(); ps=paths()
+    if study_only and any(not p.startswith("docs/data/exit-study/") for p in ps):raise ValueError("Unexpected non-research change")
     if not ps:return None
     timely(ps)
     ref=gh('GET','/git/ref/heads/main')['object']['sha']
@@ -32,7 +33,7 @@ def publish():
     base=gh('GET','/git/commits/'+ref)['tree']['sha']
     entries=[dict(path=p,mode='100644',type='blob',content=Path(p).read_text()) for p in ps]
     tid=gh('POST','/git/trees',dict(base_tree=base,tree=entries))['sha']
-    sha=gh('POST','/git/commits',dict(message='data: update DC30 research rankings and ten paper accounts',parents=[ref],tree=tid))['sha']
+    sha=gh('POST','/git/commits',dict(message=('research: refresh DC30 verified exit outcomes' if study_only else 'data: update DC30 research rankings and ten paper accounts'),parents=[ref],tree=tid))['sha']
     timely(ps);result=gh('PATCH','/git/refs/heads/main',dict(sha=sha,force=False))
     if result['object']['sha']!=sha:raise ValueError('Publication readback mismatch')
     print('DC30 data commit',sha);return sha

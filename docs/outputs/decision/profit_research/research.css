@@ -3,3 +3,10 @@
 @media(max-width:520px){.frame{padding-inline:10px}.mast{align-items:flex-start}.mast h1{font-size:20px}.mast p{font-size:11px}.home{font-size:11px;padding:5px 7px}.metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.metric{padding:8px 10px}.metric:last-child{grid-column:span 2}.metric b{font-size:22px}.filters .heading>div:first-child{gap:3px}.progressGrid,.tiles{gap:5px}.progressGrid>div+div{padding-left:6px}.filterbar select{max-width:180px}.infoList{font-size:12px}.tiles>div{padding:6px}.scroll td,.scroll th{padding:5px 7px}.panel{margin-block:9px}.overviewGrid{gap:9px}#exportJson{margin-left:0}}
 .modelEvidence,.featureContext{margin:10px 0;overflow-wrap:anywhere}.eDetail .infoList{grid-template-columns:auto auto;font-size:12px}.eDetail .infoList dt{white-space:normal}.seg{gap:3px}#scopeNote{font-size:11px}.scroll:has(.eDetail[open]){max-height:660px}button:hover:not(:disabled),a.home:hover{box-shadow:0 0 0 1px #7eaa90}
 #quantFields details{margin:7px 0}#quantFields .infoList{margin:8px 0 12px;font-size:12px}#quantFields dt{overflow-wrap:anywhere}main section p+p{margin-top:7px}ol{padding-inline-start:20px}li+li{margin-top:5px}@media(max-width:520px){#quantFields .infoList{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+
+.exitCards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}
+.exitCards>div{padding:10px 13px;border-inline-start:3px solid #d6e4db;background:#f5f8f6;border-radius:5px}
+.exitCards strong,.exitCards small{display:block}.exitCards strong{font-size:23px;line-height:1.5}.exitCards small{color:var(--muted)}
+#exitStudy label{white-space:nowrap}#exitStudy details{margin-top:10px}#exitStudy summary{cursor:pointer}
+@media(max-width:800px){.exitCards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){#exitStudy>.heading{flex-wrap:wrap}.exitCards>div{padding:8px}.exitCards strong{font-size:20px}}
