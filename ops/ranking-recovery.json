@@ -1,7 +1,6 @@
 {
-  "signal_date": "20261208",
-  "reason": "No evening ranking run or dated list after 20:15 Beijing. Verified all 85 archived candidates, the exchange calendar and five input checksums.",
-  "original_run_id": null,
-  "archive_run_id": 48057755736,
-  "archive_commit": "a4d68622cd8fe5829293e32246b4482a49be5cd8"
+  "signal_date": "20261209",
+  "reason": "Refresh the 2026-12-07 frozen cohort's matured exit results with the 2026-12-09 upstream session. Preserve blocked exits for later verification.",
+  "archive_run_id": 48293388264,
+  "archive_commit": "1fc8c9d70edf85742c645f403f334597535db0f0"
 }
