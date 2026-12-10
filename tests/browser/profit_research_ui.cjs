@@ -66,7 +66,7 @@ async function launch() {
       assert.match(await ev.first().innerText(),/600001\.SH/);
       assert.match(await ev.first().innerText(),/2\.34%/);
       assert.doesNotMatch(await page.locator('#evidenceBody').innerText(),/600999/);
-      const all=await download(page);assert.equal(all.comparison.days,1);assert.equal(all.comparison.difference,0);assert.equal(all.comparison.settled_only.days,2);assert.equal(all.ranks.length,10);assert.equal(all.evidence.length,13);
+      const all=await download(page);assert.equal(all.comparison.days,1);assert.equal(all.comparison.difference,0);assert.equal(await page.locator("#sortingValue .aggregate span").filter({hasText:"超额"}).locator("b").innerText(),"0.00%");assert.equal(all.comparison.settled_only.days,2);assert.equal(all.ranks.length,10);assert.equal(all.evidence.length,13);
       for(let i=0;i<12;i++){assert.equal(all.evidence[i].code,sample.days.find(d=>d.D==='20261204').rows.find(r=>r.profit_rank===i+1).code)}
       await page.locator('#rankFilter').selectOption('12');assert.equal(await ev.count(),1);assert.match(await ev.first().innerText(),/600012\.SH/);
       assert.equal((await download(page)).evidence.length,1);
@@ -90,7 +90,12 @@ async function launch() {
     await live.locator('#studyDay option[value="20261208"]').waitFor({state:'attached'});
     await live.locator('#studyDay').selectOption('20261208');
     await live.locator('#studyResult').getByText('招金黄金 000506.SZ').waitFor();
-    assert.match(await live.locator('#studyResult').innerText(),/0.52 个百分点/);
+    const comparison=live.locator('#studyResult details').filter({has:live.getByText('排名对照、收益分段与逐股数据',{exact:true})});
+    assert.equal(await comparison.evaluate(el=>el.open),true);
+    const promotionRow=comparison.getByRole('row').filter({has:live.getByRole('cell',{name:'晋级前十',exact:true})});
+    assert.deepEqual(await promotionRow.locator('td').allInnerTexts(),['晋级前十','7 / 10','3','4 / 7','+3.84%','+3.84%']);
+    assert.equal(await comparison.getByRole('row').filter({hasText:'基础盈利前十'}).locator('td').last().innerText(),'-1.21%');
+    assert.match(await live.locator('#studyResult').innerText(),/\+0\.52%（换入减换出）/);
     await live.locator('#studyResult summary').filter({hasText:'研究补充窗口覆盖'}).click();
     await live.locator('#studyResult').getByText(/20日量比 85\/85/).waitFor();
     await live.locator('#studyDay').selectOption('20261210');

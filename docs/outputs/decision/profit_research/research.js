@@ -165,7 +165,7 @@ function drawComparison(){const p=[];for(const d of curDays){
  }
  const top=avg(p.map(x=>x[0])),pool=avg(p.map(x=>x[1]));pair={basis:"complete_daily_seats_net_of_cost",days:p.length,top10:top,full_pool:pool,difference:p.length?top-pool:null};
  const box=$("sortingValue");box.replaceChildren(mk("h3","同日等权对照 · 盈利前十能否跑赢全池？"));const vals=mk("div",undefined,"aggregate");
- for(const [lbl,value,v] of [["全池结果完整",p.length+" 天",null],["盈利前十",percent(top),top],["同日全池",percent(pool),pool],["超额",p.length?((top-pool)>0?"+":"")+((top-pool)*100).toFixed(2)+" 个百分点":"—",pair.difference]]){const item=mk("span",lbl);item.append(mk("b",value,direction(v)));vals.append(item);}
+ for(const [lbl,value,v] of [["全池结果完整",p.length+" 天",null],["盈利前十",percent(top),top],["同日全池",percent(pool),pool],["超额",percent(pair.difference),pair.difference]]){const item=mk("span",lbl);item.append(mk("b",value,direction(v)));vals.append(item);}
  add(box,vals,mk("p","仅纳入全池席位结果齐全的 D 日。确认未成交按 0，缺证据的日期等待补齐。先在日内等权，再对日期等权。当日不足十只时使用实际名次。","muted"));
  const partial=curDays.map(d=>[avg(nums(d.rows.filter(r=>r.profit_rank<=10))),avg(nums(d.rows))]).filter(([a,b])=>finite(a)&&finite(b));
  const onlyTop=avg(partial.map(x=>x[0])),onlyPool=avg(partial.map(x=>x[1]));
@@ -267,7 +267,7 @@ async function showSwaps(host,day,rev){
   if(worst){const line=mk("p","正式前十最差已退出一笔　"+worst.name,"caption");markDualTopTen(line,worst.profit_rank,worst.promotion_rank);line.append(" "+percent(worst.filled_net));host.append(line);}
   if(!inc.length){host.append(mk("p","两版前十成员相同。","caption"));return;}
   const complete=[...inc,...out].every(r=>finite(r.seat_net)), delta=complete?avg(inc.map(r=>r.seat_net))-avg(out.map(r=>r.seat_net)):null;
-  host.append(mk("p","换入、换出各 "+inc.length+" 只。"+(complete?"两组平均席位净收益相差 "+(delta>0?"+":"")+(delta*100).toFixed(2)+" 个百分点（换入减换出）。":"仍有待核验或未到期席位，两组收益差待定。"),"caption"));
+  host.append(mk("p","换入、换出各 "+inc.length+" 只。"+(complete?"两组平均席位净收益相差 "+percent(delta)+"（换入减换出）。":"仍有待核验或未到期席位，两组收益差待定。"),"caption"));
   const table=mk("table"),h=table.createTHead().insertRow(),b=table.createTBody();
   for(const label of ["变动","股票","基础 → 正式","最终状态","席位净收益"])h.append(mk("th",label));
   for(const [k,list] of [["换入",inc],["换出",out]])for(const r of list){
@@ -318,17 +318,20 @@ function drawExitStudy(){
  card("全池 T 日分钟覆盖",d.T&&d.T<=exitStudy.as_of?d.t_complete+" / "+p.n:"待 T 日","每只核对 240 个分钟时点");
  host.append(cards);
  host.append(mk("p","全池 "+p.n+" 只，已退出 "+p.closed+" 只，确认未买 "+p.no_fill+" 只，退出受限 "+p.deferred+" 只，其余待到期或待核验 "+(p.unknown-p.deferred)+" 只。","caption"));
- const cmp=mk("p",comparable.length?"所选区间有 "+comparable.length+" 个完整可比日，盈利前十较全池平均 "+(gap>0?"+":"")+(gap*100).toFixed(2)+" 个百分点。":"所选区间暂无全池结果齐全的可比日，暂不计算前十超额。","caption");host.append(cmp);
- const det=mk("details",undefined,"strip");det.append(mk("summary","查看排名对照、收益分段与逐股数据"));
+ const cmp=mk("p",comparable.length?"所选区间有 "+comparable.length+" 个完整可比日，盈利前十较全池平均 "+percent(gap)+"。":"所选区间暂无全池结果齐全的可比日，暂不计算前十超额。","caption");host.append(cmp);
+ const det=mk("details",undefined,"strip");det.open=true;det.append(mk("summary","排名对照、收益分段与逐股数据"));
  const tbl=mk("table"),head=tbl.createTHead().insertRow(),body=tbl.createTBody();
- for(const v of ["同日排序","已退出 / 入选","盈利 / 已退出","平均净收益","全组席位收益"])head.append(mk("th",v));
+ for(const v of ["同日排序","已退出 / 入选","确认未买","盈利 / 已退出","已退出平均净收益","对照净收益"])head.append(mk("th",v));
  for(const [group,label] of [["profit10","正式盈利前十"],["base10","基础盈利前十"],["promotion10","晋级前十"],["pool","全池等权"]]){
   const v=d.groups[group],tr=body.insertRow();
-  for(const [i,a] of [label,v.closed+" / "+v.n,v.positive+" / "+v.closed,percent(v.closed_mean),percent(v.seat_mean)].entries()){const td=tr.insertCell();td.textContent=a;if(i===3||i===4)td.className=direction(i===3?v.closed_mean:v.seat_mean);}
+  // Retain the frozen cohort count. A complete promotion comparison excludes unfilled seats.
+  const comparison=group==="promotion10"?(v.closed>0&&v.unknown===0?v.closed_mean:null):v.seat_mean;
+  for(const a of [label,v.closed+" / "+v.n,v.no_fill,v.positive+" / "+v.closed])tr.insertCell().textContent=a;
+  for(const value of [v.closed_mean,comparison]){const td=tr.insertCell();td.textContent=percent(value);td.className=direction(value);}
  }
  const scroll=mk("div",undefined,"scroll");scroll.tabIndex=0;scroll.append(tbl);det.append(scroll);
  const legs=mk("p","盈利前十有 "+f.matched+" 笔可按相同交易拆分。买入至 T 收盘 "+percent(f.legs.entry_to_t_close)+"，隔夜至退出日开盘 "+percent(f.legs.overnight)+"，开盘至当日退出 "+percent(f.legs.u_open_to_exit)+"。","caption");
- det.append(legs,mk("p","净收益已扣往返费用。分段为同组交易的平均毛收益，不可直接相加。确认未买只在席位口径记零，未知收益保留为空。延后退出计入最终模拟收益。","caption"));
+ det.append(legs,mk("p","净收益已扣往返费用。分段为同组交易的平均毛收益，不可直接相加。晋级前十的对照净收益仅计已买入并退出的交易，确认未买直接排除。其余三组按入选席位等权，确认未买记零。有结果待核或尚未退出时，全组对照净收益保留为空。延后退出计入最终模拟收益。","caption"));
  const last=d.revisions[d.revisions.length-1];if(new RegExp("^"+d.D+"-[a-f0-9]{20}\\.json$").test(last.path)){
   const swaps=mk("div");host.append(swaps);void showSwaps(swaps,d,last);
   const wins=mk("details",undefined,"strip");wins.append(mk("summary","研究补充窗口覆盖"));host.append(wins);
