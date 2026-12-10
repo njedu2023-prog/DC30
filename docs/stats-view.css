@@ -18,3 +18,13 @@ th,td{padding:8px 16px;line-height:1.4}th{background:#f2f6f3}.paperPage tbody td
 footer{padding-block:8px 24px}.chart{margin:10px 16px}.scroll:focus-visible{outline-offset:-2px}
 @media(max-width:760px){.metricGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.metric{padding:11px 12px}.paperPage table th,.paperPage table td{padding-inline:8px}.rankTabs{max-width:100%}.tools{padding:10px 12px}.tools .selectors{flex-wrap:wrap}.meter{width:35px}.budgetCol{display:none}.head{padding-block:14px}.head .backHome{font-size:12px}.workspace a{font-size:12px}}
 @media(max-width:600px){.wrap,main.wrap,header .wrap{padding-inline:12px}.statPage{margin-top:12px}.sectionLine{gap:5px}.sectionLine h2{font-size:17px}.stamp{font-size:11px}.metricGrid{gap:7px}.meter{display:none}.paperPage th,.paperPage td{font-size:12px}.paperPage table th,.paperPage table td{padding-inline:5px}.scope{gap:8px}.statsTrade thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.statsTrade,.statsTrade tbody{display:block}.paperPage .statsTrade tr{height:auto;display:grid;grid-template-columns:1.15fr 1fr;gap:6px 14px;padding:12px;border-bottom:1px solid var(--line)}.paperPage .statsTrade td{padding:0;text-align:left;border:0;white-space:normal}.statsTrade td::before{content:attr(data-label);display:block;color:var(--muted);font-size:11px}.statsTrade td.stockCell{order:-2}.statsTrade td.stateCell{order:-1}.statsTrade .factsCell{grid-column:1/-1}.statsTrade .factsCell::before{display:none}.statsTrade .tradeFacts dl{grid-template-columns:auto 1fr}.statsTrade .tradeFacts summary{min-height:28px}.statsTrade tr td{display:block}header .head{min-height:96px}}
+
+/* A fixed axis for every account; lengths on both sides use the same yuan scale. */
+.pnlWrap{display:grid;grid-template-columns:clamp(60px,7vw,100px) minmax(0,1fr);gap:12px;align-items:center;max-width:218px;margin-inline-start:auto}
+.pnlAxis{position:relative;display:block;height:4px;border-radius:3px;background:#e5e9e7}
+.pnlAxis::before{content:"";position:absolute;left:50%;width:1px;top:-3px;bottom:-3px;background:#8c9892;transform:translateX(-50%)}
+.pnlFill{position:absolute;top:0;height:100%;background:currentColor;border-radius:2px}
+.pnlFill.gain{left:50%;color:var(--up)}.pnlFill.loss{right:50%;color:var(--down)}
+.pnlFill.small::after{content:"";position:absolute;width:5px;height:5px;top:50%;transform:translateY(-50%);border-radius:50%;background:currentColor}
+.pnlFill.small.gain::after{left:100%}.pnlFill.small.loss::after{right:100%}
+@media(max-width:600px){.pnlWrap{grid-template-columns:1fr;gap:4px;justify-items:end}.pnlAxis{grid-row:2;width:66px}.pnlAmount{grid-row:1}}

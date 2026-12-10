@@ -2,7 +2,7 @@
 "use strict";
 (()=>{
 const {$,el,set,date,num,fixed,pct,direction,cell,msg,opts,order,read}=window.DC30View;
-const {cards,meter,box,signed}=DC30Stats;
+const {cards,box,signed}=DC30Stats;
 const closedState=s=>s==="CLOSED"||s==="SETTLED";
 function tally(list,key){return list.every(x=>num(x[key]))?list.reduce((n,x)=>n+x[key],0):null;}
 const overview=document.body.dataset.page==="accounts";
@@ -19,7 +19,7 @@ function drawAccounts(){
  let completeDates=true, completeTime=true;
  const mode=$("accountOrder").value;
  const sorted=accounts.slice().sort((a,b)=>mode==="rank"?a.rank-b.rank:!num(a.realized_pnl)||!num(b.realized_pnl)?Number(num(b.realized_pnl))-Number(num(a.realized_pnl)):(mode==="asc"?1:-1)*(a.realized_pnl-b.realized_pnl)||a.rank-b.rank);
- const max=Math.max(0,...accounts.map(a=>Math.abs(a.realized_pnl||0)));
+ const max=Math.max(0,...accounts.map(a=>num(a.realized_pnl)?Math.abs(a.realized_pnl):0));
  for(const account of sorted){
   let closed=0;
   for(const trade of account.trades){
@@ -47,8 +47,15 @@ function drawAccounts(){
   cell(tr,String(account.open_count??"—"));
   cell(tr,fixed(account.ticket_budget)).className="budgetCol";
   const money=cell(tr);direction(money,account.realized_pnl);money.classList.add("moneyCell");
-  if(max&&num(account.realized_pnl))money.append(meter(Math.abs(account.realized_pnl)/max,account.realized_pnl>0?"up":"down"));
-  money.append(signed(account.realized_pnl));
+  const value=account.realized_pnl,wrap=box("span","pnlWrap"),axis=box("span","pnlAxis");
+  axis.setAttribute("aria-hidden","true");
+  if(!num(value))axis.style.visibility="hidden";
+  else if(value!==0){
+   const share=Math.abs(value)/max;
+   const fill=box("i","pnlFill "+(value>0?"gain":"loss")+(share<0.05?" small":""));
+   fill.style.width=(50*share)+"%";axis.append(fill);
+  }
+  wrap.append(axis,box("span","pnlAmount",signed(value)));money.append(wrap);
   body.append(tr);
  }
  let lastExit="尚无已平仓交易";

@@ -25,5 +25,27 @@ try{for(const width of [1440,375]){
  assert.equal(await page.locator("#statsBody tr").count(),top.length);
  if(promo.by_rank.length>10){await page.click("#expandRanks");assert.equal(await page.locator("#statsBody tr").count(),promo.by_rank.length);await page.click("#expandRanks");}
  const d=promo.daily.at(-1);if(d){await page.selectOption("#signalDay",d.D);assert.match(await page.locator("#statsBody").innerText(),/\d{6}\.(SH|SZ)/);}
+
+ const bars=await browser.newPage({viewport:{width,height:920}});
+ const vals=[17.34,-8082.10,0,null,8082.10,-4041.05,-75.62,0,0,0];
+ await bars.route(root+"**",r=>{const f=new URL(r.request().url()).pathname.slice(6);
+  if(f==="data/ledger.json")return r.fulfill({json:{...legend,accounts:legend.accounts.map((a,i)=>({...a,realized_pnl:vals[i]}))}});
+  return r.fulfill({path:path.join(docs,f)});});
+ await bars.goto(root+"accounts.html");await bars.locator(".pnlWrap").first().waitFor();
+ for(const mode of ["rank","desc"]){await bars.selectOption("#accountOrder",mode);
+  const v=await bars.locator("#accountBody tr").evaluateAll(rs=>rs.map(tr=>{
+   const axis=tr.querySelector(".pnlAxis"),bar=axis.querySelector("i"),ar=axis.getBoundingClientRect(),br=bar?.getBoundingClientRect();
+   return {rank:+new URL(tr.querySelector("a").href).searchParams.get("rank"),mid:ar.x+ar.width/2,w:ar.width,
+    start:br?.left,end:br?.right,length:br?.width,hidden:getComputedStyle(axis).visibility==="hidden",text:tr.querySelector(".pnlAmount").textContent,
+    color:bar&&getComputedStyle(bar).backgroundColor,ink:getComputedStyle(tr.querySelector(".pnlAmount")).color,
+    point:bar&&getComputedStyle(bar,"::after").width};
+  }));
+  for(const x of v){const a=vals[x.rank-1];assert.ok(Math.abs(x.mid-v[0].mid)<1,"shared zero");
+   if(a==null||a===0){assert.equal(x.color,null);assert.equal(x.hidden,a==null);continue;}
+   assert.ok(Math.abs(x.length-x.w*0.5*Math.abs(a)/8082.10)<0.05);assert.ok(Math.abs((a>0?x.start:x.end)-x.mid)<0.05);
+   assert.equal(x.color,x.ink);assert.equal(x.color,a>0?"rgb(172, 52, 45)":"rgb(23, 107, 72)");
+   if(x.rank===1)assert.ok(parseFloat(x.point)>=4 && x.text==="+17.34");
+  }}
+ await bars.close();
  await fit();assert.deepEqual(errors,[]);await page.close();console.log("PASS published data, ranking, drilldown, tabs, filters, and width",width);
 }}finally{await browser.close();}})().catch(e=>{console.error(e);process.exitCode=1;});
