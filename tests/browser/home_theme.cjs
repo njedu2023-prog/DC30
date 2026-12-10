@@ -130,7 +130,7 @@ async function checkLayout(page, width) {
   });
   assert.ok(row.sameLine, "Read stock code before name on the same line");
   assert.ok(Math.abs(row.height - (width <= 1100 ? 50 : 38)) <= 1, "Reference body row height " + row.height);
-  assert.equal(await first.locator(".stock").evaluate(el => getComputedStyle(el).fontWeight), "400");
+  assert.equal(await first.locator(".stock").evaluate(el => getComputedStyle(el).fontWeight), "700");
   const gaps=await first.evaluate(tr=>Array.from(tr.querySelectorAll(".rankCol"),cell=>{
     const badge=cell.querySelector(".rankBadge").getBoundingClientRect();
     const phone=cell.querySelector(".phoneMetric"),other=phone.getBoundingClientRect().width?phone:cell.nextElementSibling;
