@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light">
 <title>DC30 · 盈利模型研究台</title><link rel="stylesheet" href="research.css?v=exit-study-1"><script defer src="../../../cascade-common.js?v=dual-top-1"></script><script defer src="research.js?v=filled-compare-1"></script>
+<script defer src="shadow.js?v=1"></script>
 </head>
 <body><a class="skip" href="#overview">跳到研究概览</a>
 <header><div class="frame mast"><div><div class="eyebrow">DC30 / RESEARCH LAB</div><h1>盈利模型研究台 <span>独立研究</span></h1><p>全首板双榜 · 逐日积累证据 · 人工评估模型升级</p></div><a class="home" href="../../../index.html#rankings">← 正式每日名单</a></div></header>
@@ -19,6 +20,16 @@
 <div class="metrics" id="metrics" aria-label="所选区间概览"></div>
 <section class="panel" id="exitStudy" aria-labelledby="studyTitle"><div class="heading"><div><h2 id="studyTitle">盈利前十退出验证</h2><span class="tag">模拟 · 扣费后</span></div><label>D 名单 <select id="studyDay" aria-label="选择退出验证的 D 名单"></select></label></div>
 <p class="caption" id="studyStatus" role="status">正在读取全池退出记录…</p><div id="studyResult"></div></section>
+<section id="shadow" class="panel" aria-labelledby="shadow-title">
+<div class="heading"><div><h2 id="shadow-title">盈利模型前瞻对照</h2><span class="tag">独立研究 · 全部正式日期</span></div>
+<div class="actions"><label>D 名单 <select id="shadow-date" aria-label="模型对照日期"></select></label>
+<label>名次 <select id="shadow-size"><option value="10">前十</option><option value="3">前三</option><option value="1">第一名</option></select></label></div></div>
+<p id="shadow-state" class="caption" role="status">正在读取冻结排名…</p>
+<div id="shadow-results"></div>
+<details class="strip"><summary>输入覆盖与统计口径</summary><p id="shadow-coverage" class="caption"></p>
+<p class="caption">三版使用同一信号日、同一全池、同一退出规则，往返扣费 0.45%。成交净收益只计已买入并退出的交易。席位净收益把确认未买记零，持仓或待核保留为空。相对全池取两者席位净收益之差。竞价占比以每席 10 万元除以该股 T 日竞价总金额，仅衡量资金规模，不能证明排队成交。</p></details>
+<div class="linkBar"><a href="../../../data/exit-study/shadow-comparison.json">下载同日对照</a><a id="shadow-file" hidden>查看逐股冻结记录</a><a href="../../../data/shadow-window-preview.json">查看 12 月 10 日指标复核</a></div>
+</section>
 <div class="overviewGrid"><section class="panel"><h2>训练准备度 <span class="tag">全部正式前瞻</span></h2><div id="progress" class="progressGrid">正在读取采集记录…</div><p id="readyNote" class="caption"></p>
 <details><summary>成熟日与评估口径</summary><p class="caption">一个成熟日须有非空全池特征档案，且全池晋级及席位盈亏结果均可核对。确认未成交按现金计，待退出或缺行情继续等待。按冻结版本重建的特征另行标记。60、120、250 日仅作积累参照，达到进度不会自动训练。</p></details></section>
 <section class="panel"><h2>数据质量与缺口 <span id="scopeLabel" class="tag">正式前瞻</span></h2><p class="caption">所选区间 · 按 D 日、T 日和退出分别核对</p><div id="quality"></div></section></div>

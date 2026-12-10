@@ -3,7 +3,7 @@ import datetime as dt,json,os,re,subprocess
 from pathlib import Path
 from .source import BJ
 ROOT='njedu2023-prog/DC30'; API='/repos/'+ROOT
-ALLOWED=re.compile(r'docs/data/(exit-study/(?:index|[0-9]{8}-[0-9a-f]{20})|latest|history|feature-vintages|model-profile|ledger|promotion|profit-research|profit-research/[0-9]{6}|forward-training/(?:index|(?:features|windows)/[0-9]{8}|labels/[0-9]{8}-[0-9a-f]{20})|(?:days|exits|industries|t-close)/[0-9]{8})\.json\Z')
+ALLOWED=re.compile(r'docs/data/(shadow-ranks/[0-9]{8}|exit-study/(?:index|shadow-comparison|[0-9]{8}-[0-9a-f]{20})|latest|history|feature-vintages|model-profile|ledger|promotion|profit-research|profit-research/[0-9]{6}|forward-training/(?:index|(?:features|windows)/[0-9]{8}|labels/[0-9]{8}-[0-9a-f]{20})|(?:days|exits|industries|t-close)/[0-9]{8})\.json\Z')
 def gh(method,path,body=None):
     args=['gh','api','--method',method,API+path]
     if body is not None:args+=['--input','-']
@@ -15,9 +15,9 @@ def paths():
     return out
 def timely(names):
     for p in names:
-        if '/days/' not in p:continue
+        if '/days/' not in p and '/shadow-ranks/' not in p:continue
         v=json.loads(Path(p).read_bytes())
-        if not v.get('forward'):continue
+        if not v.get('forward') and '/shadow-ranks/' not in p:continue
         cut=dt.datetime.strptime(v['T']+'0915','%Y%m%d%H%M').replace(tzinfo=BJ)
         if dt.datetime.now(BJ)>=cut:raise ValueError('Auction deadline passed before publication; rebuild')
 def publish(*, study_only=False):

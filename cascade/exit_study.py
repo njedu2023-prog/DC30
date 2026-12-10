@@ -141,3 +141,5 @@ def refresh(data,main,arc,stamp):
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--upstream',type=Path,required=True);p.add_argument('--archive',type=Path,required=True);p.add_argument('--data',type=Path,default=Path('docs/data'))
     a=p.parse_args();refresh(a.data,Source(a.upstream),Source(a.archive),dt.datetime.now(BJ))
+    from .shadow_review import refresh as review
+    review(a.data)

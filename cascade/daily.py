@@ -3,7 +3,7 @@ from __future__ import annotations
 import argparse, datetime as dt, hashlib, json, os, re, tempfile
 from pathlib import Path
 from . import source as s
-from . import model as m
+from . import model as m, shadow
 from . import forward_training as ft, research_windows
 from .ledger import build_ledger
 from .quotes import SourceQuotes
@@ -88,7 +88,16 @@ def build(source,archive,out,now=None,*,expected_date=None):
         except s.Incomplete as e:day['note']=str(e)
         if day['forward']:
             ft.freeze(day,rows,research_context,model,day['frozen_at'],'at_freeze',out,save)
-            if rows and 'history_pins' in research_context:
+            snapshot=None
+            if d>=shadow.START:
+                try:
+                    feature=jread(out/'forward-training'/'features'/(d+'.json'))
+                    snapshot=shadow.freeze(day,feature,source,archive,model,out,save,
+                                  (lambda:dt.datetime.now(s.BJ)) if live_clock else (lambda:now))
+                    shadow.save_windows(snapshot,out,save)
+                except (ValueError, OSError, KeyError) as exc:
+                    print(f"::warning::DC30 shadow freeze unavailable for {d}: {exc}")
+            if snapshot is None and rows and 'history_pins' in research_context:
                 root=out/'forward-training'
                 try:
                     research_windows.capture(jread(root/'features'/(d+'.json')),source,root,save,

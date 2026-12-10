@@ -1,0 +1,95 @@
+import copy
+import datetime as dt
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+from cascade import model, shadow, shadow_review as review, forward_training as ft, source
+from cascade.daily import save
+from cascade.publish import ALLOWED
+
+DATA=Path(__file__).resolve().parents[1]/'docs/data'
+STAMP=dt.datetime(2026,12,11,20,tzinfo=source.BJ)
+class Reader:
+    def __init__(self,head,payload):
+        self.head=head;self.payload=payload;self.index={k:'a'*40 for k in payload}
+    def read(self,k):return self.payload[k]
+    def record(self,k,d):return self.payload.get(f'{source.PREFIX}/{k}/{d}.json')
+
+def fixture():
+    d='20261211';ds=[(STAMP.date()-dt.timedelta(days=i)).strftime('%Y%m%d') for i in range(100,-1,-1) if (STAMP.date()-dt.timedelta(days=i)).weekday()<5]
+    ds.remove('20261001')  # An exchange-verified holiday
+    codes=['600001.SH','600002.SH']
+    def csv(k):
+        return ('ts_code,trade_date,open,high,low,close,pre_close,vol,amount\n'+''.join(f'{c},{k},10,11,9,10,10,100,20\n' for c in codes if not (c==codes[1] and k==ds[-5]))).encode()
+    main=Reader('a'*40,{source.rawkey(k,'daily'):csv(k) for k in ds})
+    key=f'{source.PREFIX}/window_calendar/{d}.json'
+    arc=Reader('b'*40,{key:dict(schema='dc30.window-calendar.v1',provider='trade_cal',exchange='SSE',D=d,sessions=ds)})
+    mod=model.load_model();x={k:None for k in model.FEATURES};r=[dict(name=c,ts_code=c,date=d,f=x.copy()) for c in codes]
+    official=model.score(mod,r,d)
+    day=dict(D=d,T='20261214',U='20261215',frozen_at=STAMP.isoformat(),forward=True,status='READY',
+             archive_sha=arc.head,upstream_sha=main.head,model_version='official',rows=official)
+    feature=dict(origin='at_freeze',frozen_list_sha256=ft.digest(day),model_sha256=mod['_artifact_sha256'],upstream_repository=source.REPO,
+                 archive_sha=arc.head,upstream_sha=main.head,rows=[dict(code=c,name=c,inputs=x.copy()) for c in codes])
+    return day,feature,main,arc,mod
+
+class ShadowTests(unittest.TestCase):
+    def test_preauction_freeze_full_pool_and_training_windows(self):
+        args=fixture();day,f,*_=args;before=copy.deepcopy((day,f))
+        with tempfile.TemporaryDirectory() as t:
+            root=Path(t)
+            r=shadow.freeze(*args,root,save,lambda:STAMP)
+            self.assertEqual((day,f),before);self.assertEqual(r['coverage']['bias60'],1)
+            self.assertEqual(r['original_coverage']['bias60'],0)
+            self.assertEqual(sorted(x['shadow_rank'] for x in r['rows']),[1,2])
+            self.assertNotIn('seat_net',r['rows'][0]);self.assertEqual(r['coverage']['macd_hist_pct'],1)
+            shadow.save_windows(r,root,save)
+            w=ft.read(root/'forward-training/windows/20261211.json')
+            self.assertEqual(w['coverage']['bias60'],1);self.assertEqual(w['origin'],'daily_capture')
+            self.assertEqual(r,shadow.freeze(*args,root,save,lambda:STAMP+dt.timedelta(days=1)))
+        with tempfile.TemporaryDirectory() as t:
+            with self.assertRaisesRegex(ValueError,'freeze window'):
+                shadow.freeze(*args,t,save,lambda:dt.datetime(2026,12,14,9,15,tzinfo=source.BJ))
+            self.assertFalse(list(Path(t).rglob('*.json')))
+    def test_no_reconstruction_mismatched_cohort_or_missing_calendar(self):
+        d,f,m,a,mod=fixture()
+        for wrong in [dict(f,origin='pinned_reconstruction'),dict(f,upstream_sha='z'),dict(f,rows=f['rows'][:1])]:
+            with self.assertRaises(ValueError):shadow.calculate(d,wrong,m,a,mod)
+        with self.assertRaisesRegex(ValueError,'calendar'):shadow.calculate(d,f,m,Reader(a.head,{}),mod)
+        key=next(iter(a.index));a.payload[key]['sessions'].append('20261214')
+        with self.assertRaisesRegex(ValueError,'sessions'):shadow.calculate(d,f,m,a,mod)
+    def test_cash_and_undetermined(self):
+        def row(st,net):return dict(final_status=st,filled_net=net,score=.03,budget_share=None)
+        rows=[row('SETTLED',-.04),row('SETTLED',0),row('SETTLED',.1),row('NO_FILL',None)]
+        v=review.measure(rows);self.assertAlmostEqual(v['seat_mean'],.015);self.assertAlmostEqual(v['closed_mean'],.02)
+        self.assertAlmostEqual(v['win_rate'],1/3)
+        self.assertIsNone(review.measure(rows+[row('DEFERRED',None)])['seat_mean'])
+        self.assertIsNone(review.measure([])['closed_mean'])
+        self.assertEqual(review.measure([row('NO_FILL',None)])['seat_mean'],0)
+        self.assertEqual(review.budget_share(dict(price=10,vol=20000,amount=200000)),.5)
+        self.assertIsNone(review.budget_share(dict(price=10,vol=20000,amount=200)))
+    def test_baseline_dates_have_no_invented_shadow(self):
+        j=review.build(DATA); days={v['D']:v for v in j['days']}
+        self.assertAlmostEqual(days['20261208']['groups']['official']['10']['seat_mean'],-.011537,places=5)
+        self.assertNotIn('shadow',days['20261208']['groups']);self.assertEqual(days['20261208']['groups']['official']['10']['auction_known'],10)
+        self.assertTrue(ALLOWED.fullmatch('docs/data/shadow-ranks/20261211.json'))
+        self.assertFalse(ALLOWED.fullmatch('docs/data/shadow-ranks/misc.json'))
+    def test_paired_analysis_and_rejects_late_snapshot(self):
+        day,feature,main,arc,mod=fixture()
+        with tempfile.TemporaryDirectory() as t:
+            root=Path(t);sh=shadow.freeze(day,feature,main,arc,mod,root,save,lambda:STAMP)
+            d=day['D'];keys={'D':d,'T':day['T'],'U':day['U']}
+            save(root/'days'/(d+'.json'),day)
+            rows=[dict(code=r['code'],final_status='SETTLED',filled_net=.05) for r in day['rows']]
+            doc=dict(**keys,as_of=day['U'],frozen_hash=ft.digest(day),rows=rows)
+            save(root/'exit-study'/('x.json'),doc)
+            save(root/'exit-study/index.json',dict(as_of=day['U'],days=[dict(D=d,revisions=[dict(path='x.json',sha256=ft.digest(doc))])]))
+            lab=dict(**keys,as_of=day['U'],rows=[{'code':r['code']} for r in rows])
+            save(root/'forward-training/l.json',lab)
+            save(root/'forward-training/index.json',dict(days=[dict(D=d,feature_sha256=ft.digest(feature),revisions=[dict(path='l.json',rows_sha256=ft.digest(lab['rows']))])]))
+            v=review.build(root);self.assertEqual(v['paired']['10']['days'],1)
+            self.assertEqual(v['paired']['3']['versions']['shadow']['excess'],0)
+            self.assertEqual(v['days'][0]['groups']['base']['10']['n'],2)
+            sh['frozen_at']='2026-12-14T09:16:00+08:00';save(root/'shadow-ranks'/(d+'.json'),sh)
+            with self.assertRaises(ValueError):review.build(root)
