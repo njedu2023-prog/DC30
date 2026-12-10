@@ -48,8 +48,10 @@ async function run() {
       await result.getByText(expected, { exact: true }).waitFor();
     }
     assert.equal(await page.locator("#promotionStats, #statsBody").count(), 0);
-    await page.getByRole("link", { name: /晋级次日表现/ }).click();
+    await page.getByRole("link", { name: /晋级累计统计/ }).click();
     await page.waitForURL("**/promotion.html");
+    assert.equal(await page.title(), "DC30 · 晋级累计统计");
+    assert.equal(await page.getByRole("heading", {level: 1}).innerText(), "晋级累计统计");
     await page.getByRole("cell", { name: "66.67%", exact: true }).waitFor();
     assert.deepEqual(await page.locator("table tbody tr").first().locator("td").allTextContents(),
       ["晋1", "4", "3", "2", "66.67%"]);
