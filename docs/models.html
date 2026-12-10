@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>DC30 · 模型与数据</title><link rel="stylesheet" href="./cascade.css?v=split1"><link rel="stylesheet" href="./models.css?v=archive2">
-<script defer src="./cascade-common.js?v=split1"></script><script defer src="./models.js?v=archive2"></script></head>
+<script defer src="./cascade-common.js?v=split1"></script><script defer src="./models.js?v=archive3"></script></head>
 <body class="archivePage"><a class="skip" href="#training">跳到模型概览</a>
 <header><div class="wrap head"><h1>DC30 <span class="slash">/</span> 模型与数据</h1><a class="backHome" id="back" href="./index.html">← 返回双榜</a></div></header>
 <main class="wrap"><nav class="workspace" aria-label="页面导航"><a href="./index.html#rankings">名单与两项排序</a><a href="./accounts.html">盈利累计统计</a><a href="./promotion.html">晋级累计统计</a><a href="./ledger.html">模拟账本</a><a href="./models.html" class="active" aria-current="page">模型与数据</a><a href="./outputs/decision/profit_research/">盈利模型研究台 ↗</a></nav>
@@ -23,7 +23,7 @@
 <p class="footnote wide">训练截止日为最后一个已知结果日期。训练完成时刻未留档，权重入库时间见历史版本。</p></div></details>
 <details id="metricsArchive"><summary><span>完整能力指标</span><small>分版本数据与统计口径</small></summary><div class="detailBody">
 <h3>盈利模型</h3><div class="scroll" tabindex="0" aria-label="盈利模型能力指标"><table><thead><tr><th>版本 · 样本</th><th>信号日数</th><th>可核验 / 前十席位</th><th>已平仓 / 确认未买</th><th>前十平均净收益</th><th>平仓胜率</th><th>前十超全池</th><th>可比日数</th></tr></thead><tbody id="profitMetrics"></tbody></table></div>
-<p class="footnote">已核验席位等权。确认未买计零收益，未核实或未到期保留未知。胜率仅统计已平仓交易。前十与全池的收益差按完整交易日等权，单位为百分点。</p>
+<p class="footnote">已核验席位等权。确认未买计零收益，未核实或未到期保留未知。胜率仅统计已平仓交易。收益差先按同日盈利前十平均净收益率减去全池平均净收益率计算，再对结果完整的交易日取平均。</p>
 <h3>晋级模型</h3><div class="scroll" tabindex="0" aria-label="晋级模型能力指标"><table><thead><tr><th>版本 · 正式前瞻</th><th>前十晋级 / 已核验</th><th>前十晋级率</th><th>全池晋级 / 已核验</th><th>全池晋级率</th><th>Brier 分数</th></tr></thead><tbody id="promotionMetrics"></tbody></table></div>
 <p class="footnote">晋级以 T 日收盘封二板核验。Brier 分数衡量预测概率与实际结果的均方差，越低越好。少量交易日不足以判断长期表现。</p></div></details>
 <details id="historyArchive"><summary><span>历史使用版本</span><small>生效日期与冻结权重</small></summary><div class="detailBody"><div class="scroll" tabindex="0" aria-label="版本使用记录"><table><thead><tr><th>版本</th><th>权重入库（北京时间）</th><th>生效信号日</th><th>已归档正式名单</th><th>状态</th></tr></thead><tbody id="versions"></tbody></table></div><p class="footnote">正式使用日期取自交易前冻结的名单。历史回放单独统计。</p></div></details>

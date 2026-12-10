@@ -50,7 +50,6 @@
    ["拟合标签截止",date(f.fit_max_label)],["概率校准","Platt · "+whole(f.calibration_dates)+" 个信号日 · "+whole(m.promotion_calibration_rows)+" 条"],
    ["校准区间","首个信号日 "+date(f.calibration_first_signal)+"，标签截至 "+date(f.calibration_max_label)],
    ["用于盈利训练","使用逐月向前预测的晋级概率"]]);
-  const spread=v=>num(v)?(v>0?"+":"")+(v*100).toFixed(2)+" 个百分点":null;
   const metric=(id,text,val)=>{set(id,text);if(num(val)&&val!==0)$(id).classList.add(val>0?"up":"down");};
   function major(id,value,empty,sign=false){
    metric(id,num(value)?pct(value,sign):empty,sign?value:null);
@@ -59,7 +58,7 @@
   if(current){
    const z=current;major("profitValue",z.mean,"待核验",true);
    set("profitNote","已核验 "+whole(z.known)+" / "+whole(z.top)+" 个前十席位");
-   metric("spread",spread(z.spread)||"—",z.spread);set("winRate",num(z.win_rate)?pct(z.win_rate):"—");
+   metric("spread",num(z.spread)?pct(z.spread,true):"—",z.spread);set("winRate",num(z.win_rate)?pct(z.win_rate):"—");
    major("promoValue",num(z.promo10_hits)&&z.promo10_known>0?z.promo10_hits/z.promo10_known:null,"待核验");
    set("promoNote","前十已核验 "+whole(z.promo10_known)+" 个席位，其中 "+whole(z.promo10_hits)+" 个封二板");
    set("poolRate",z.promo_known?fraction(z.promo_hits,z.promo_known):"—");set("brier",num(z.brier)?z.brier.toFixed(4):"—");
@@ -68,7 +67,7 @@
   const sorted=ev.slice().sort((a,b)=>(b.scope==="forward")-(a.scope==="forward")||b.last.localeCompare(a.last));
   for(const z of sorted){
    const title=short(z.version)+" · "+(z.scope==="forward"?"正式前瞻":"历史回放");
-   row("profitMetrics",[title,z.days,z.known+" / "+z.top,z.settled+" / "+z.cash,fmt(z.mean),num(z.win_rate)?pct(z.win_rate):"样本不足",num(z.spread)?(z.spread>0?"+":"")+(z.spread*100).toFixed(2)+" 个百分点":"样本不足",z.paired_days]);
+   row("profitMetrics",[title,z.days,z.known+" / "+z.top,z.settled+" / "+z.cash,fmt(z.mean),num(z.win_rate)?pct(z.win_rate):"样本不足",fmt(z.spread),z.paired_days]);
    if(z.scope==="forward")row("promotionMetrics",[short(z.version),z.promo10_hits+" / "+z.promo10_known,fraction(z.promo10_hits,z.promo10_known),z.promo_hits+" / "+z.promo_known,fraction(z.promo_hits,z.promo_known),num(z.brier)?z.brier.toFixed(4):"待核验"]);
   }
   for(const id of [...new Set([m.id,...sorted.map(z=>z.version),m.base_id])]){
