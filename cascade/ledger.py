@@ -122,7 +122,7 @@ def build_ledger(days,quotes,as_of):
         todo={as_of,*[d for d in quotes.sessions if start<=d<=as_of]}
         for d,t,u,rs,receipt in signals:
             if rank not in rs:continue
-            r=rs[rank];order={"D":d,"T":t,"U":u,"freeze":receipt,"rank":rank,"code":r["code"],"name":r.get("name"),"status":"PENDING_T",
+            r=rs[rank];order={"D":d,"T":t,"U":u,"freeze":receipt,"rank":rank,"promotion_rank":r.get("promotion_rank"),"code":r["code"],"name":r.get("name"),"status":"PENDING_T",
                     "qty":None,"buy_price":None,"sell_date":None,"sell_price":None,"sell_time":None,"bar_end":None,
                     "pnl":None,"net_return":None,"planned_exit_clock":policy_for_exit_date(u) if u else None}
             trades.append(order);todo.add(d)

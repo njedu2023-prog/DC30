@@ -31,5 +31,14 @@ async function read(file) {
   const data=await res.json();return {data,base};
 }
 
-return {$,el,set,visible,datere,date,num,fixed,pct,direction,cell,msg,opts,order,read};
+function markDualTopTen(host,profit,promotion){
+  if([profit,promotion].every(n=>Number.isInteger(n)&&n>=1&&n<=10)){
+    const badge=el("span","🔥");
+    badge.className="dualTopTen";badge.title="盈利、晋级均为当日前十";
+    badge.setAttribute("role","img");badge.setAttribute("aria-label",badge.title);
+    host.append(" ",badge);
+  }
+  return host;
+}
+return {$,el,set,visible,datere,date,num,fixed,pct,direction,cell,msg,opts,order,read,markDualTopTen};
 })());

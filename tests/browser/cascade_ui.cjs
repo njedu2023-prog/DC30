@@ -47,6 +47,7 @@ async function verifyNameBadges(page) {
   const rows = await page.locator("#rankBody tr").evaluateAll(items => items.map(tr => ({
     name: tr.querySelector(".stock").textContent,
     nameCell: tr.querySelector(".nameCol").textContent,
+    flames: [...tr.querySelectorAll(".stock + .dualTopTen")].map(n=>n.textContent),
     tags: [...tr.querySelectorAll(".nameCol .rankBadge")].map(tag => tag.textContent),
     profitRank: tr.querySelector(".rankCol .profitBadge").textContent
   })));
@@ -55,6 +56,7 @@ async function verifyNameBadges(page) {
     assert.ok(expected);
     assert.doesNotMatch(actual.nameCell, /盈\s*[12]/);
     assert.deepEqual(actual.tags, []);
+    assert.deepEqual(actual.flames, expected.profit_rank<=10&&expected.promotion_rank<=10?["🔥"]:[]);
     assert.equal(actual.profitRank, String(expected.profit_rank));
   }
 }
@@ -82,6 +84,7 @@ async function verifyExitColumn(page){
    await box.locator(".up").waitFor();
    assert.equal(await page.locator("#"+metric+"Shares + #"+metric+"Date").innerText(),metric==="close"?"2026-11-27":"2026-11-30");
    assert.deepEqual(await box.locator("button").allInnerTexts(),["+11.76%","-11.76%"]);
+   assert.ok(await box.evaluate(b=>b.nextElementSibling.getBoundingClientRect().top>=b.getBoundingClientRect().bottom-1));
    const column=metric==="close"?"tCloseCol":"exitCol";
    assert.ok(await page.locator("#rankTable ."+column).evaluateAll(cells=>
      cells.length>1 && cells.every(cell=>getComputedStyle(cell).textAlign==="left")));
@@ -111,6 +114,7 @@ async function verifyExitColumn(page){
  await lastCell(page,byCode(1),/^\+2\.55%$/);
  assert.equal(await page.locator("#rankBody tr td.exitCol:last-child").count(),historyDay.rows.length);
  assert.equal(await page.locator("#rankTable th.resultCol + th.tCloseCol > span").first().innerText(),"T 日涨跌");
+ assert.ok(await page.locator("#rankBody td.tCloseCol").evaluateAll(cells=>cells.every(c=>(Number(getComputedStyle(c).fontWeight)>=700)===c.textContent.endsWith("%"))));
  for(const [idx,label] of [[1,"+10.00%"],[2,"-8.00%"],[3,"0.00%"],[4,"待核验"]]){
    const row=page.locator("#rankBody tr").filter({has:page.getByText(byCode(idx),{exact:true})});
    await row.locator("td.resultCol + td.tCloseCol").filter({hasText:label}).waitFor();
@@ -150,7 +154,7 @@ function serve(req,res){let k=new URL(req.url,"http://localhost").pathname.repla
  else{res.statusCode=404;res.end();}}
 (async()=>{const server=http.createServer(serve);await new Promise(r=>server.listen(0,"127.0.0.1",r));let browser;
 try{const origin="http://127.0.0.1:"+server.address().port;browser=await chromium.launch({executablePath:process.env.CHROME_BIN||undefined,headless:true});
-for(const width of [1280,375]){const page=await browser.newPage({viewport:{width,height:850}});const errors=[],requests=[];page.setDefaultTimeout(7000);page.on("request",r=>requests.push(new URL(r.url()).pathname));page.on("pageerror",e=>errors.push(String(e)));await page.goto(origin);
+for(const width of [1550,1280,375]){const page=await browser.newPage({viewport:{width,height:850}});const errors=[],requests=[];page.setDefaultTimeout(7000);page.on("request",r=>requests.push(new URL(r.url()).pathname));page.on("pageerror",e=>errors.push(String(e)));await page.goto(origin);
 const count=n=>waitForRows(page,n);await count(10);
 const density=await page.locator("#rankBody tr").first().evaluate(tr=>{
   const rect=e=>e.getBoundingClientRect(), table=tr.closest("table"), scroll=table.parentElement;

@@ -153,7 +153,7 @@ function drawLedger(){
  $("tradeTable").classList.toggle("statsTrade",!hist);
  const tb=$("detailBody");tb.replaceChildren();for(const t of rows){const tr=el("tr");
   if(hist){cell(tr,date(t.date));cell(tr,String(t.open_count??"—"));direction(cell(tr,signed(t.realized_pnl)),t.realized_pnl);}
-  else{cell(tr,date(t.D));const stock=cell(tr,t.name||"—");stock.className="stockCell";stock.append(box("small","subLine",t.code||"—"));
+  else{cell(tr,date(t.D));const stock=cell(tr,t.name||"—");stock.className="stockCell";window.DC30View.markDualTopTen(stock,t.rank,t.promotion_rank);stock.append(box("small","subLine",t.code||"—"));
    const g=statusGroup(t.status),sc=cell(tr);sc.className="stateCell";sc.append(box("span","statusTag "+(g==="waiting"||g==="unknown"||t.status==="HELD_BLOCKED"?"pending":g),stateLabel(t.status)));
    cell(tr,date(t.U));const amount=cell(tr,num(t.pnl)?signed(t.pnl):"—");direction(amount,t.pnl);const ret=cell(tr,num(t.net_return)?pct(t.net_return,true):"—");direction(ret,t.net_return);detailsCell(tr,t);
    [...tr.cells].forEach((c,i)=>c.dataset.label=labels[i]);

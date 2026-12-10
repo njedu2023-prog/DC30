@@ -201,14 +201,14 @@ function drawRank(){
   stock.className="nameCol";
   const inline=el("span",r.code),name=el("span",r.name||"名称未提供");
   inline.className="inlineCode";name.className="stock";
-  stock.append(inline," ",name);
+  stock.append(inline," ",name);window.DC30View.markDualTopTen(stock,r.profit_rank,r.promotion_rank);
   cell(tr,industryFor(r.code)).className="industryCol industry";
   badge(tr,r.profit_rank,"profitBadge","盈利",r.profit_score,true);
   const value=cell(tr,pct(r.profit_score,true));direction(value,r.profit_score);value.classList.add("metricCol","estimatedProfit");
   badge(tr,r.promotion_rank,"promotionBadge","晋级",r.promotion_probability,false);
   cell(tr,pct(r.promotion_probability)).className="metricCol";
   const obs=observed.get(r.code),result=cell(tr);result.className="resultCol";result.append(truth(promotionLabel(obs),obs==null?"pending":obs?"final":"neutral"));
-  const change=tChange(r.code),closeCell=cell(tr,change.label);direction(closeCell,change.value);closeCell.classList.add("tCloseCol");
+  const change=tChange(r.code),closeCell=cell(tr,change.label);direction(closeCell,change.value);closeCell.classList.add("tCloseCol");if(num(change.value))closeCell.classList.add("observedChange");
   exitCell(tr,r.code);body.append(tr);
  }
  if(rows.length){

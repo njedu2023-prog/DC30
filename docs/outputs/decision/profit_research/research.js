@@ -1,6 +1,7 @@
 "use strict";
 (()=>{
 const $=id=>document.getElementById(id),mk=(tag,t,cls)=>{const n=document.createElement(tag);if(t!==undefined)n.textContent=t;if(cls)n.className=cls;return n;};
+const {markDualTopTen}=window.DC30View;
 const add=(host,...kids)=>host.append(...kids),txt=(id,t)=>$(id).textContent=t;
 const opt=(select,entries,empty)=>{let previous=select.value;select.replaceChildren(new Option(empty,""),...entries.map(([v,t])=>new Option(t,String(v))));if([...select.options].some(x=>x.value===previous))select.value=previous;};
 const root=new URL("../../../data/",document.baseURI),finite=Number.isFinite;
@@ -211,7 +212,7 @@ function drawEvidence(){if(!dataset)return;const word=$("query").value.trim().to
  if($("evidenceDay").value)visibleRows=visibleRows.filter(r=>r.D===$("evidenceDay").value);
  const pages=Math.max(1,Math.ceil(visibleRows.length/pageSize));pg=Math.max(1,Math.min(pg,pages));const tb=$("evidenceBody");tb.replaceChildren();
  for(const r of visibleRows.slice((pg-1)*pageSize,pg*pageSize)){const tr=mk("tr"),result=isSettled(r)?r.net_return:null,more=mk("td");
- more.append(evidenceDetails(r));add(tr,mk("td",date(r.D)),mk("td",r.code+" "+(r.name||"")),mk("td","盈"+r.profit_rank),mk("td",percent(r.profit_score),direction(r.profit_score)),mk("td","晋"+r.promotion_rank),mk("td",percent(r.promotion_probability,false)),mk("td",statusLabel(r.status==="SETTLED"&&!isSettled(r)?"UNKNOWN":r.status)),mk("td",percent(result),direction(result)),more);tb.append(tr);}
+ more.append(evidenceDetails(r));add(tr,mk("td",date(r.D)),markDualTopTen(mk("td",r.code+" "+(r.name||"")),r.profit_rank,r.promotion_rank),mk("td","盈"+r.profit_rank),mk("td",percent(r.profit_score),direction(r.profit_score)),mk("td","晋"+r.promotion_rank),mk("td",percent(r.promotion_probability,false)),mk("td",statusLabel(r.status==="SETTLED"&&!isSettled(r)?"UNKNOWN":r.status)),mk("td",percent(result),direction(result)),more);tb.append(tr);}
  txt("pagerInfo",visibleRows.length?"共 "+visibleRows.length+" 条 · 第 "+pg+" / "+pages+" 页":"当前筛选下没有记录");$("previous").disabled=pg<=1;$("next").disabled=pg>=pages;
 }
 function modelView(){const m=dataset.model;const featureBox=$("featureList");featureBox.replaceChildren();
@@ -263,14 +264,15 @@ async function showSwaps(host,day,rev){
   const closed=rows.filter(r=>r.profit_rank<=cap&&r.final_status==="SETTLED"&&finite(r.filled_net));
   const worst=closed.reduce((a,r)=>!a||a.filled_net>r.filled_net?r:a,null);
   host.replaceChildren(mk("h3","盈4修正换了哪些股票"));
-  if(worst)host.append(mk("p","正式前十最差已退出一笔　"+worst.name+" "+percent(worst.filled_net),"caption"));
+  if(worst){const line=mk("p","正式前十最差已退出一笔　"+worst.name,"caption");markDualTopTen(line,worst.profit_rank,worst.promotion_rank);line.append(" "+percent(worst.filled_net));host.append(line);}
   if(!inc.length){host.append(mk("p","两版前十成员相同。","caption"));return;}
   const complete=[...inc,...out].every(r=>finite(r.seat_net)), delta=complete?avg(inc.map(r=>r.seat_net))-avg(out.map(r=>r.seat_net)):null;
   host.append(mk("p","换入、换出各 "+inc.length+" 只。"+(complete?"两组平均席位净收益相差 "+(delta>0?"+":"")+(delta*100).toFixed(2)+" 个百分点（换入减换出）。":"仍有待核验或未到期席位，两组收益差待定。"),"caption"));
   const table=mk("table"),h=table.createTHead().insertRow(),b=table.createTBody();
   for(const label of ["变动","股票","基础 → 正式","最终状态","席位净收益"])h.append(mk("th",label));
   for(const [k,list] of [["换入",inc],["换出",out]])for(const r of list){
-   const tr=b.insertRow();for(const v of [k,r.name+" "+r.code,r.base_profit_rank+" → "+r.profit_rank,statusLabel(r.final_status),percent(r.seat_net)])tr.insertCell().textContent=v;
+   const tr=b.insertRow();tr.insertCell().textContent=k;const stock=tr.insertCell();stock.textContent=r.name;markDualTopTen(stock,r.profit_rank,r.promotion_rank);stock.append(" "+r.code);
+   for(const v of [r.base_profit_rank+" → "+r.profit_rank,statusLabel(r.final_status),percent(r.seat_net)])tr.insertCell().textContent=v;
    tr.lastElementChild.className=direction(r.seat_net);
   }
   const wrap=mk("div",undefined,"scroll");wrap.tabIndex=0;wrap.append(table);host.append(wrap);
