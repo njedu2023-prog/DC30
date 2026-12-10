@@ -5,6 +5,7 @@ const {$,el,set,date,num,fixed,pct,direction,cell,msg,opts,order,read}=window.DC
 const {cards,box,signed}=DC30Stats;
 const closedState=s=>s==="CLOSED"||s==="SETTLED";
 function tally(list,key){return list.every(x=>num(x[key]))?list.reduce((n,x)=>n+x[key],0):null;}
+const PNL_BASE_YUAN=100_000;
 const overview=document.body.dataset.page==="accounts";
 let accounts=[],accountError="",tab="trades",rank=1;
 function drawAccounts(){
@@ -46,8 +47,11 @@ function drawAccounts(){
   cell(tr,String(closed));
   cell(tr,String(account.open_count??"—"));
   cell(tr,fixed(account.ticket_budget)).className="budgetCol";
-  const money=cell(tr);direction(money,account.realized_pnl);money.classList.add("moneyCell");
-  const value=account.realized_pnl,wrap=box("span","pnlWrap"),axis=box("span","pnlAxis");
+  const value=account.realized_pnl;
+  const ratio=el("strong",pct(num(value)?value/PNL_BASE_YUAN:null,true));
+  direction(ratio,value);cell(tr).append(ratio);
+  const money=cell(tr);direction(money,value);money.classList.add("moneyCell");
+  const wrap=box("span","pnlWrap"),axis=box("span","pnlAxis");
   axis.setAttribute("aria-hidden","true");
   if(!num(value))axis.style.visibility="hidden";
   else if(value!==0){
