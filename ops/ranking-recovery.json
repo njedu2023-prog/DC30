@@ -1,8 +1,7 @@
 {
-  "signal_date": "20261209",
-  "reason": "Rebuild the shadow ledger from the original frozen nominations using 100,000 CNY per ticket, including December 8 entries formerly skipped for prior exposure.",
-  "archive_run_id": 48293388264,
-  "archive_commit": "1fc8c9d70edf85742c645f403f334597535db0f0",
-  "original_run_id": 48293721169,
-  "policy": "independent_budget_per_nomination"
+  "signal_date": "20261210",
+  "reason": "No post-close cascade run at 20:15 CST. Morning scan 48450525830 skipped ranking. Verified the recovered 44-stock pool, exchange calendar and D/previous session input hashes.",
+  "archive_run_id": 48544612391,
+  "archive_commit": "6c219f3160cdaee5fc41c0913f0f2cb2d166d543",
+  "original_run_id": null
 }
