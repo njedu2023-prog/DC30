@@ -194,7 +194,7 @@ assert.equal(await page.locator("#ledger,#rankings").count(),0);assert.equal(awa
 assert.equal(await page.locator("#accountBody tr td:nth-child(2)").allInnerTexts().then(xs=>xs.join(",")),Array(10).fill("0").join(","));
 assert.match(await page.locator("#accountPeriod").innerText(),/尚无已平仓交易.*合计已平仓 0 笔/);
 const accountHeight=await page.locator("#accountBody tr").first().evaluate(x=>x.getBoundingClientRect().height);
-assert.ok(accountHeight<=25,"compact account row "+accountHeight);
+assert.ok(accountHeight>=32 && accountHeight<=48,"readable account row "+accountHeight);
 for(let i=1;i<=10;i++)assert.equal(new URL(await page.locator("#accountBody a").nth(i-1).getAttribute("href"),origin).search,"?rank="+i);
 await page.locator("#accountBody a").nth(8).click();await page.waitForFunction(()=>document.querySelector("#ledgerTitle")?.textContent.includes("盈9"));
 const tabs=page.getByRole("tablist",{name:"选择模拟账户"}),tabAt=n=>tabs.getByRole("tab",{name:"盈"+n,exact:true});
@@ -277,6 +277,6 @@ if(fs.existsSync(path.join(root,"data","latest.json"))){
  if(last)assert.ok(summary.includes(iso(last)));
  assert.ok(summary.includes("合计已平仓 "+closed.length+" 笔"));
  assert.deepEqual(await q.locator("#accountBody tr td:nth-child(2)").allInnerTexts(),snapshot.accounts.map(a=>String(a.closed_count)));
- await q.locator("#accountBody a").last().click();await q.waitForFunction(()=>document.querySelector("#ledgerTitle")?.textContent.includes("盈10")&&document.querySelector("#slotSummary")?.textContent.includes("期初"));await q.locator("#historyTab").click();const book=JSON.parse(fs.readFileSync(path.join(root,"data","ledger.json"),"utf8"));
+ await q.locator("#accountBody a").last().click();await q.waitForFunction(()=>document.querySelector("#ledgerTitle")?.textContent.includes("盈10")&&document.querySelector("#slotSummary")?.textContent.includes("概览统计"));await q.locator("#historyTab").click();const book=JSON.parse(fs.readFileSync(path.join(root,"data","ledger.json"),"utf8"));
  assert.equal(await q.locator("#detailBody tr").count(),book.accounts[9].history.length);await q.close();console.log("PASS actual bundle "+snap.D+" "+snap.rows.length+" ranked, 10 independent accounts");}
 }finally{if(browser)await browser.close();await new Promise(r=>server.close(r));}})().catch(e=>{console.error(e);process.exitCode=1;});

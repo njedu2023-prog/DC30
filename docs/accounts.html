@@ -1,14 +1,13 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light"><meta name="theme-color" content="#172421"><title>DC30 · 盈利累计统计</title>
-<link rel="stylesheet" href="./cascade.css?v=split1"><script defer src="./cascade-common.js?v=split1"></script><script defer src="./cascade-paper.js?v=per-ticket-2"></script>
+<link rel="stylesheet" href="./cascade.css?v=split1"><link rel="stylesheet" href="./stats-view.css?v=1"><script defer src="./cascade-common.js?v=split1"></script><script defer src="./stats-view.js?v=1"></script><script defer src="./cascade-paper.js?v=stats-1"></script>
 </head><body data-page="accounts"><a class="skip" href="#accounts">跳到盈利累计统计</a>
-<header><div class="wrap head"><div><h1>DC30 · 盈利累计统计</h1><p>盈1 至盈10 · 逐笔独立模拟</p></div><a class="backHome" href="./index.html#rankings">返回双榜</a></div></header>
+<header><div class="wrap head"><div class="mastCopy"><span class="brand">DC30 <i></i> 首板研究</span><h1>盈利累计统计</h1><p>按盈利名次查看模拟交易的已实现盈亏</p></div><a class="backHome" href="./index.html#rankings">← 返回双榜</a></div></header>
 <main class="wrap paperPage"><nav class="workspace" aria-label="页面导航"><a href="./index.html#rankings">名单与两项排序</a><a href="./accounts.html" class="active" aria-current="page">盈利累计统计</a><a href="./promotion.html">晋级次日表现</a><a href="./ledger.html">模拟账本</a><a href="./models.html">模型与数据</a><a href="./outputs/decision/profit_research/">盈利模型研究台 ↗</a></nav>
 <div id="transport" class="notice" role="status" hidden></div>
 <noscript><p class="notice">请启用 JavaScript，或<a href="./data/ledger.json">查看账本数据</a>。</p></noscript>
-<section id="accounts" class="panel"><div class="panelHead"><h2>盈1 至盈10 · 累计统计</h2><span class="chip" id="ledgerDate">待读取</span></div>
-<p class="help" id="accountPeriod" aria-live="polite">正在读取统计区间…</p>
-<div class="scroll" tabindex="0" aria-label="分名次累计统计"><table><thead><tr><th>盈利名次</th><th>已平仓笔数</th><th>持仓笔数</th><th>每笔预算（元）</th><th>累计已实现净盈亏（元）</th></tr></thead><tbody id="accountBody"></tbody></table></div><div id="accountsNote" class="empty" role="status">正在读取账本</div></section>
+<section id="accounts" class="statPage"><div class="sectionLine"><div><small>模拟资金</small><h2 >十个名次的累计表现</h2></div><span class="stamp" id="ledgerDate">正在读取</span></div><p class="periodInfo" id="accountPeriod" aria-live="polite"></p><div id="metrics" class="metricGrid" aria-label="统计概览"></div><div class="panel"><div class="tools"><div><h3>分名次明细</h3><p>点击名次查看逐笔账本</p></div><label>排列方式 <select id="accountOrder"><option value="rank">按盈利名次</option><option value="desc">净盈亏从高到低</option><option value="asc">净盈亏从低到高</option></select></label></div>
+<div class="scroll" tabindex="0" aria-label="分名次累计统计"><table><thead><tr><th>盈利名次</th><th>已平仓</th><th>持仓中</th><th class="budgetCol">每笔预算（元）</th><th>已实现净盈亏（元）</th></tr></thead><tbody id="accountBody"></tbody></table></div><div id="accountsNote" class="empty" role="status">正在读取账本</div></div></section>
 <footer>仅展示模拟资金和已核实的交易记录。未核实的收益保留为待核实。</footer>
 </main></body></html>
