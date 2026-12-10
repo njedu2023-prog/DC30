@@ -225,6 +225,7 @@ function drawRank(){
 function updateDates(curr){
  const t=day?.T||exitBook?.T,u=day?.U||exitBook?.U;
  set("D",date(curr));set("T",date(t));set("U",date(u));
+ set("closeDate",datere.test(t)?date(t):"日期待核");set("exitDate",datere.test(u)?date(u):"日期待核");
  set("headDates","D "+date(curr)+" · T "+date(t)+" · T+1 "+date(u));
 }
 const beijingFormatter=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Shanghai",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"});

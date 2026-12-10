@@ -73,11 +73,14 @@ async function verifyExitColumn(page){
  await lastCell(page,byCode(1),/^2026-12-08$/);
  assert.equal(await page.locator("#exitShares button:visible").count(),0);
  assert.match(await page.locator("#exitShares").innerText(),/待退出/);
+ assert.equal(await page.locator("#closeShares + #closeDate").innerText(),"2026-12-07");
+ assert.equal(await page.locator("#exitShares + #exitDate").innerText(),"2026-12-08");
  await page.locator("#datePicker").selectOption(historyDay.D);
  await waitForRows(page, 10);
  for(const [metric,indices] of [["close",[13,1,3,2,14]],["exit",[13,1,8,7,14]]]){
    const box=page.locator("#"+metric+"Shares");
    await box.locator(".up").waitFor();
+   assert.equal(await page.locator("#"+metric+"Shares + #"+metric+"Date").innerText(),metric==="close"?"2026-11-27":"2026-11-30");
    assert.deepEqual(await box.locator("button").allInnerTexts(),["+11.76%","-11.76%"]);
    const column=metric==="close"?"tCloseCol":"exitCol";
    assert.ok(await page.locator("#rankTable ."+column).evaluateAll(cells=>
