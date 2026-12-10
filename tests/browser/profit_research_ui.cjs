@@ -87,6 +87,16 @@ async function launch() {
     }
     const incomplete=await browser.newPage();await incomplete.route('**/'+rootData,r=>r.fulfill({json:sample}));await incomplete.route('**/'+archivePath,r=>r.fulfill({json:{...archive,days:[]}}));await incomplete.goto(url);await incomplete.locator('#rankBody tr').first().waitFor();assert.match(await incomplete.locator('#loadState').innerText(),/202611/);assert.equal((await download(incomplete)).evidence.length,12);await incomplete.close();
     const live=await browser.newPage();await live.goto(url);await live.locator('#rankBody tr').first().waitFor();
+    await live.locator('#studyDay option[value="20261208"]').waitFor({state:'attached'});
+    await live.locator('#studyDay').selectOption('20261208');
+    await live.locator('#studyResult').getByText('招金黄金 000506.SZ').waitFor();
+    assert.match(await live.locator('#studyResult').innerText(),/0.52 个百分点/);
+    await live.locator('#studyResult summary').filter({hasText:'研究补充窗口覆盖'}).click();
+    await live.locator('#studyResult').getByText(/20日量比 85\/85/).waitFor();
+    await live.locator('#studyDay').selectOption('20261210');
+    await live.locator('#studyResult').getByRole('cell',{name:'荣联科技 002642.SZ'}).waitFor();
+    // This cohort will mature later; a historical as-of index tests pending separately.
+    await compact(live);
     const coverage=JSON.parse(fs.readFileSync(path.join(docs,"data/forward-training/index.json")));
     await live.locator("#trainingOverview").filter({hasText:"截至"}).waitFor();
     assert.match(await live.locator("#trainingOverview").innerText(),new RegExp("全池 "+coverage.days.reduce((n,d)=>n+d.n,0)+" 条"));

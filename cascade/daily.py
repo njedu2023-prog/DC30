@@ -4,7 +4,7 @@ import argparse, datetime as dt, hashlib, json, os, re, tempfile
 from pathlib import Path
 from . import source as s
 from . import model as m
-from . import forward_training as ft
+from . import forward_training as ft, research_windows
 from .ledger import build_ledger
 from .quotes import SourceQuotes
 from .exits import refresh_exit_reports
@@ -88,6 +88,13 @@ def build(source,archive,out,now=None,*,expected_date=None):
         except s.Incomplete as e:day['note']=str(e)
         if day['forward']:
             ft.freeze(day,rows,research_context,model,day['frozen_at'],'at_freeze',out,save)
+            if rows and 'history_pins' in research_context:
+                root=out/'forward-training'
+                try:
+                    research_windows.capture(jread(root/'features'/(d+'.json')),source,root,save,
+                                             reconstructed=False,clock=None if live_clock else lambda:now)
+                except (ValueError, OSError) as exc:
+                    print(f"::warning::DC30 research window unavailable for {d}: {exc}")
         days[d]=day;save(dst/(d+'.json'),day)
     save(key,pins)
     all_days=[days[d] for d in sorted(days)]; save(out/'latest.json',days[D]);save(out/'history.json',dict(dates=sorted(days,reverse=True)))

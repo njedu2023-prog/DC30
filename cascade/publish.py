@@ -3,7 +3,7 @@ import datetime as dt,json,os,re,subprocess
 from pathlib import Path
 from .source import BJ
 ROOT='njedu2023-prog/DC30'; API='/repos/'+ROOT
-ALLOWED=re.compile(r'docs/data/(exit-study/(?:index|[0-9]{8}-[0-9a-f]{20})|latest|history|feature-vintages|model-profile|ledger|promotion|profit-research|profit-research/[0-9]{6}|forward-training/(?:index|features/[0-9]{8}|labels/[0-9]{8}-[0-9a-f]{20})|(?:days|exits|industries|t-close)/[0-9]{8})\.json\Z')
+ALLOWED=re.compile(r'docs/data/(exit-study/(?:index|[0-9]{8}-[0-9a-f]{20})|latest|history|feature-vintages|model-profile|ledger|promotion|profit-research|profit-research/[0-9]{6}|forward-training/(?:index|(?:features|windows)/[0-9]{8}|labels/[0-9]{8}-[0-9a-f]{20})|(?:days|exits|industries|t-close)/[0-9]{8})\.json\Z')
 def gh(method,path,body=None):
     args=['gh','api','--method',method,API+path]
     if body is not None:args+=['--input','-']

@@ -8,6 +8,7 @@ from pathlib import Path
 
 from . import forward_training as ft, quant_features as q
 from .source import BJ, REPO
+from . import research_windows as rw
 
 
 def canonical(obj):
@@ -20,7 +21,7 @@ def stamp(s):
     return d
 
 
-def build(data, cutoff, *, start='20261207', end=None, evaluation_start=None, reconstructed=False, exit_study=False):
+def build(data, cutoff, *, start='20261207', end=None, evaluation_start=None, reconstructed=False, exit_study=False, profit_target="final-exit", verified_windows=False):
     if cutoff.utcoffset() is None:raise ValueError('timezone required')
     data=Path(data);root=data/'forward-training';last=cutoff.astimezone(BJ).strftime('%Y%m%d')
     end=end or last
@@ -30,6 +31,8 @@ def build(data, cutoff, *, start='20261207', end=None, evaluation_start=None, re
     if evaluation_start and (last>=evaluation_start or end>=evaluation_start):
         raise ValueError('training observations must precede evaluation dates')
     index=ft.read(root/'index.json');records=[];lineage=[];skipped={};seen=set()
+    if profit_target not in ('maturity','final-exit'):raise ValueError('unknown profit target')
+    exit_study = exit_study or profit_target=='final-exit'
     study={}
     if exit_study:
         si=ft.read(data/'exit-study/index.json')
@@ -79,10 +82,34 @@ def build(data, cutoff, *, start='20261207', end=None, evaluation_start=None, re
                 if (ft.digest(doc)!=v['sha256'] or doc['frozen_hash']!=ft.digest(official) or doc['D']!=day
                     or doc['observed_at']!=v['observed_at'] or doc['as_of']!=v['as_of']
                     or doc['upstream']!=REPO):raise ValueError('unverified exit study')
+                if (doc['schema']!='dc30.profit-exit-study.v1' or doc['simulation_only'] is not True or doc['round_trip_cost']!=0.0045
+                    or doc['T']!=f['T'] or doc['U']!=f['U'] or doc['model']!=f['model_version']):
+                    raise ValueError('final target contract mismatch')
                 paths={r['code']:r for r in doc['rows']}
+                for post in paths.values():
+                    net=post.get('seat_net'); state=post['final_status']
+                    if state=='SETTLED':
+                        if q.num(net) is None or isinstance(net,str) or net!=post.get('filled_net') or not (f['U']<=str(post.get('exit_date') or '')<=v['as_of']):
+                            raise ValueError('invalid final exit')
+                    elif state=='NO_FILL':
+                        if net!=0 or f['T']>v['as_of']:raise ValueError('invalid final no fill')
+                    elif net is not None:raise ValueError('unsettled final return')
                 if set(paths)!=codes or len(doc['rows'])!=len(codes):raise ValueError('incomplete exit study')
                 lineage[-1]['exit_study']=v
+        supplements={}
+        wp=root/'windows'/(day+'.json')
+        if verified_windows and wp.exists():
+            win=ft.read(wp)
+            if (win['schema']!=rw.SCHEMA or win['upstream_repository']!=REPO or win['upstream_sha']!=f['upstream_sha']
+                or win['D']!=day or win['feature_sha256']!=ft.digest(f) or set(win['rows'])!=codes
+                or win['origin'] not in ('reconstructed_after_freeze','daily_capture') or stamp(win['observed_at'])<recorded):
+                raise ValueError('window evidence identity mismatch')
+            if stamp(win['observed_at'])<=cutoff and (reconstructed or win['origin']=='daily_capture'):
+                supplements=win['rows']
+                lineage[-1]['windows']=dict(sha256=ft.digest(win),origin=win['origin'],observed_at=win['observed_at'])
         for row,X in q.cohort_vectors(f):
+            if verified_windows:
+                X.update({'window.'+k:supplements.get(row['code'],{}).get(k) for k in rw.FIELDS})
             y=labels.get(row['code'],{});seat=y.get('seat_net_return');promoted=y.get('promoted')
             if promoted is not None and (type(promoted) is not bool or f['T']>lab['as_of']):raise ValueError('early promotion label')
             status=y.get('status','UNOBSERVED')
@@ -94,7 +121,8 @@ def build(data, cutoff, *, start='20261207', end=None, evaluation_start=None, re
             elif seat is not None or y.get('net_return') is not None:raise ValueError('pending outcome has return')
             records.append(dict(D=day,T=f['T'],U=f['U'],code=row['code'],origin=f['origin'],X=X,
                          missing={k:('not_collected_in_vintage' if k.startswith('ext.') and 'research_v1' not in row['context']
-                             else 'insufficient_verified_window' if k.startswith(('ext.return_','ext.volatility_','ext.max_drawdown_'))
+                             else 'window_not_admitted' if k.startswith('window.') and not supplements
+                             else 'insufficient_verified_window' if k.startswith(('window.','ext.return_','ext.volatility_','ext.max_drawdown_'))
                              else 'not_observed_or_not_applicable') for k,v in X.items() if v is None},
                          prediction_audit=row['prediction'],y={'promoted':promoted,'seat_net_return':seat,
                          'filled_net_return':y.get('net_return')},status=y.get('status','UNOBSERVED'),
@@ -104,9 +132,13 @@ def build(data, cutoff, *, start='20261207', end=None, evaluation_start=None, re
                 records[-1]['y']['final_seat_net_return']=post.get('seat_net')
                 records[-1]['target_available']['final_exit']=post.get('seat_net') is not None
                 records[-1]['post_decision_audit']=post or None
-    manifest=dict(contract=q.VERSION,upstream=REPO,cutoff=cutoff.isoformat(),D_from=start,D_through=end,
+            result=seat if profit_target=='maturity' else paths.get(row['code'],{}).get('seat_net')
+            records[-1]['y']['profit_target_return']=result
+            records[-1]['target_available']['profit']=result is not None
+            records[-1]['profit_target_status']=paths.get(row['code'],{}).get('final_status','UNOBSERVED') if profit_target=='final-exit' else status
+    manifest=dict(profit_target=profit_target,profit_label="profit_target_return",verified_windows=verified_windows,contract=q.VERSION,upstream=REPO,cutoff=cutoff.isoformat(),D_from=start,D_through=end,
                   evaluation_start=evaluation_start,include_reconstructed=reconstructed,cohorts=lineage,skipped=skipped,
-                  fields_sha256=ft.digest(q.FAMILIES),row_count=len(records),labelled_promotion=sum(r['target_available']['promotion'] for r in records),
+                  fields_sha256=ft.digest({**q.FAMILIES,**({'window.'+k:dict(q.FAMILIES['input.'+k],source='D 上游提交中的连续日行情',group='研究补充窗口') for k in rw.FIELDS} if verified_windows else {})}),row_count=len(records),labelled_promotion=sum(r['target_available']['promotion'] for r in records),
                   labelled_profit=sum(r['target_available']['profit'] for r in records))
     return manifest,records
 
@@ -115,8 +147,10 @@ def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--data',type=Path,default=Path('docs/data'));p.add_argument('--cutoff',required=True,type=stamp)
     p.add_argument('--start',default='20261207');p.add_argument('--end');p.add_argument('--evaluation-start')
+    p.add_argument('--profit-target',choices=('final-exit','maturity'),default='final-exit',help='Final ledger-compatible after-cost seat return, or the maturity-day diagnostic')
+    p.add_argument('--verified-windows',action='store_true',help='Include separately timestamped D-vintage long indicators')
     p.add_argument('--exit-study',action='store_true',help='Join observed full-pool exit targets and post-decision evidence outside X');p.add_argument('--include-reconstructed',action='store_true');p.add_argument('--out',type=Path,required=True)
-    a=p.parse_args();manifest,rows=build(a.data,a.cutoff,start=a.start,end=a.end,evaluation_start=a.evaluation_start,reconstructed=a.include_reconstructed,exit_study=a.exit_study)
+    a=p.parse_args();manifest,rows=build(a.data,a.cutoff,start=a.start,end=a.end,evaluation_start=a.evaluation_start,reconstructed=a.include_reconstructed,exit_study=a.exit_study,profit_target=a.profit_target,verified_windows=a.verified_windows)
     payload=''.join(canonical(r)+'\n' for r in rows).encode();manifest['rows_file_sha256']=hashlib.sha256(payload).hexdigest()
     a.out.mkdir(parents=True,exist_ok=False)
     (a.out/'rows.jsonl').write_bytes(payload);(a.out/'manifest.json').write_text(canonical(manifest)+'\n')

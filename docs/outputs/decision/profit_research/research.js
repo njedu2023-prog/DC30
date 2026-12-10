@@ -27,13 +27,13 @@ function normalizeDay(d){
 const publicSite=location.hostname==="njedu2023-prog.github.io"&&location.pathname.startsWith("/DC30/"),rawRoot="https://raw.githubusercontent.com/njedu2023-prog/DC30/main/docs/data/";
 let fallbackUsed=false,unverifiedDigest=false;
 async function download(url){const r=await fetch(url,{cache:"no-store",signal:AbortSignal.timeout(15000)});if(!r.ok)throw Error("读取失败");return r.arrayBuffer();}
-async function read(path,expected){
+async function read(path,expected,stripFinalLF=false){
  let bytes;
  if(publicSite){try{bytes=await download(new URL(path,rawRoot));}catch{fallbackUsed=true;}}
  if(!bytes)bytes=await download(new URL(path,root));
  if(expected!=null){
   if(typeof expected!=="string"||!/^([0-9a-f]{64})$/i.test(expected))throw Error("归档指纹无效");
-  if(globalThis.crypto?.subtle){const dig=new Uint8Array(await crypto.subtle.digest("SHA-256",bytes)),hex=Array.from(dig,n=>n.toString(16).padStart(2,"0")).join("");if(hex.toLowerCase()!==expected.toLowerCase())throw Error("归档指纹不一致");}
+  if(globalThis.crypto?.subtle){const dig=new Uint8Array(await crypto.subtle.digest("SHA-256",stripFinalLF&&new Uint8Array(bytes).at(-1)===10?bytes.slice(0,-1):bytes)),hex=Array.from(dig,n=>n.toString(16).padStart(2,"0")).join("");if(hex.toLowerCase()!==expected.toLowerCase())throw Error("归档指纹不一致");}
   else unverifiedDigest=true;
  }
  return JSON.parse(new TextDecoder().decode(bytes));
@@ -247,6 +247,45 @@ $("query").oninput=()=>{pg=1;drawEvidence();};
 $("previous").onclick=()=>{pg--;drawEvidence();};$("next").onclick=()=>{pg++;drawEvidence();};$("exportJson").onclick=exportData;
 const tabs=[...document.querySelectorAll(".sections a")];
 function activeNav(){const current=[...tabs].reverse().find(a=>document.querySelector(a.hash).getBoundingClientRect().top<=95)||tabs[0];for(const a of tabs){if(a===current)a.setAttribute("aria-current","location");else a.removeAttribute("aria-current");}}
+const studyCache=new Map();
+async function showSwaps(host,day,rev){
+ host.textContent="正在读取换股明细…";
+ try{
+  const key=rev.sha256;
+  if(!studyCache.has(key))studyCache.set(key,read("exit-study/"+rev.path,key,true).catch(e=>{studyCache.delete(key);throw e;}));
+  const doc=await studyCache.get(key);
+  if(doc.D!==day.D||doc.as_of!==rev.as_of||doc.model!==day.model||doc.rows.length!==day.groups.pool.n)throw Error();
+  const rows=doc.rows, cap=Math.min(10,rows.length);
+  const valid=k=>rows.map(r=>r[k]).sort((a,b)=>a-b).every((n,i)=>n===i+1);
+  if(!valid("profit_rank")||!valid("base_profit_rank")||new Set(rows.map(r=>r.code)).size!==rows.length)throw Error();
+  const inc=rows.filter(r=>r.profit_rank<=cap&&r.base_profit_rank>cap).sort((a,b)=>a.profit_rank-b.profit_rank);
+  const out=rows.filter(r=>r.profit_rank>cap&&r.base_profit_rank<=cap).sort((a,b)=>a.base_profit_rank-b.base_profit_rank);
+  const closed=rows.filter(r=>r.profit_rank<=cap&&r.final_status==="SETTLED"&&finite(r.filled_net));
+  const worst=closed.reduce((a,r)=>!a||a.filled_net>r.filled_net?r:a,null);
+  host.replaceChildren(mk("h3","盈4修正换了哪些股票"));
+  if(worst)host.append(mk("p","正式前十最差已退出一笔　"+worst.name+" "+percent(worst.filled_net),"caption"));
+  if(!inc.length){host.append(mk("p","两版前十成员相同。","caption"));return;}
+  const complete=[...inc,...out].every(r=>finite(r.seat_net)), delta=complete?avg(inc.map(r=>r.seat_net))-avg(out.map(r=>r.seat_net)):null;
+  host.append(mk("p","换入、换出各 "+inc.length+" 只。"+(complete?"两组平均席位净收益相差 "+(delta>0?"+":"")+(delta*100).toFixed(2)+" 个百分点（换入减换出）。":"仍有待核验或未到期席位，两组收益差待定。"),"caption"));
+  const table=mk("table"),h=table.createTHead().insertRow(),b=table.createTBody();
+  for(const label of ["变动","股票","基础 → 正式","最终状态","席位净收益"])h.append(mk("th",label));
+  for(const [k,list] of [["换入",inc],["换出",out]])for(const r of list){
+   const tr=b.insertRow();for(const v of [k,r.name+" "+r.code,r.base_profit_rank+" → "+r.profit_rank,statusLabel(r.final_status),percent(r.seat_net)])tr.insertCell().textContent=v;
+   tr.lastElementChild.className=direction(r.seat_net);
+  }
+  const wrap=mk("div",undefined,"scroll");wrap.tabIndex=0;wrap.append(table);host.append(wrap);
+ }catch{host.textContent="换股逐股证据暂不可核验。";}
+}
+async function showWindowCoverage(host,day){
+ try{
+  const w=await read("forward-training/windows/"+day.D+".json");
+  if(w.D!==day.D||w.schema!=="dc30.research-windows.v1"||Object.keys(w.rows).length!==day.groups.pool.n)throw Error();
+  const labels={vol_ratio20:"20日量比",amount_ratio20:"20日额比",bias20:"20日均线偏离",bias30:"30日均线偏离",bias60:"60日均线偏离",macd_dif_pct:"MACD DIF",macd_dea_pct:"MACD DEA",macd_hist_pct:"MACD 柱"};
+  host.append(mk("p",Object.entries(labels).map(([k,l])=>l+" "+w.coverage[k]+"/"+day.groups.pool.n).join("　"),"caption"));
+  host.append(mk("p",(w.origin==="daily_capture"?"当次出榜采集":"出榜后按原上游版本补建")+" · "+w.observed_at+" · 只用于研究。","caption"));
+ }catch{host.append(mk("p","该日暂无可核验的补充窗口记录。","caption"));}
+}
+
 let exitStudy=null;
 async function loadExitStudy(){
  try {
@@ -271,7 +310,7 @@ function drawExitStudy(){
  txt("studyStatus","T 买入日 "+date(d.T)+" · 计划退出日 "+date(d.U)+" · 数据截至 "+date(exitStudy.as_of)+" · "+(d.origin==="at_freeze"?"D 日出榜时采集":d.origin==="pinned_reconstruction"?"D 日特征按冻结版本重建":"D 日特征待核验"));
  const cards=mk("div",undefined,"exitCards");
  function card(label,value,caption,cls=""){const el=mk("div");el.append(mk("small",label),mk("strong",value,cls),mk("small",caption));cards.append(el);}
- card("盈利前十 · 已退出平均净收益",percent(f.closed_mean),f.closed+" / "+f.n+" 只已退出",direction(f.closed_mean));
+ card("盈利前十 · 每席平均净收益",percent(f.seat_mean),(f.n-f.unknown)+" / "+f.n+" 席结果已核实",direction(f.seat_mean));
  card("盈利前十 · 已退出胜率",percent(f.closed?f.positive/f.closed:null,false),f.positive+" 笔盈利 / "+f.closed+" 笔已退出");
  card("同日全池 · 已退出平均净收益",percent(p.closed_mean),p.closed+" / "+p.n+" 只已退出",direction(p.closed_mean));
  card("全池 T 日分钟覆盖",d.T&&d.T<=exitStudy.as_of?d.t_complete+" / "+p.n:"待 T 日","每只核对 240 个分钟时点");
@@ -289,6 +328,9 @@ function drawExitStudy(){
  const legs=mk("p","盈利前十有 "+f.matched+" 笔可按相同交易拆分。买入至 T 收盘 "+percent(f.legs.entry_to_t_close)+"，隔夜至退出日开盘 "+percent(f.legs.overnight)+"，开盘至当日退出 "+percent(f.legs.u_open_to_exit)+"。","caption");
  det.append(legs,mk("p","净收益已扣往返费用。分段为同组交易的平均毛收益，不可直接相加。确认未买只在席位口径记零，未知收益保留为空。延后退出计入最终模拟收益。","caption"));
  const last=d.revisions[d.revisions.length-1];if(new RegExp("^"+d.D+"-[a-f0-9]{20}\\.json$").test(last.path)){
+  const swaps=mk("div");host.append(swaps);void showSwaps(swaps,d,last);
+  const wins=mk("details",undefined,"strip");wins.append(mk("summary","研究补充窗口覆盖"));host.append(wins);
+  wins.addEventListener("toggle",()=>{if(wins.open&&!wins.dataset.loaded){wins.dataset.loaded="1";void showWindowCoverage(wins,d);}});
   det.append(links(link("查看全池逐股数据 ↗",new URL("exit-study/"+last.path,publicSite?rawRoot:root)),link("查看出榜时的名单 ↗","../../../index.html?d="+d.D)));
  }
  host.append(det);
