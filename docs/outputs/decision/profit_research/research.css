@@ -11,4 +11,12 @@
 @media(max-width:800px){.exitCards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:480px){#exitStudy>.heading{flex-wrap:wrap}.exitCards>div{padding:8px}.exitCards strong{font-size:20px}}
 
-#shadow .actions{flex-wrap:wrap}
+#shadow .shadow-controls{align-items:end;justify-content:flex-end;flex-wrap:wrap;gap:6px 10px}
+#shadow .shadow-controls select,#shadow .shadow-controls button{height:34px}
+#shadow .comparison-name,#shadow-release{display:flex;align-items:center;flex-wrap:wrap;gap:5px 10px}
+#shadow .model-current{display:inline-block;padding:2px 7px;border-radius:4px;background:#e7effa;color:#244d78;font-size:12px;font-weight:650}
+@media(max-width:800px){#shadow .shadow-controls{justify-content:flex-start}}
+
+#exitStudy>.heading .actions{align-items:flex-end;flex-wrap:wrap}
+#exitStudy>.heading .actions :is(select,button){height:34px}
+#version option.current-version,#version:has(option.current-version:checked){background-color:#e7effa;color:#244d78;font-weight:650}

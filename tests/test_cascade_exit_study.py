@@ -3,6 +3,7 @@ import datetime as dt
 import json
 import tempfile
 import unittest
+from copy import deepcopy
 from decimal import Decimal
 from pathlib import Path
 
@@ -50,6 +51,42 @@ class StudyTests(unittest.TestCase):
         self.assertIsNone(a['seat_mean']);self.assertAlmostEqual(a['closed_mean'],.03)
         self.assertAlmostEqual(s.stats(rows[:3])['seat_mean'],.02)
         self.assertIsNone(s.stats([])['seat_mean'])
+    def test_history_uses_latest_correction_per_cutoff_and_keeps_exit_dates(self):
+        data=Path(__file__).resolve().parents[1]/'docs/data'
+        root=data/'exit-study'; entry=next(d for d in s.ft.read(root/'index.json')['days'] if d['D']=='20261207')
+        day=s.ft.read(data/'days'/'20261207.json')
+        # The initial three revisions are immutable; later corrections are additional vintages.
+        revisions=entry['revisions'][:3]
+        first_run=s.exit_history(root,day,revisions,'20261211')
+        snapshots=first_run['snapshots']
+        self.assertEqual([x['as_of'] for x in snapshots],sorted(set(r['as_of'] for r in revisions)))
+        market_day=next(x for x in snapshots if x['as_of']=='20261209')
+        correction=[r for r in revisions if r['as_of']=='20261209'][-1]
+        self.assertEqual(market_day['sha256'],correction['sha256'])
+        self.assertEqual(market_day['exit_dates'],['20261209'])
+        self.assertEqual(market_day['groups']['profit10']['holding'],1)
+        self.assertEqual(market_day['groups']['profit10']['closed'],9)
+        rolled=next(x for x in snapshots if x['as_of']=='20261210')
+        group=rolled['groups']['profit10']
+        self.assertEqual((group['closed'],group['positive'],group['holding']),(10,1,0))
+        self.assertAlmostEqual(group['net_sum']/group['closed'],-.04448956975352568)
+        self.assertEqual(rolled['exit_dates'],['20261209','20261210'])
+        # Re-running checks the immutable revision identities without re-reading old minute payloads.
+        with tempfile.TemporaryDirectory() as empty:
+            again=s.exit_history(Path(empty),day,revisions,'20261211',first_run)
+            self.assertEqual(again,first_run)
+
+    def test_history_refuses_reranked_or_future_outcomes(self):
+        data=Path(__file__).resolve().parents[1]/'docs/data'
+        root=data/'exit-study'; entry=next(d for d in s.ft.read(root/'index.json')['days'] if d['D']=='20261207')
+        day=s.ft.read(data/'days'/'20261207.json');rev=entry['revisions'][0]
+        doc=s.ft.read(root/rev['path'])
+        for change,error in ((dict(profit_rank=99),'rank mismatch'),(dict(exit_date='20261214'),'settlement')):
+            altered=deepcopy(doc)
+            next(r for r in altered['rows'] if r['final_status']=='SETTLED').update(change)
+            with self.assertRaisesRegex(ValueError,error):
+                s.history_snapshot(altered,dict(rev,sha256=digest(altered)),day)
+
     def test_no_post_decision_input_and_asof_export(self):
         data=Path(__file__).resolve().parents[1]/'docs/data'
         if not (data/'exit-study/index.json').exists():self.skipTest('no published study yet')

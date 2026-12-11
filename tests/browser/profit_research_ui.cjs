@@ -94,15 +94,33 @@ async function launch() {
     const dates=comp.locator('#shadow-date'), size=comp.locator('#shadow-size'), panel=comp.locator('#shadow-results');
     await comp.route('**/exit-study/shadow-comparison.json*',r=>r.fulfill({json:compData}));
     await comp.goto(url);
-    await panel.getByRole('cell',{name:'原版 057 · 历史回放',exact:true}).waitFor();
+    await panel.getByRole('cell',{name:/原版 057.*历史回放/}).waitFor();
     assert.equal(await dates.inputValue(),originalDay.D);
-    const totalRow=comp.locator('#shadow-totals table').first().getByRole('row').filter({has:comp.getByRole('cell',{name:'原版 057',exact:true})});
-    const historyMode=comp.getByRole('button',{name:'历史累计',exact:true});
+    const totalRow=comp.locator('#shadow-totals table').first().getByRole('row').filter({has:comp.getByRole('cell',{name:/原版 057/})});
+    const historyMode=comp.locator('#shadow').getByRole('button',{name:'历史累计',exact:true});
     assert.equal(await comp.locator('#shadow-history-panel').isVisible(),false);
     await historyMode.click();
     assert.equal(await historyMode.getAttribute('aria-pressed'),'true');
     assert.equal(await panel.isVisible(),false);
     assert.equal(await dates.isVisible(),false);
+    const toolbar=comp.locator('#shadow .shadow-controls');
+    const currentLabel=comp.locator('#shadow-release');
+    assert.match(await currentLabel.innerText(),/原版\s*057/);
+    assert.match(await currentLabel.innerText(),/2026-12-14/);
+    await comp.locator('#shadow-totals tbody tr').filter({hasText:'原版 057'}).first().locator('.model-current').waitFor();
+    for(const width of [1280,375]){
+      await comp.setViewportSize({width,height:850});
+      await compact(comp);
+      const controls=await toolbar.locator('select:visible, button:visible').evaluateAll(nodes=>nodes.map(n=>{
+        const r=n.getBoundingClientRect();return {x:r.x,y:r.y,right:r.right,bottom:r.bottom};
+      }));
+      assert.equal(controls.length,3);
+      for(const [i,a] of controls.entries())for(const b of controls.slice(i+1)){
+        assert.ok(a.right<=b.x+1||b.right<=a.x+1||a.bottom<=b.y+1||b.bottom<=a.y+1,'overlapping model comparison controls');
+        if(width>=1024)assert.ok(Math.abs(a.bottom-b.bottom)<=2,'misaligned model comparison controls');
+      }
+    }
+    await comp.setViewportSize({width:1280,height:850});
     await comp.locator('#shadow-scope').selectOption('replay');
     const archived057=compData.cumulative.replay['10'].original057;
     assert.ok(archived057.closed>0);
@@ -130,11 +148,34 @@ async function launch() {
     assert.equal(await dates.inputValue(),'20261208');
 
     await dates.selectOption(nextD);await size.selectOption('10');
-    await panel.getByRole('cell',{name:'原版 057 · 正式榜',exact:true}).waitFor();
+    await panel.getByRole('cell',{name:/原版 057.*(正式榜|该日正式|当日正式)/}).waitFor();
     assert.match(await comp.locator('#shadow-comparison-file').getAttribute('href'),/20261214\.json$/);
     await comp.close();
     const incomplete=await browser.newPage();await incomplete.route('**/'+rootData,r=>r.fulfill({json:sample}));await incomplete.route('**/'+archivePath,r=>r.fulfill({json:{...archive,days:[]}}));await incomplete.goto(url);await incomplete.locator('#rankBody tr').first().waitFor();assert.match(await incomplete.locator('#loadState').innerText(),/202611/);assert.equal((await download(incomplete)).evidence.length,12);await incomplete.close();
     if(base.as_of==='20261211'){
+      const revisions=JSON.parse(fs.readFileSync(path.join(docs,'data/exit-study/index.json')));
+      const initial=structuredClone(revisions);
+      const late=initial.days.find(d=>d.D==='20261209');
+      late.exit_history.snapshots=late.exit_history.snapshots.filter(v=>v.as_of<initial.as_of);
+      late.revisions=late.revisions.filter(v=>v.as_of<initial.as_of);
+      const previous=late.exit_history.snapshots.at(-1);
+      late.exit_history.exit_dates=previous.exit_dates;
+      late.exit_history.pool_exit_dates=previous.pool_exit_dates;
+      const following=await browser.newPage();
+      let published=initial;
+      await following.route('**/exit-study/index.json*',r=>r.fulfill({json:published}));
+      await following.goto(url);
+      await following.locator('#studyDay option[value="20261209"]').waitFor({state:'attached'});
+      await following.locator('#studyHistory').click();
+      const end=following.locator('#studyEnd option:checked'),tiles=following.locator('#studyResult .exitCards');
+      await end.filter({hasText:'2026-12-10'}).waitFor({state:'attached'});
+      await tiles.getByText('25.00%',{exact:true}).waitFor();
+      published=revisions;
+      await following.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
+      await end.filter({hasText:'2026-12-11'}).waitFor({state:'attached'});
+      await tiles.getByText('36.67%',{exact:true}).waitFor();
+      assert.equal(await following.locator('#studyHistory').getAttribute('aria-pressed'),'true');
+      await following.close();
       const refreshing=await browser.newPage(),earlier=structuredClone(base);
       const held=earlier.days.find(d=>d.D==='20261207').rows.find(r=>r.code==='000062.SZ');
       Object.assign(held,{status:'DEFERRED',net_return:null});
@@ -149,12 +190,15 @@ async function launch() {
       await refreshing.locator('#evidenceDay').selectOption('20261207');
       await refreshing.locator('#query').fill('深圳华强');
       await refreshing.locator('#studyDay').selectOption('20261208');
-      await refreshing.getByRole('button',{name:'历史累计',exact:true}).click();
+      await refreshing.locator('#shadow').getByRole('button',{name:'历史累计',exact:true}).click();
       await refreshing.locator('#shadow-size').selectOption('3');
       await refreshing.locator('#shadow-scope').selectOption('replay');
       report=base;await refreshing.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
       await gap.getByText('2 天',{exact:true}).waitFor();await refreshing.locator('#progress strong').first().getByText('2',{exact:true}).waitFor();
       assert.match(await gap.innerText(),/2026-12-07、2026-12-08/);
+      assert.match(await refreshing.locator('#readyNote').innerText(),/盈利前十已结清 3 期，全池最终席位结果齐全 2 期/);
+      assert.match(await gap.innerText(),/盈利前十已结清\s*3 期/);
+      assert.match(await gap.innerText(),/博菲电气（盈33，到期受限）/);
       for(const v of ['-2.80%','-0.23%','-2.57%'])assert.ok((await gap.innerText()).includes(v));
       await gap.getByText('逐日纳入与等待原因').click();
       assert.match(await gap.innerText(),/2026-12-09 · 到期受限 1 只/);
@@ -189,6 +233,32 @@ async function launch() {
     await swapStock.getByRole('img',{name:'盈利、晋级均为当日前十'}).waitFor();assert.equal(await swapStock.textContent(),'荣联科技 🔥 002642.SZ');
     // This cohort will mature later; a historical as-of index tests pending separately.
     await compact(live);
+    if(base.as_of==='20261211'){
+      const study=live.locator('#exitStudy'),history=study.getByRole('button',{name:'历史累计',exact:true});
+      const start=study.locator('#studyStart'),end=study.locator('#studyEnd'),cards=study.locator('.exitCards strong');
+      await history.click();
+      await cards.getByText('36.67%',{exact:true}).waitFor();
+      assert.match(await start.locator('option:checked').innerText(),/2026-12-07/);
+      assert.match(await end.locator('option:checked').innerText(),/2026-12-11/);
+      assert.deepEqual((await cards.allInnerTexts()).slice(0,3),['-1.27%','36.67%','+0.22%']);
+      await end.selectOption('20261209');
+      await cards.getByText('11.11%',{exact:true}).waitFor();
+      assert.deepEqual((await cards.allInnerTexts()).slice(0,3),['-3.85%','11.11%','-0.24%']);
+      await end.selectOption('20261210');
+      await start.selectOption('20261208');
+      await cards.getByText('40.00%',{exact:true}).waitFor();
+      assert.equal(await cards.first().innerText(),'-1.15%');
+      await live.setViewportSize({width:375,height:812});
+      await compact(live);
+      await live.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
+      assert.equal(await history.getAttribute('aria-pressed'),'true');
+      assert.equal(await start.inputValue(),'20261208');
+      assert.equal(await end.inputValue(),'20261210');
+      await history.click();
+      assert.equal(await study.locator('#studyDay').inputValue(),'20261210');
+      await live.setViewportSize({width:1280,height:900});
+      console.log('PASS independent exit history, real close dates and partial seats');
+    }
     const coverage=JSON.parse(fs.readFileSync(path.join(docs,"data/forward-training/index.json")));
     await live.locator("#trainingOverview").filter({hasText:"截至"}).waitFor();
     assert.match(await live.locator("#trainingOverview").innerText(),new RegExp("全池 "+coverage.days.reduce((n,d)=>n+d.n,0)+" 条"));

@@ -192,6 +192,7 @@ def build(data, *, save_detail=None):
     for section in paired.values():
         section['versions']['official']=section['versions']['rank4']
     return dict(schema='dc30.shadow-review.v2',version=shadow.VERSION,start=shadow.START,
+                deployed_profit_release=dict(id=m.version_for_day(model,m.ORIGINAL_057_START),effective_from=m.ORIGINAL_057_START),
                 original057_start=m.ORIGINAL_057_START, original057_sha256=m.ORIGINAL_057_SHA256,
                 as_of=idx['as_of'],budget_cny=BUDGET,days=days,paired=paired,
                 paired_057=paired_summary(days,('original057','rank4')), cumulative=cumulative_summary(days))

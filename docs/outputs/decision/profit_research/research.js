@@ -97,7 +97,9 @@ async function init(){
  $("loadState").hidden=!notices.length;txt("loadState",notices.join(" "));
  $("exportJson").disabled=false;const release=base.model.official_profit_release;
  const versions=[...new Set([base.model.original_057_release?.id,release?.id,...days.map(d=>d.model_version)].filter(Boolean))];
- opt($("version"),versions.map(v=>[v,modelName(v)]),"全部版本");
+ const deployed=[base.model.original_057_release,release].filter(r=>r?.id&&dateRx.test(r.effective_from)).sort((a,b)=>b.effective_from.localeCompare(a.effective_from))[0];
+ opt($("version"),versions.map(v=>[v,modelName(v)+(v===deployed?.id?"（当前出榜模型 · D "+date(deployed.effective_from)+" 起）":"")]),"全部版本");
+ for(const option of $("version").options)option.classList.toggle("current-version",option.value===deployed?.id);
  if(firstLoad && release && days.some(d=>d.status==="READY" && d.model_version===release.id))$("version").value=release.id;
  modelView();draw(!firstLoad);
  }catch(e){$("loadState").hidden=false;txt("loadState",(dataset?"本次更新失败，当前数据截至 "+date(dataset.as_of)+"。":"研究数据暂不可用。")+(e.message||"请稍后刷新")+"。");}
@@ -134,6 +136,10 @@ function drawQuantFields(){
  for(const [name,items] of groups){const d=mk("details"),c=latest?.quant_coverage?.[name];d.append(mk("summary",name+" · "+items.length+" 项 · "+(c?c.observed+" / "+c.possible:"—")));const dl=mk("dl",undefined,"infoList");
  for(const [k,spec] of items)add(dl,mk("dt",k),mk("dd",spec.unit+" · "+spec.source));d.append(dl);host.append(d);}
 }
+function topTenCleared(day){
+ const seats=day.rows.filter(r=>r.profit_rank<=10);
+ return seats.length>0&&seats.every(r=>isSettled(r)||r.status==="NO_FILL");
+}
 function drawLab(){
  const idx=coverageIndex,ds=idx?.days, total=(arr,k)=>arr.reduce((s,d)=>s+d[k],0);
  const wait=coverageFailed?"采集索引暂不可核验":"等待读取采集索引";
@@ -151,7 +157,10 @@ function drawLab(){
    add(el,mk("strong",verified?mature:"—"),mk("small"," / "+limit+" 日"),pr);bars.append(el);
   }
   const promoDays=ds.filter(d=>d.n>0&&d.promoted_known===d.n).length;
-  txt("readyNote",verified?"截至 "+date(idx.as_of)+"，全池晋级结果齐全 "+promoDays+" 日，最终席位结果齐全 "+eligible.length+" 日；同时具备全池特征和两项结果的成熟日 "+mature+" 日。"+(mature?"最近成熟的信号日为 "+matureDays.map(d=>d.D).sort().slice(-5).map(date).join("、")+"。":"")+(coverageFailed?"最新采集索引读取失败，显示上次核验结果。":""):"正在核对同一数据日期的采集索引与最终退出证据。");
+  const rosters=new Map(days.filter(d=>d.forward).map(d=>[d.D,d]));
+  const haveLists=verified&&ds.every(d=>rosters.get(d.D)?.rows.length===d.n);
+  const topCount=haveLists?ds.filter(d=>topTenCleared(rosters.get(d.D))).length:"待核";
+  txt("readyNote",verified?"截至 "+date(idx.as_of)+"，盈利前十已结清 "+topCount+" 期，全池最终席位结果齐全 "+eligible.length+" 期。全池晋级结果齐全 "+promoDays+" 期，具备全池特征和两项结果的训练成熟日 "+mature+" 天。"+(mature?"最近成熟的信号日为 "+matureDays.map(d=>d.D).sort().slice(-5).map(date).join("、")+"。":"")+(coverageFailed?"最新采集索引读取失败，显示上次核验结果。":""):"正在核对同一数据日期的采集索引与最终退出证据。");
   const origin=k=>total(ds.filter(d=>d.origin===k),"feature_rows");
   txt("origins","出榜时采集 "+origin("at_freeze")+" 条 · 按原版本重建 "+origin("pinned_reconstruction")+" 条 · 特征档案缺失 "+(total(ds,"n")-total(ds,"feature_rows"))+" 条。");
   const latest=ds.filter(d=>d.feature_rows>0).at(-1);const fields=Object.entries(latest?.input_known||{});
@@ -186,15 +195,23 @@ function drawComparison(){
   const settled=d.rows.filter(isSettled).length,noFill=d.rows.filter(r=>r.status==="NO_FILL").length;
   const unknown=d.rows.length-settled-noFill,deferred=d.rows.filter(r=>r.status==="DEFERRED").length;
   const complete=d.rows.length>0&&unknown===0;
-  coverage.push({D:d.D,U:d.U,settled,no_fill:noFill,unknown,deferred,complete});
+  coverage.push({D:d.D,U:d.U,settled,no_fill:noFill,unknown,deferred,complete,top_complete:topTenCleared(d)});
   if(complete){const net=r=>isSettled(r)?r.net_return:0;p.push([avg(d.rows.filter(r=>r.profit_rank<=10).map(net)),avg(d.rows.map(net))]);}
  }
- const top=avg(p.map(x=>x[0])),pool=avg(p.map(x=>x[1]));pair={basis:"complete_daily_seats_net_of_cost",days:p.length,top10:top,full_pool:pool,difference:p.length?top-pool:null,coverage};
+ const topDays=coverage.filter(d=>d.top_complete).length;
+ const top=avg(p.map(x=>x[0])),pool=avg(p.map(x=>x[1]));pair={top_complete_days:topDays,basis:"complete_daily_seats_net_of_cost",days:p.length,top10:top,full_pool:pool,difference:p.length?top-pool:null,coverage};
  const box=$("sortingValue");box.replaceChildren(mk("h3","同日等权对照 · 盈利前十能否跑赢全池？"));const vals=mk("div",undefined,"aggregate");
- for(const [lbl,value,v] of [["全池结果完整",p.length+" 天",null],["盈利前十",percent(top),top],["同日全池",percent(pool),pool],["超额",percent(pair.difference),pair.difference]]){const item=mk("span",lbl);item.append(mk("b",value,direction(v)));vals.append(item);}
+ for(const [lbl,value,v] of [["盈利前十已结清",topDays+" 期",null],["全池结果完整",p.length+" 天",null],["可比日盈利前十",percent(top),top],["同日全池",percent(pool),pool],["超额",percent(pair.difference),pair.difference]]){const item=mk("span",lbl);item.append(mk("b",value,direction(v)));vals.append(item);}
  add(box,vals,mk("p","仅纳入全池席位结果齐全的 D 日。确认未成交按 0，缺证据的日期等待补齐。先在日内等权，再对日期等权。当日不足十只时使用实际名次。","muted"));
  const included=coverage.filter(d=>d.complete).map(d=>d.D).sort();
  if(included.length)box.append(mk("p",(included.length>5?"最近纳入的 D 日":"纳入的 D 日")+" "+included.slice(-5).map(date).join("、")+"。核验截至 "+date(dataset.as_of)+"。","caption"));
+ const gapDays=coverage.filter(d=>d.top_complete&&!d.complete);
+ if(gapDays.length){
+  const gapDay=gapDays.reduce((a,b)=>a.D>b.D?a:b),list=curDays.find(d=>d.D===gapDay.D);
+  const pending=list.rows.filter(r=>!isSettled(r)&&r.status!=="NO_FILL");
+  const examples=pending.slice(0,3).map(r=>r.name+"（盈"+r.profit_rank+"，"+statusLabel(r.status)+"）").join("、");
+  box.append(mk("p",date(list.D)+" 的前十已结清，全池还有 "+pending.length+" 只待确认最终结果，包括"+examples+"。","caption"));
+ }
  const daily=mk("details",undefined,"strip");daily.append(mk("summary","逐日纳入与等待原因"));
  for(const d of coverage){
   const reason=d.complete?"已纳入":!d.unknown?"空池":dateRx.test(d.U)&&d.U>dataset.as_of?"等待退出日 "+date(d.U):[d.deferred?"到期受限 "+d.deferred+" 只":"",d.unknown>d.deferred?"待核验 "+(d.unknown-d.deferred)+" 只":""].filter(Boolean).join("，");
@@ -331,6 +348,94 @@ async function showWindowCoverage(host,day){
  }catch{host.append(mk("p","该日暂无可核验的补充窗口记录。","caption"));}
 }
 
+const exitGroups=[["profit10","正式盈利前十"],["base10","基础盈利前十"],["promotion10","晋级前十"],["pool","全池等权"]];
+const exitCounts=["n","closed","positive","no_fill","unknown","holding","deferred","awaiting_entry","unverified"];
+const ratio=(sum,n)=>n?sum/n:null;
+
+function exitCard(host,label,value,caption,cls=""){
+ const el=mk("div");el.append(mk("small",label),mk("strong",value,cls),mk("small",caption));host.append(el);
+}
+function historyTotals(cohorts,cutoff){
+ const groups=Object.fromEntries(exitGroups.map(([key])=>[key,Object.fromEntries([...exitCounts,"net_sum"].map(k=>[k,0]))]));
+ const spreads=[];
+ let minuteEligible=0,minuteChecked=0,minuteComplete=0,lastExit=null;
+ for(const d of cohorts){
+  const snap=d.exit_history.snapshots.findLast(s=>s.as_of<=cutoff);
+  for(const [key] of exitGroups){
+   const g=groups[key],n=d.groups[key].n;
+   if(!snap){g.n+=n;g.unverified+=n;g.unknown+=n;continue;}
+   const v=snap.groups[key];
+   if(!v||!exitCounts.every(k=>Number.isInteger(v[k])&&v[k]>=0)||v.n!==n||!finite(v.net_sum)||
+     v.closed+v.no_fill+v.unknown!==n||v.positive>v.closed||v.deferred>v.holding||
+     v.holding+v.awaiting_entry+v.unverified!==v.unknown)throw Error("退出分组记录不完整");
+   for(const k of exitCounts)g[k]+=v[k];
+   g.net_sum+=v.net_sum;
+  }
+  if(d.T&&d.T<=cutoff){
+   minuteEligible+=d.groups.pool.n;
+   if(snap){
+    if(!Number.isInteger(snap.t_checked)||!Number.isInteger(snap.t_complete)||snap.t_complete<0||
+      snap.t_complete>snap.t_checked||snap.t_checked>d.groups.pool.n)throw Error("分钟覆盖记录不完整");
+    minuteChecked+=snap.t_checked;minuteComplete+=snap.t_complete;
+   }
+  }
+  if(snap){
+   for(const actual of snap.exit_dates){
+    if(!dateRx.test(actual)||actual>cutoff)throw Error("实际退出日期与档案不符");
+    if(!lastExit||actual>lastExit)lastExit=actual;
+   }
+   const {profit10:top,pool}=snap.groups;
+   if(top.n&&pool.n&&!top.unknown&&!pool.unknown)spreads.push(top.net_sum/top.n-pool.net_sum/pool.n);
+  }
+ }
+ return {groups,spreads,minuteEligible,minuteChecked,minuteComplete,lastExit};
+}
+function drawExitHistory(host,ds){
+ const start=$("studyStart"),end=$("studyEnd");
+ const dates=ds.map(d=>d.D).sort();
+ opt(start,dates.map(d=>[d,date(d)]),dates.length?"最早 · "+date(dates[0]):"暂无名单");start.disabled=!dates.length;
+ const from=start.value||dates[0],eligible=ds.filter(d=>d.D>=from);
+ const ready=eligible.every(d=>Array.isArray(d.exit_history?.snapshots)&&Array.isArray(d.exit_history?.exit_dates));
+ const exits=ready?[...new Set(eligible.flatMap(d=>d.exit_history.exit_dates))].sort():[];
+ const latest=exits.at(-1);
+ opt(end,exits.slice().reverse().map(d=>[d,date(d)]),latest?"跟随最新 · "+date(latest):"跟随最新 · 暂无退出");end.disabled=!latest;
+ if(!ds.length){txt("studyStatus",scope==="READY"?"所选区间暂无正式前瞻样本。":"此项仅跟踪正式冻结名单。");return;}
+ if(!ready||exitStudy.as_of!==dataset.as_of||missing.length||curDays.length!==ds.length){
+  txt("studyStatus","当前范围的冻结名单与退出档案尚未同步完整，等待核验。");return;
+ }
+ const cutoff=end.value||exitStudy.as_of;
+ const selected=eligible.filter(d=>d.D<=cutoff);
+ let totals;
+ try{totals=historyTotals(selected,cutoff);}catch{txt("studyStatus","累计退出记录暂不可核验。");return;}
+ const {groups,spreads,minuteEligible,minuteChecked,minuteComplete,lastExit}=totals;
+ const f=groups.profit10,p=groups.pool,known=f.closed+f.no_fill;
+ const seat=ratio(f.net_sum,known),win=ratio(f.positive,f.closed),filled=ratio(p.net_sum,p.closed);
+ txt("studyStatus","D 名单自 "+date(from)+" 起 · "+selected.length+" 个信号日 · "+
+   (end.value?"所选截止日 "+date(cutoff)+" · ":"")+"前十最新实际退出日 "+(lastExit?date(lastExit):"暂无")+" · 档案核验截至 "+date(exitStudy.as_of));
+ const cards=mk("div",undefined,"exitCards");
+ exitCard(cards,"盈利前十 · 已核实每席平均净收益",percent(seat),known+" / "+f.n+" 席已核实",direction(seat));
+ exitCard(cards,"盈利前十 · 已退出胜率",percent(win,false),f.positive+" 笔盈利 / "+f.closed+" 笔已退出");
+ exitCard(cards,"同日全池 · 已退出平均净收益",percent(filled),p.closed+" / "+p.n+" 席已退出",direction(filled));
+ exitCard(cards,"全池 T 日分钟覆盖",minuteChecked?minuteComplete+" / "+minuteEligible:"—",
+   "T 日已到 "+minuteEligible+" 席，已核验 "+minuteChecked+" 席，每席要求 240 分钟");
+ host.append(cards);
+ const t=mk("table"),h=t.createTHead().insertRow(),b=t.createTBody();
+ for(const label of ["冻结排名","已退出 / 入选","确认未买","待买入","持仓（含受限）","待核验","盈利 / 已退出","已退出平均净收益","对照净收益"])h.append(mk("th",label));
+ for(const [key,label] of exitGroups){
+  const v=groups[key],tr=b.insertRow(),closedMean=ratio(v.net_sum,v.closed);
+  for(const x of [label,v.closed+" / "+v.n,v.no_fill,v.awaiting_entry,v.holding+"（"+v.deferred+"）",v.unverified,v.positive+" / "+v.closed])tr.insertCell().textContent=x;
+  for(const value of [closedMean,key==="promotion10"?closedMean:ratio(v.net_sum,v.closed+v.no_fill)]){
+   const td=tr.insertCell();td.textContent=percent(value);td.className=direction(value);
+  }
+ }
+ const scroll=mk("div",undefined,"scroll");scroll.tabIndex=0;scroll.append(t);host.append(scroll);
+ const spread=avg(spreads);
+ host.append(mk("p",spreads.length?spreads.length+" 个全池结果完整的信号日，盈利前十较同日全池平均 "+
+   (spread>0?"+":"")+(spread*100).toFixed(2)+" 个百分点。":"暂无全池席位结果完整的可比日。","caption"));
+ host.append(mk("p","胜率和成交收益按已退出笔数计算。席位均值包含已退出和确认未买的席位，未买计零。晋级前十的对照净收益只计已退出交易。与全池的收益差按完整信号日等权。","caption"));
+ host.append(mk("p",end.value?"本次使用所选截止日及以前的核验记录。":"跟随最新时，累计覆盖至档案核验日，计入补录的顺延退出和新名单。","caption"));
+}
+
 let exitStudy=null;
 async function loadExitStudy(){
  try {
@@ -348,25 +453,25 @@ function drawExitStudy(){
  const old=sel.value;sel.replaceChildren(...ds.map(d=>new Option(date(d.D),d.D)));
  const d=ds.find(x=>x.D===old)||ds.find(x=>x.U&&x.U<=exitStudy.as_of)||ds[0];
  host.replaceChildren();sel.disabled=!d;
+ if(d)sel.value=d.D;
+ if($("studyHistory").getAttribute("aria-pressed")==="true"){drawExitHistory(host,ds);return;}
  if(!d){txt("studyStatus",scope==="READY"?"所选区间暂无正式前瞻样本。":"此项仅跟踪正式冻结名单。");return;}
- sel.value=d.D;
  const f=d.groups.profit10,p=d.groups.pool;
  const comparable=ds.filter(x=>finite(x.groups.pool.seat_mean)&&finite(x.groups.profit10.seat_mean));
  const gap=avg(comparable.map(x=>x.groups.profit10.seat_mean-x.groups.pool.seat_mean));
  txt("studyStatus","T 买入日 "+date(d.T)+" · 计划退出日 "+date(d.U)+" "+(d.exit_clock||curDays.find(x=>x.D===d.D)?.exit_clock||"时点待核")+" · 数据截至 "+date(exitStudy.as_of)+" · "+(d.origin==="at_freeze"?"D 日出榜时采集":d.origin==="pinned_reconstruction"?"D 日特征按冻结版本重建":"D 日特征待核验"));
  const cards=mk("div",undefined,"exitCards");
- function card(label,value,caption,cls=""){const el=mk("div");el.append(mk("small",label),mk("strong",value,cls),mk("small",caption));cards.append(el);}
- card("盈利前十 · 每席平均净收益",percent(f.seat_mean),(f.n-f.unknown)+" / "+f.n+" 席结果已核实",direction(f.seat_mean));
- card("盈利前十 · 已退出胜率",percent(f.closed?f.positive/f.closed:null,false),f.positive+" 笔盈利 / "+f.closed+" 笔已退出");
- card("同日全池 · 已退出平均净收益",percent(p.closed_mean),p.closed+" / "+p.n+" 只已退出",direction(p.closed_mean));
- card("全池 T 日分钟覆盖",d.T&&d.T<=exitStudy.as_of?d.t_complete+" / "+p.n:"待 T 日","每只核对 240 个分钟时点");
+ exitCard(cards,"盈利前十 · 每席平均净收益",percent(f.seat_mean),(f.n-f.unknown)+" / "+f.n+" 席结果已核实",direction(f.seat_mean));
+ exitCard(cards,"盈利前十 · 已退出胜率",percent(f.closed?f.positive/f.closed:null,false),f.positive+" 笔盈利 / "+f.closed+" 笔已退出");
+ exitCard(cards,"同日全池 · 已退出平均净收益",percent(p.closed_mean),p.closed+" / "+p.n+" 只已退出",direction(p.closed_mean));
+ exitCard(cards,"全池 T 日分钟覆盖",d.T&&d.T<=exitStudy.as_of?d.t_complete+" / "+p.n:"待 T 日","每只核对 240 个分钟时点");
  host.append(cards);
  host.append(mk("p","全池 "+p.n+" 只，已退出 "+p.closed+" 只，确认未买 "+p.no_fill+" 只，退出受限 "+p.deferred+" 只，其余待到期或待核验 "+(p.unknown-p.deferred)+" 只。","caption"));
  const cmp=mk("p",comparable.length?"所选区间有 "+comparable.length+" 个完整可比日，盈利前十较全池平均 "+percent(gap)+"。":"所选区间暂无全池结果齐全的可比日，暂不计算前十超额。","caption");host.append(cmp);
  const det=mk("details",undefined,"strip");det.open=true;det.append(mk("summary","排名对照、收益分段与逐股数据"));
  const tbl=mk("table"),head=tbl.createTHead().insertRow(),body=tbl.createTBody();
  for(const v of ["同日排序","已退出 / 入选","确认未买","盈利 / 已退出","已退出平均净收益","对照净收益"])head.append(mk("th",v));
- for(const [group,label] of [["profit10","正式盈利前十"],["base10","基础盈利前十"],["promotion10","晋级前十"],["pool","全池等权"]]){
+ for(const [group,label] of exitGroups){
   const v=d.groups[group],tr=body.insertRow();
   // Retain the frozen cohort count. A complete promotion comparison excludes unfilled seats.
   const comparison=group==="promotion10"?(v.closed>0&&v.unknown===0?v.closed_mean:null):v.seat_mean;
@@ -384,7 +489,13 @@ function drawExitStudy(){
  }
  host.append(det);
 }
-$("studyDay").addEventListener("change",drawExitStudy);
+for(const id of ["studyDay","studyStart","studyEnd"])$(id).addEventListener("change",drawExitStudy);
+$("studyHistory").addEventListener("click",()=>{
+ const open=$("studyHistory").getAttribute("aria-pressed")!=="true";
+ $("studyHistory").setAttribute("aria-pressed",String(open));
+ $("studyPeriod").hidden=!open;$("studyDayControl").hidden=open;
+ drawExitStudy();
+});
 
 let tick=false;window.addEventListener("scroll",()=>{if(!tick){tick=true;requestAnimationFrame(()=>{activeNav();tick=false;});}},{passive:true});
 let refreshing=false;

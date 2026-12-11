@@ -5,6 +5,8 @@
   const date = d => d.slice(0, 4) + "-" + d.slice(4, 6) + "-" + d.slice(6);
   const text = (tag, value) => Object.assign(document.createElement(tag), {textContent:value});
   const titles = {base:"基础版", rank4:"盈4版", original057:"原版 057", shadow:"单源窗口候选版"};
+  const {original057,rank4,baseModel,modelName}=window.DC30View;
+  const versionIds={base:baseModel,rank4,original057};
   const origins = {official:"正式榜", prospective:"前瞻对照", replay:"历史回放", unavailable:"暂无排名"};
   const fields = {vol_ratio20:"20日量比", amount_ratio20:"20日额比", bias20:"20日乖离", bias30:"30日乖离", bias60:"60日乖离", macd_dif_pct:"MACD DIF", macd_dea_pct:"MACD DEA", macd_hist_pct:"MACD 柱"};
   function table(headers, rows) {
@@ -15,7 +17,9 @@
     for(const values of rows) {
       const tr=body.insertRow();
       for(const v of values) {
-        const td=tr.insertCell(); td.textContent=v;
+        const td=tr.insertCell();
+        if(v instanceof Node){td.append(v);continue;}
+        td.textContent=v;
         if (v.startsWith("+")) td.className="up";
         if (v.startsWith("-")) td.className="down";
       }
@@ -32,6 +36,23 @@
   }
   const ds=id("date"), size=id("size"), files=id("file");
   let data=null, preview=null, loading=false, selectedDate="";
+  function modelCell(key,origin) {
+    const label=text("span",titles[key]+(origin?" · "+origins[origin]:""));
+    label.className="comparison-name";
+    if(data?.deployed_profit_release?.id && versionIds[key]===data.deployed_profit_release.id){
+      const badge=text("span","当前出榜模型");badge.className="model-current";label.append(badge);
+    }
+    return label;
+  }
+  function renderRelease(){
+    const host=id("release"),release=data?.deployed_profit_release;
+    host.hidden=!release?.id||!/^\d{8}$/.test(release.effective_from);host.replaceChildren();
+    if(host.hidden)return;
+    const name=text("strong","当前出榜模型 · "+modelName(release.id));name.className="model-current";
+    host.append(name,text("span","自信号日 "+date(release.effective_from)+" 起"));
+    const last=data.days.reduce((latest,d)=>d.official_version&&(!latest||d.D>latest.D)?d:latest,null);
+    if(last)host.append(text("span","最近冻结名单 "+date(last.D)+" · "+modelName(last.official_version)));
+  }
   function pairedTable(host,label,p,keys) {
     const days=p?.days||0;
     const note=text("p",label+" · 完整可比 "+days+" 天"+(days?"，按交易日等权。":"。"));
@@ -39,7 +60,7 @@
     if(!days)return;
     const rows=keys.map(k=>{
       const v=p.versions[k]||(k==="rank4"?p.versions.official:null);
-      return [titles[k],pct(v?.seat_mean),pct(v?.excess),pct(v?.worst_day),pct(v?.prediction_gap)];
+      return [modelCell(k),pct(v?.seat_mean),pct(v?.excess),pct(v?.worst_day),pct(v?.prediction_gap)];
     });
     host.append(table(["模型","席位净收益","相对全池","最差一天","预计减席位收益"],rows));
   }
@@ -50,13 +71,14 @@
     host.replaceChildren();
     if(!groups){host.textContent="该范围的累计数据待发布。";return;}
     const rows=[],pending=[];
-    for(const [key,title] of Object.entries(titles)){
+    for(const key of Object.keys(titles)){
+      const title=modelCell(key);
       const g=groups[key];
       rows.push(g?.days?[title,date(g.first)+" 至 "+date(g.last),String(g.days),pct(g.predicted_mean),g.closed+" / "+g.n,String(g.no_fill),
         g.positive+" / "+g.closed,pct(g.win_rate,false),pct(g.closed_mean),pct(g.known_seat_mean)+"（"+g.known+" 席）",
         Number.isFinite(g.realized_equal_budget_cny)?yuan.format(g.realized_equal_budget_cny):"—",
         pct(g.excess)+"（"+g.paired_days+" 日）"]:[title,"暂无记录","0",...Array(9).fill("—")]);
-      if(g?.days)pending.push([title,String(g.awaiting_entry),String(g.holding),String(g.unverified),
+      if(g?.days)pending.push([modelCell(key),String(g.awaiting_entry),String(g.holding),String(g.unverified),
         g.auction_below_budget+" / "+g.auction_known,pct(g.max_budget_share,false)]);
     }
     host.append(table(["模型","信号日期范围","天数","预计净收益","已退出 / 入选","确认未买","盈利 / 已退出","成交胜率","成交净收益","已核验席位净收益","累计模拟盈亏（元）","相对全池"],rows));
@@ -64,7 +86,7 @@
   }
   function render() {
     const d=data?.days.find(x=>x.D===ds.value), n=size.value, host=id("results");
-    host.replaceChildren();drawTotals();
+    host.replaceChildren();renderRelease();drawTotals();
     const stocks=id("comparison-file");
     const expected=d&&/^\d{8}$/.test(d.D)?"exit-study/comparisons/"+d.D+".json":null;
     stocks.hidden=!expected||d.comparison_path!==expected;
@@ -75,10 +97,10 @@
     if(!d){id("state").textContent="尚无冻结名单。";id("coverage").textContent="";return;}
     id("state").textContent="结果核验截至 "+date(data.as_of)+" · 单源候选版自 "+date(data.start)+" 起前瞻采集。";
     const rows=[];
-    for(const [k,title] of Object.entries(titles)) {
+    for(const k of Object.keys(titles)) {
       const v=(d.groups[k]||(k==="rank4"?d.groups.official:null))?.[n];
       const origin=d.origins?.[k] || (!v?"unavailable":k==="rank4"?"official":"prospective");
-      const label=title+" · "+origins[origin];
+      const label=modelCell(k,origin);
       rows.push(v?[label,pct(v.predicted_mean),v.closed+" / "+v.n,String(v.no_fill),String(v.unknown),pct(v.win_rate,false),
         pct(v.closed_mean),pct(v.seat_mean),v.seat_mean!=null && d.pool.seat_mean!=null?pct(v.seat_mean-d.pool.seat_mean):"—",
         v.auction_known?v.auction_known+" / "+v.n+" · "+pct(v.max_budget_share,false):"—"]:[label,...Array(9).fill("—")]);
@@ -111,6 +133,7 @@
     const history=historyButton.getAttribute("aria-pressed")!=="true";
     historyButton.setAttribute("aria-pressed",String(history));
     id("date-control").hidden=history;
+    id("scope-control").hidden=!history;
     id("daily-panel").hidden=history;
     id("history-panel").hidden=!history;
     if(history)drawTotals();

@@ -6,7 +6,7 @@ import math
 from pathlib import Path
 from . import forward_training as ft
 from .daily import prove, save
-from .ledger import _advance, _enter
+from .ledger import _advance, _enter, date8
 from .exits import scheduled_clock
 from .quotes import SourceQuotes, _bars
 from .source import BJ, PREFIX, REPO, Source
@@ -96,6 +96,83 @@ def stats(rows):
 def groups(rows):
     return {key:stats([r for r in rows if col is None or (r.get(col) is not None and r[col]<=10)]) for key,col in SETS.items()}
 
+def history_group(rows):
+    settled = [r['filled_net'] for r in rows if r['final_status'] == 'SETTLED']
+    no_fill = sum(r['final_status'] == 'NO_FILL' for r in rows)
+    outstanding = [r for r in rows if r['final_status'] not in ('SETTLED', 'NO_FILL')]
+    deferred = sum(r['final_status'] == 'DEFERRED' for r in outstanding)
+    holding = sum(r['final_status'] == 'DEFERRED' or r['entry_price'] is not None for r in outstanding)
+    awaiting = sum(r['final_status'] == 'PENDING' and r['entry_price'] is None and
+                   r['reason'] == 'AWAITING_ENTRY_DAY' for r in outstanding)
+    return dict(n=len(rows), closed=len(settled), positive=sum(v > 0 for v in settled),
+                net_sum=math.fsum(settled), no_fill=no_fill, unknown=len(outstanding),
+                holding=holding, deferred=deferred, awaiting_entry=awaiting,
+                unverified=len(outstanding)-holding-awaiting)
+
+
+def history_snapshot(doc, rev, day):
+    """Summarize a single verified market-date vintage against its original D roster."""
+    if (ft.digest(doc) != rev['sha256'] or doc['as_of'] != rev['as_of'] or doc['observed_at'] != rev['observed_at']
+            or doc['schema'] != VERSION or doc['simulation_only'] is not True or doc['upstream'] != REPO
+            or doc['frozen_hash'] != ft.digest(day) or doc['model'] != day['model_version']
+            or any(doc[k] != day[k] for k in ('D','T','U'))):
+        raise ValueError('exit history evidence identity mismatch')
+    rows = doc['rows']
+    ranks = {r['code']:r for r in day['rows']}
+    if len(rows) != len(ranks) or {r['code'] for r in rows} != set(ranks):
+        raise ValueError('exit history universe mismatch')
+    for r in rows:
+        if any(r[col] != ranks[r['code']][col] for col in SETS.values() if col):
+            raise ValueError('exit history frozen rank mismatch')
+        state = r['final_status']
+        if state == 'SETTLED':
+            sell = r['exit_date']
+            date8(sell)
+            net = r['filled_net']
+            if (not day['U'] <= sell <= doc['as_of'] or type(net) not in (float,int) or
+                    not math.isfinite(net) or net != r['seat_net']):
+                raise ValueError('invalid exit history settlement')
+        elif state == 'NO_FILL':
+            if r['seat_net'] != 0 or r['filled_net'] is not None or day['T'] > doc['as_of']:
+                raise ValueError('invalid exit history cash seat')
+        elif r['filled_net'] is not None or r['seat_net'] is not None:
+            raise ValueError('unverified history return')
+        if day['T'] > doc['as_of'] and (r['entry_price'] is not None or r['t_minutes'] is not None):
+            raise ValueError('exit history entry evidence beyond cutoff')
+    dates = sorted({r['exit_date'] for r in rows if r['final_status'] == 'SETTLED' and r['profit_rank'] <= 10})
+    pool_dates = sorted({r['exit_date'] for r in rows if r['final_status'] == 'SETTLED'})
+    return dict(as_of=doc['as_of'], sha256=rev['sha256'], exit_dates=dates, pool_exit_dates=pool_dates,
+                t_complete=sum((r['t_minutes'] or {}).get('status') == 'COMPLETE' for r in rows),
+                t_checked=sum(r['t_minutes'] is not None for r in rows),
+                groups={name:history_group([r for r in rows if field is None or r[field] <= 10])
+                        for name,field in SETS.items()})
+
+
+def exit_history(directory, day, revisions, as_of, previous=None):
+    """Keep the last revision of each market cutoff. Reuse summaries of immutable revisions."""
+    by_date = {}
+    for rev in revisions:
+        date8(rev['as_of'])
+        if not day['D'] <= rev['as_of'] <= as_of:
+            raise ValueError('exit history cutoff mismatch')
+        by_date[rev['as_of']] = rev
+    cached = {s['sha256']:s for s in (previous or {}).get('snapshots', [])}
+    snapshots = []
+    for cutoff in sorted(by_date):
+        rev = by_date[cutoff]
+        sha = rev['sha256']
+        if len(sha) != 64 or any(c not in '0123456789abcdef' for c in sha) or rev['path'] != f"{day['D']}-{sha[:20]}.json":
+            raise ValueError('invalid exit history revision path')
+        item = cached.get(sha)
+        if item is None:
+            item = history_snapshot(ft.read(directory/rev['path']), rev, day)
+        snapshots.append(item)
+    if not snapshots:
+        raise ValueError('missing exit history revisions')
+    latest = snapshots[-1]
+    return dict(exit_dates=latest['exit_dates'], pool_exit_dates=latest['pool_exit_dates'], snapshots=snapshots)
+
+
 def signature(day,ex,main,arc,q,asof,limit):
     t,u=day['T'],day['U'];seen={}
     for r in day['rows']:
@@ -125,7 +202,8 @@ def refresh(data,main,arc,stamp):
         old=prev.get(d,{});deferred={c:old.get('roll',{}).get(c) for c,e in by.items() if e['status']=='DEFERRED'}
         sig=signature(day,ex,main,arc,q,asof,deferred)
         if old.get('signature')==sig:
-            days.append(dict(old,exit_clock=ex['exit_clock']));continue
+            history=exit_history(root,day,old['revisions'],asof,old.get('exit_history'))
+            days.append(dict(old,exit_clock=ex['exit_clock'],exit_history=history));continue
         rows=[observation(day,r,by[r['code']],q,main,arc,asof) for r in day['rows']]
         roll={r['code']:r['exit_date'] for r in rows if r['maturity_status']=='DEFERRED'}
         sig=signature(day,ex,main,arc,q,asof,roll)
@@ -135,7 +213,9 @@ def refresh(data,main,arc,stamp):
                  exit_clock=ex['exit_clock'],round_trip_cost=ex['round_trip_cost'],simulation_only=True,rows=rows)
         sha=ft.digest(doc);path=f'{d}-{sha[:20]}.json';ft.immutable(root/path,doc,save)
         rev=dict(path=path,sha256=sha,observed_at=doc['observed_at'],as_of=asof)
-        days.append(dict(D=d,T=day['T'],U=day['U'],signature=sig,roll=roll,exit_clock=ex['exit_clock'],revisions=[*old.get('revisions',[]),rev],
+        revisions=[*old.get('revisions',[]),rev]
+        history=exit_history(root,day,revisions,asof,old.get('exit_history'))
+        days.append(dict(D=d,T=day['T'],U=day['U'],signature=sig,roll=roll,exit_clock=ex['exit_clock'],revisions=revisions,exit_history=history,
                          origin=f['origin'],model=doc['model'],groups=groups(rows),
                          t_complete=sum((r['t_minutes'] or {}).get('status')=='COMPLETE' for r in rows)))
     save(idx,dict(schema=VERSION,as_of=asof,days=days))

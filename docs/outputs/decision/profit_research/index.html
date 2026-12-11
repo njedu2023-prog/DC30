@@ -2,8 +2,8 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light">
-<title>DC30 · 盈利模型研究台</title><link rel="stylesheet" href="research.css?v=official057"><script defer src="../../../cascade-common.js?v=official057"></script><script defer src="research.js?v=final-exit-20261212"></script>
-<script defer src="shadow.js?v=official057"></script>
+<title>DC30 · 盈利模型研究台</title><link rel="stylesheet" href="research.css?v=exit-history-20261212"><script defer src="../../../cascade-common.js?v=official057"></script><script defer src="research.js?v=exit-history-20261212"></script>
+<script defer src="shadow.js?v=exit-history-20261212"></script>
 </head>
 <body><a class="skip" href="#overview">跳到研究概览</a>
 <header><div class="frame mast"><div><div class="eyebrow">DC30 / RESEARCH LAB</div><h1>盈利模型研究台 <span>独立研究</span></h1><p>全首板双榜 · 逐日积累证据 · 人工评估模型升级</p></div><a class="home" href="../../../index.html#rankings">← 正式每日名单</a></div></header>
@@ -18,12 +18,16 @@
 <details class="precise"><summary>＋ 精确筛选</summary><div><label>起始 <input id="from" type="date"></label><label>截至 <input id="to" type="date"></label></div></details>
 <button id="exportJson" type="button" disabled>↓ 导出 JSON</button></div><p id="scopeNote" class="caption" role="status"></p></section>
 <div class="metrics" id="metrics" aria-label="所选区间概览"></div>
-<section class="panel" id="exitStudy" aria-labelledby="studyTitle"><div class="heading"><div><h2 id="studyTitle">盈利前十退出验证</h2><span class="tag">模拟 · 扣费后</span></div><label>D 名单 <select id="studyDay" aria-label="选择退出验证的 D 名单"></select></label></div>
+<section class="panel" id="exitStudy" aria-labelledby="studyTitle"><div class="heading"><div><h2 id="studyTitle">盈利前十退出验证</h2><span class="tag">模拟 · 扣费后</span></div><div class="actions"><label id="studyDayControl">D 名单 <select id="studyDay" aria-label="选择退出验证的 D 名单"></select></label>
+<button id="studyHistory" type="button" aria-pressed="false" aria-controls="studyPeriod studyResult">历史累计</button></div></div>
+<div id="studyPeriod" class="filterbar" hidden><label>起始日期（D 信号日）<select id="studyStart"></select></label><label>截至实际退出日期<select id="studyEnd"></select></label></div>
 <p class="caption" id="studyStatus" role="status">正在读取全池退出记录…</p><div id="studyResult"></div></section>
 <section id="shadow" class="panel" aria-labelledby="shadow-title">
 <div class="heading"><div><h2 id="shadow-title">盈利模型前瞻对照</h2><span class="tag">独立研究 · 全部正式日期</span></div>
-<div class="actions"><label id="shadow-date-control">D 名单 <select id="shadow-date" aria-label="模型对照日期"></select></label>
+<div class="actions shadow-controls"><label id="shadow-date-control">D 名单 <select id="shadow-date" aria-label="模型对照日期"></select></label>
+<label id="shadow-scope-control" hidden>记录范围 <select id="shadow-scope"><option value="forward">竞价前冻结</option><option value="replay">历史回放</option></select></label>
 <label>名次 <select id="shadow-size"><option value="10">前十</option><option value="3">前三</option><option value="1">第一名</option></select></label><button type="button" id="shadow-history" aria-pressed="false" aria-controls="shadow-daily-panel shadow-history-panel">历史累计</button></div></div>
+<p id="shadow-release" class="caption" hidden></p>
 <p id="shadow-state" class="caption" role="status">正在读取冻结排名…</p>
 <div id="shadow-daily-panel"><div id="shadow-results"></div>
 <details class="strip"><summary>输入覆盖与统计口径</summary><p id="shadow-coverage" class="caption"></p>
@@ -31,7 +35,7 @@
 <div class="linkBar"><a href="../../../data/exit-study/shadow-comparison.json">下载同日对照</a><a id="shadow-comparison-file" hidden>查看同日逐股对照</a><a id="shadow-file" hidden>查看逐股冻结记录</a><a href="../../../data/shadow-window-preview.json">查看 12 月 10 日指标复核</a></div>
 </div>
 <div id="shadow-history-panel" hidden>
-<div class="heading"><h3>各模型跨期累计</h3><label>记录范围 <select id="shadow-scope"><option value="forward">竞价前冻结</option><option value="replay">历史回放</option></select></label></div>
+<h3>各模型跨期累计</h3>
 <div id="shadow-totals" aria-live="polite"></div>
 <p class="caption">累计取所选名次在全部信号日的记录。模拟盈亏按每笔独立投入 10 万元折算；席位均值只计已核验席位，确认未买计零。相对全池只计两组席位结果均完整的日期，按日等权。</p>
 </div>
