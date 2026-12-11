@@ -1,7 +1,7 @@
 {
-  "signal_date": "20261210",
-  "reason": "No post-close cascade run at 20:15 CST. Morning scan 48450525830 skipped ranking. Verified the recovered 44-stock pool, exchange calendar and D/previous session input hashes.",
-  "archive_run_id": 48544612391,
-  "archive_commit": "6c219f3160cdaee5fc41c0913f0f2cb2d166d543",
+  "signal_date": "20261211",
+  "reason": "No post-close cascade run by 20:15 CST; the 12:39 scheduled scan (48714854787) skipped ranking. Recovered and validated the complete 38-stock pool, calendar, market input hashes and maturity evidence.",
+  "archive_run_id": 48780629897,
+  "archive_commit": "4f6702a36f7940acc7e0657d71017a0f63c820cd",
   "original_run_id": null
 }
