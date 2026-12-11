@@ -98,7 +98,7 @@ def design(raw, pr):
              math.log1p(n), pr[i], rp[i]] for i, row in enumerate(raw)]
 
 
-def _base_score(model, candidates, signal_date):
+def _base_score(model, candidates, signal_date, *, conditional_head=None):
     check(date(signal_date) >= model["effective_from"], "model wasn't fitted for this date")
     keys, rows, raw = set(), [], []
     for r in candidates:
@@ -113,10 +113,14 @@ def _base_score(model, candidates, signal_date):
         raw.append(v)
         rows.append(dict(code=c, name=r["name"]))
     pr = [hgb_probability(model["hgb"], r) for r in raw]
-    head = model["ridge"]
+    head = model["ridge"] if conditional_head is None else conditional_head
     for i, row in enumerate(design(raw, pr)):
-        val = head["intercept"] + sum(b * ((v-m) / sd) for v, m, sd, b in
-                                      zip(row, head["means"], head["scales"], head["coefficients"], strict=True))
+        terms = zip(row, head["means"], head["scales"], head["coefficients"], strict=True)
+        # The two frozen scorers differ slightly in floating-point operation order.
+        if conditional_head is None:
+            val = head["intercept"] + sum(b * ((v-m) / sd) for v, m, sd, b in terms)
+        else:
+            val = head["intercept"] + sum(b * (v-m) / sd for v, m, sd, b in terms)
         check(math.isfinite(val) and math.isfinite(pr[i]), "non-finite score")
         rows[i].update(profit_score=val, promotion_probability=pr[i])
     for col, rank in (("promotion_probability", "promotion_rank"), ("profit_score", "profit_rank")):
@@ -130,6 +134,24 @@ def _base_score(model, candidates, signal_date):
 R4_START = "20261207"
 R4_SHA256 = "bb51ff7386182853794df7c4d137470d2fa6f38aa5307772655f727d4d589e30"
 R4_INPUTS = ("opens", "first", "seal_ratio", "turnover", "amount_ratio5", "bias5", "bias20", "d_gap")
+
+
+ORIGINAL_057_START = "20261214"
+ORIGINAL_057_ID = "+0.57/20261211"
+ORIGINAL_057_SHA256 = "ecec47d4b54911164c4d34dc092f251b14cb742396330c2b59ad23a78a754419"
+
+
+def original_057_release(model):
+    body = (ROOT / "artifacts/original-057.json").read_bytes()
+    check(hashlib.sha256(body).hexdigest() == ORIGINAL_057_SHA256, "original 057 artifact digest mismatch")
+    release = json.loads(body)
+    check(release["name"] == ORIGINAL_057_ID and release["schema"] == "dc30.local.conditional-net.v1"
+          and release["source"]["repo"] == SOURCE and release["reference_sha256"] == model.get("_artifact_sha256")
+          and release["hgb"] == model["hgb"] and release["raw_features"] == list(FEATURES)
+          and release["ridge"]["features"] == RIDGE_FEATURES
+          and release["clock"] == "13:01" and date(release["training_last_possible_label"]) < ORIGINAL_057_START,
+          "original 057 reference model or features mismatch")
+    return release
 
 
 def rank4_release(model):
@@ -146,7 +168,9 @@ def rank4_release(model):
 
 
 def version_for_day(model, signal_date):
-    return rank4_release(model)["version"] if date(signal_date) >= R4_START else model["model_id"]
+    if date(signal_date) >= ORIGINAL_057_START:
+        return original_057_release(model)["name"]
+    return rank4_release(model)["version"] if signal_date >= R4_START else model["model_id"]
 
 
 def score(model, candidates, signal_date):
@@ -171,4 +195,18 @@ def score(model, candidates, signal_date):
     rows.sort(key=lambda r: (-r["profit_score"], r["code"]))
     for i, r in enumerate(rows, 1):
         r["profit_rank"] = i
+    if signal_date >= ORIGINAL_057_START:
+        prior = {r["code"]: r for r in rows}
+        rows = score_original_057(model, candidates, signal_date)
+        for row in rows:
+            old = prior[row["code"]]
+            row.update(base_profit_score=old["base_profit_score"], base_profit_rank=old["base_profit_rank"],
+                       rank4_profit_score=old["profit_score"], rank4_profit_rank=old["profit_rank"],
+                       rank4_score_adjustment=old["rank4_score_adjustment"])
     return rows
+
+
+def score_original_057(model, candidates, signal_date):
+    """Run the original frozen scorer on D's full pool, independently of the official release calendar."""
+    head = original_057_release(model)["ridge"]
+    return _base_score(model, candidates, signal_date, conditional_head=head)

@@ -31,6 +31,12 @@ async function read(file) {
   const data=await res.json();return {data,base};
 }
 
+const original057="+0.57/20261211";
+const rank4="dc30-firstboard-rank4-residual-1301-v2-20261207";
+const baseModel="dc30-firstboard-hgb-platt-ridge-1301-v1-20261201";
+function modelName(version){
+  return version===original057?"原版 057":version===rank4?"盈4修正版":version===baseModel?"基础双榜":version||"版本待核验";
+}
 function markDualTopTen(host,profit,promotion){
   if([profit,promotion].every(n=>Number.isInteger(n)&&n>=1&&n<=10)){
     const badge=el("span","🔥");
@@ -40,5 +46,5 @@ function markDualTopTen(host,profit,promotion){
   }
   return host;
 }
-return {$,el,set,visible,datere,date,num,fixed,pct,direction,cell,msg,opts,order,read,markDualTopTen};
+return {$,el,set,visible,datere,date,num,fixed,pct,direction,cell,msg,opts,order,read,markDualTopTen,modelName,original057,rank4,baseModel};
 })());

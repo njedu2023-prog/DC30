@@ -85,7 +85,93 @@ async function launch() {
       await page.locator('#resetFilters').click();assert.equal((await download(page)).evidence.length,13);
       await compact(page);assert.deepEqual(errors,[]);await page.close();console.log('PASS evidence scope, ranking order, per-stock/status/rank/month/date filters, JSON download at '+width+'px');
     }
+    // A refresh may add a new frozen date while a historical D and top-three slice are open.
+    const comp=await browser.newPage();
+    const compData=JSON.parse(fs.readFileSync(path.join(docs,'data/exit-study/shadow-comparison.json')));
+    const originalDay=compData.days.find(d=>d.D==='20261211');
+    assert.equal(originalDay.origins.original057,'replay');
+    compData.days=[...compData.days.filter(d=>d.D<='20261211')];
+    const dates=comp.locator('#shadow-date'), size=comp.locator('#shadow-size'), panel=comp.locator('#shadow-results');
+    await comp.route('**/exit-study/shadow-comparison.json*',r=>r.fulfill({json:compData}));
+    await comp.goto(url);
+    await panel.getByRole('cell',{name:'原版 057 · 历史回放',exact:true}).waitFor();
+    assert.equal(await dates.inputValue(),originalDay.D);
+    const totalRow=comp.locator('#shadow-totals table').first().getByRole('row').filter({has:comp.getByRole('cell',{name:'原版 057',exact:true})});
+    const historyMode=comp.getByRole('button',{name:'历史累计',exact:true});
+    assert.equal(await comp.locator('#shadow-history-panel').isVisible(),false);
+    await historyMode.click();
+    assert.equal(await historyMode.getAttribute('aria-pressed'),'true');
+    assert.equal(await panel.isVisible(),false);
+    assert.equal(await dates.isVisible(),false);
+    await comp.locator('#shadow-scope').selectOption('replay');
+    const archived057=compData.cumulative.replay['10'].original057;
+    assert.ok(archived057.closed>0);
+    assert.match(await totalRow.innerText(),new RegExp(archived057.closed+" / "+archived057.n));
+    assert.ok((await totalRow.innerText()).includes((archived057.win_rate*100).toFixed(2)+'%'));
+    await comp.locator('#shadow-scope').selectOption('forward');
+    assert.ok((await totalRow.innerText()).includes(compData.cumulative.forward['10'].original057.days?'席':'暂无记录'));
+
+    await historyMode.click();
+    assert.equal(await panel.isVisible(),true);
+    assert.equal(await panel.locator('table').first().locator('tbody tr').count(),4);
+    await dates.selectOption('20261208');await size.selectOption('3');
+    await historyMode.click();
+    await comp.locator('#shadow-scope').selectOption('replay');
+    const nextD='20261214';
+    compData.days.push({...originalDay,D:nextD,comparison_path:'exit-study/comparisons/'+nextD+'.json',
+      origins:{...originalDay.origins,rank4:'prospective',original057:'official'}});
+    compData.as_of=nextD;
+    await comp.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
+    await dates.locator('option[value="'+nextD+'"]').waitFor({state:'attached'});
+    assert.equal(await dates.inputValue(),'20261208');assert.equal(await size.inputValue(),'3');
+    assert.equal(await historyMode.getAttribute('aria-pressed'),'true');
+    assert.equal(await comp.locator('#shadow-scope').inputValue(),'replay');
+    await historyMode.click();
+    assert.equal(await dates.inputValue(),'20261208');
+
+    await dates.selectOption(nextD);await size.selectOption('10');
+    await panel.getByRole('cell',{name:'原版 057 · 正式榜',exact:true}).waitFor();
+    assert.match(await comp.locator('#shadow-comparison-file').getAttribute('href'),/20261214\.json$/);
+    await comp.close();
     const incomplete=await browser.newPage();await incomplete.route('**/'+rootData,r=>r.fulfill({json:sample}));await incomplete.route('**/'+archivePath,r=>r.fulfill({json:{...archive,days:[]}}));await incomplete.goto(url);await incomplete.locator('#rankBody tr').first().waitFor();assert.match(await incomplete.locator('#loadState').innerText(),/202611/);assert.equal((await download(incomplete)).evidence.length,12);await incomplete.close();
+    if(base.as_of==='20261211'){
+      const refreshing=await browser.newPage(),earlier=structuredClone(base);
+      const held=earlier.days.find(d=>d.D==='20261207').rows.find(r=>r.code==='000062.SZ');
+      Object.assign(held,{status:'DEFERRED',net_return:null});
+      const final=earlier.final_coverage['20261207'];final.settled--;final.unknown_profit++;
+      let report=earlier;
+      await refreshing.route('**/'+rootData+'*',route=>route.fulfill({json:report}));
+      await refreshing.goto(url);
+      await refreshing.locator('#progress strong').first().getByText('1',{exact:true}).waitFor();
+      const gap=refreshing.locator('#sortingValue'),quality=refreshing.locator('#quality');
+      await gap.getByText('1 天',{exact:true}).waitFor();
+      await refreshing.locator('#version').selectOption('');
+      await refreshing.locator('#evidenceDay').selectOption('20261207');
+      await refreshing.locator('#query').fill('深圳华强');
+      await refreshing.locator('#studyDay').selectOption('20261208');
+      await refreshing.getByRole('button',{name:'历史累计',exact:true}).click();
+      await refreshing.locator('#shadow-size').selectOption('3');
+      await refreshing.locator('#shadow-scope').selectOption('replay');
+      report=base;await refreshing.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
+      await gap.getByText('2 天',{exact:true}).waitFor();await refreshing.locator('#progress strong').first().getByText('2',{exact:true}).waitFor();
+      assert.match(await gap.innerText(),/2026-12-07、2026-12-08/);
+      for(const v of ['-2.80%','-0.23%','-2.57%'])assert.ok((await gap.innerText()).includes(v));
+      await gap.getByText('逐日纳入与等待原因').click();
+      assert.match(await gap.innerText(),/2026-12-09 · 到期受限 1 只/);
+      assert.match(await gap.innerText(),/2026-12-10 · 等待退出日 2026-12-14/);
+      for(const [lbl,n] of [['等待退出日',81],['到期受限待退出',1],['确认未成交',7]])await quality.getByText(lbl+' '+n,{exact:true}).waitFor();
+      assert.match(await quality.innerText(),/扣费成交已结算\s+149/);
+      assert.match(await quality.innerText(),/T 竞价有行情\s+200/);
+      assert.equal(await refreshing.locator('#version').inputValue(),'');
+      assert.equal(await refreshing.locator('#evidenceDay').inputValue(),'20261207');
+      assert.equal(await refreshing.locator('#studyDay').inputValue(),'20261208');
+      assert.equal(await refreshing.locator('#shadow-history').getAttribute('aria-pressed'),'true');
+      assert.equal(await refreshing.locator('#shadow-scope').inputValue(),'replay');assert.equal(await refreshing.locator('#shadow-size').inputValue(),'3');
+      const evidence=refreshing.locator('#evidenceBody .eDetail');await evidence.locator('summary').click();
+      assert.match(await evidence.innerText(),/实际模拟退出　2026-12-10/);
+      assert.equal((await refreshing.request.get(await evidence.getByText('最终退出证据').getAttribute('href'))).status(),200);
+      await refreshing.close();console.log('PASS final deferred exit refresh, mature days, daily exclusions, user filters');
+    }
     const live=await browser.newPage();await live.goto(url);await live.locator('#rankBody tr').first().waitFor();
     await live.locator('#studyDay option[value="20261208"]').waitFor({state:'attached'});
     await live.locator('#studyDay').selectOption('20261208');
@@ -112,7 +198,7 @@ async function launch() {
       assert.equal((await live.request.get(href)).status(),200);
     }
     const total=(field)=>coverage.days.reduce((n,d)=>n+d[field],0);
-    const mature=coverage.days.filter(d=>d.n&&d.feature_rows===d.n&&d.promoted_known===d.n&&d.unknown_profit===0).length;
+    const mature=coverage.days.filter(d=>d.n&&d.feature_rows===d.n&&d.promoted_known===d.n&&base.final_coverage[d.D]?.unknown_profit===0).length;
     assert.deepEqual(await live.locator('#progress strong').allTextContents(),[mature,mature,mature].map(String));
     const d=allDays.filter(d=>d.status==='READY').sort((a,b)=>b.D.localeCompare(a.D))[0];
     if(d?.rows?.length&&coverage.days.some(k=>k.D===d.D&&k.feature_path)){

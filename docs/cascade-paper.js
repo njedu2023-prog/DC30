@@ -87,7 +87,7 @@ function detailsCell(row,t){
  const c=cell(row);c.className="factsCell";const panel=el("details");panel.className="tradeFacts";
  const sum=el("summary","交易明细");sum.setAttribute("aria-label","查看"+(t.name||t.code||"该笔")+"交易明细");panel.append(sum);
  const list=el("dl");
- for(const [key,val] of [["竞价买入日",date(t.T)],["计划退出",date(t.U)+" "+(t.planned_exit_clock||"")],["数量（股）",num(t.qty)?String(t.qty):"—"],["买入价",num(t.buy_price)?fixed(t.buy_price):"—"],["实际模拟卖出",[t.sell_date?date(t.sell_date):"—",t.sell_time].filter(Boolean).join(" ")],["卖出价",num(t.sell_price)?fixed(t.sell_price):"—"]])list.append(el("dt",key),el("dd",val));
+ for(const [key,val] of [["盈利模型",window.DC30View.modelName(t.freeze?.model_version)],["竞价买入日",date(t.T)],["计划退出",date(t.U)+" "+(t.planned_exit_clock||"")],["数量（股）",num(t.qty)?String(t.qty):"—"],["买入价",num(t.buy_price)?fixed(t.buy_price):"—"],["实际模拟卖出",[t.sell_date?date(t.sell_date):"—",t.sell_time].filter(Boolean).join(" ")],["卖出价",num(t.sell_price)?fixed(t.sell_price):"—"]])list.append(el("dt",key),el("dd",val));
  panel.append(list);
  if(/^\d{8}$/.test(t.D)){const a=el("a","查看当日双榜 ↗");a.href="./index.html?d="+t.D+"#rankings";panel.append(a);}
  c.append(panel);

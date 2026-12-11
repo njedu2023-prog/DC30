@@ -72,6 +72,8 @@ def build(data, cutoff, *, start='20261207', end=None, evaluation_start=None, re
         lineage.append(dict(D=day,feature=d['feature_path'],feature_sha256=ft.digest(f),label=rev,
                             origin=f['origin'],frozen_at=f['frozen_at'],recorded_at=f['recorded_at'],
                             model_version=f['model_version'],model_sha256=f['model_sha256'],upstream_sha=f['upstream_sha']))
+        if 'base_model_sha256' in f:
+            lineage[-1].update(base_model_sha256=f['base_model_sha256'], rank4_sha256=f['rank4_sha256'])
         paths={}
         if exit_study:
             rs=[v for v in study.get(day,{}).get('revisions',[]) if stamp(v['observed_at'])<=cutoff and v['as_of']<=last]

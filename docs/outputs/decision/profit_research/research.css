@@ -10,3 +10,5 @@
 #exitStudy label{white-space:nowrap}#exitStudy details{margin-top:10px}#exitStudy summary{cursor:pointer}
 @media(max-width:800px){.exitCards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:480px){#exitStudy>.heading{flex-wrap:wrap}.exitCards>div{padding:8px}.exitCards strong{font-size:20px}}
+
+#shadow .actions{flex-wrap:wrap}

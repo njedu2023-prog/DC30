@@ -145,3 +145,11 @@ if __name__=='__main__':
     a=p.parse_args();refresh(a.data,Source(a.upstream),Source(a.archive),dt.datetime.now(BJ))
     from .shadow_review import refresh as review
     review(a.data)
+    from .model import load_model
+    from .profit_research import refresh_research
+    dates=ft.read(a.data/'history.json')['dates']
+    stamp=ft.read(a.data/'forward-training/index.json')['as_of']
+    verification=ft.read(a.data/'promotion.json')
+    if verification['as_of']!=stamp:raise ValueError('research evidence cutoff mismatch')
+    refresh_research([ft.read(a.data/'days'/(d+'.json')) for d in dates],load_model(),stamp,
+                     a.data,save=save,promotion=verification)

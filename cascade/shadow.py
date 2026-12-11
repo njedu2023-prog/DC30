@@ -14,7 +14,8 @@ def calculate(day, feature, main, archive, model):
     d = day['D']
     if not (day['forward'] and day['status'] in ('READY', 'EMPTY')
             and feature['origin'] == 'at_freeze' and feature['frozen_list_sha256'] == ft.digest(day)
-            and feature['model_sha256'] == model['_artifact_sha256']
+            and feature['model_sha256'] == (m.ORIGINAL_057_SHA256 if d >= m.ORIGINAL_057_START else model['_artifact_sha256'])
+            and (d < m.ORIGINAL_057_START or feature.get('base_model_sha256') == model['_artifact_sha256'])
             and feature['upstream_repository'] == s.REPO and feature['upstream_sha'] == main.head
             and feature['archive_sha'] == day['archive_sha']):
         raise ValueError('unmatched frozen inputs')
@@ -57,12 +58,15 @@ def calculate(day, feature, main, archive, model):
         rows.append(dict(code=c,name=r['name'],base_rank=o['base_profit_rank'],base_score=o['base_profit_score'],
                          official_rank=o['profit_rank'],official_score=o['profit_score'],
                          shadow_rank=r['profit_rank'],shadow_score=r['profit_score'],**audit[c]))
-    return dict(schema='dc30.shadow-freeze.v1',D=d,T=day['T'],U=day['U'],version=VERSION,
+    snapshot = dict(schema='dc30.shadow-freeze.v1',D=d,T=day['T'],U=day['U'],version=VERSION,
                 official_version=day['model_version'],base_version=model['model_id'],model_sha256=model['_artifact_sha256'],
                 source=s.REPO,source_sha=main.head,calendar_sha=archive.head,calendar_blob=archive.index[key],
                 daily_blobs=blobs,frozen_list_sha256=ft.digest(day),feature_sha256=ft.digest(feature),
                 original_coverage={k:sum(r['inputs'][k] is not None for r in feature['rows']) for k in FIELDS},
                 coverage={k:sum(r['inputs'][k] is not None for r in rows) for k in FIELDS},rows=rows)
+    if d >= m.ORIGINAL_057_START:
+        snapshot['official_model_sha256'] = feature['model_sha256']
+    return snapshot
 
 
 def freeze(day, feature, main, archive, model, root, save, clock):

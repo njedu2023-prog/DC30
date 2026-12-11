@@ -3,7 +3,7 @@ import datetime as dt,json,os,re,subprocess
 from pathlib import Path
 from .source import BJ
 ROOT='njedu2023-prog/DC30'; API='/repos/'+ROOT
-ALLOWED=re.compile(r'docs/data/(shadow-ranks/[0-9]{8}|exit-study/(?:index|shadow-comparison|[0-9]{8}-[0-9a-f]{20})|latest|history|feature-vintages|model-profile|ledger|promotion|profit-research|profit-research/[0-9]{6}|forward-training/(?:index|(?:features|windows)/[0-9]{8}|labels/[0-9]{8}-[0-9a-f]{20})|(?:days|exits|industries|t-close)/[0-9]{8})\.json\Z')
+ALLOWED=re.compile(r'docs/data/(shadow-ranks/[0-9]{8}|exit-study/(?:index|shadow-comparison|comparisons/[0-9]{8}|[0-9]{8}-[0-9a-f]{20})|latest|history|feature-vintages|model-profile|ledger|promotion|profit-research|profit-research/[0-9]{6}|forward-training/(?:index|(?:features|windows)/[0-9]{8}|labels/[0-9]{8}-[0-9a-f]{20})|(?:days|exits|industries|t-close)/[0-9]{8})\.json\Z')
 def gh(method,path,body=None):
     args=['gh','api','--method',method,API+path]
     if body is not None:args+=['--input','-']
@@ -23,7 +23,8 @@ def timely(names):
 def publish(*, study_only=False):
     if(os.environ.get('GITHUB_REPOSITORY'),os.environ.get('GITHUB_REF'))!=(ROOT,'refs/heads/main'):raise ValueError('Wrong repository/branch')
     initial=subprocess.check_output(['git','rev-parse','HEAD']).decode().strip(); ps=paths()
-    if study_only and any(not p.startswith("docs/data/exit-study/") for p in ps):raise ValueError("Unexpected non-research change")
+    if study_only and any(not re.fullmatch(r"docs/data/(?:exit-study/.+|model-profile|profit-research(?:/[0-9]{6})?)\.json", p)
+                          for p in ps):raise ValueError("Unexpected non-research change")
     if not ps:return None
     timely(ps)
     ref=gh('GET','/git/ref/heads/main')['object']['sha']

@@ -50,6 +50,8 @@ def freeze(day, candidates, context, model, captured_at, origin, out, save):
              rank4_sha256=m.R4_SHA256 if day['D']>=m.R4_START else None,
              upstream_repository=s.REPO,upstream_sha=day['upstream_sha'],archive_sha=day['archive_sha'],
              frozen_list_sha256=digest(day),pool_sha256=day['source_pool_digest'],context=context,rows=rows)
+    if day['D'] >= m.ORIGINAL_057_START:
+        obj.update(base_model_sha256=model['_artifact_sha256'], model_sha256=m.ORIGINAL_057_SHA256)
     immutable(Path(out)/'forward-training/features'/(day['D']+'.json'),obj,save)
 
 

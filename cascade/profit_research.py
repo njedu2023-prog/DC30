@@ -5,17 +5,19 @@ import math
 from itertools import groupby
 from pathlib import Path
 
+from .forward_training import digest
 from .model_metrics import ModelMetrics
 from .exits import SCHEMA as EXIT_SCHEMA, scheduled_clock
 from src.dc30.exit_policy import CURRENT_EXIT_CLOCK
 from .ledger import CODE, date8
-from .model import SOURCE, rank4_release, R4_SHA256
+from .model import (SOURCE, R4_SHA256, ORIGINAL_057_ID, ORIGINAL_057_SHA256, ORIGINAL_057_START,
+                    original_057_release, rank4_release)
 
 SCHEMA = 'dc30.profit-research.v1'
 MONTH_SCHEMA = 'dc30.profit-research.month.v1'
 OUTCOME = {'SETTLED', 'PENDING', 'NO_FILL', 'ENTRY_UNKNOWN', 'EXIT_UNKNOWN', 'DEFERRED', 'CALENDAR_PENDING'}
 RANK_COLS = ('code', 'name', 'profit_rank', 'promotion_rank', 'profit_score', 'promotion_probability')
-EXIT_COLS = ('status', 'net_return', 'reason', 'buy_price', 'sell_price', 'sell_time', 'bar_end')
+EXIT_COLS = ('status', 'net_return', 'reason', 'buy_price', 'sell_price', 'sell_time', 'bar_end', 'sell_date')
 
 
 def check(condition, msg):
@@ -31,19 +33,38 @@ def model_card(model, signal_date=None):
     h, ridge, tr = model['hgb'], model['ridge'], model['training']
     fold = next(f for f in tr['promotion_folds'] if f['asof'] == model['effective_from'])
     r4 = rank4_release(model)
-    return dict(official_profit_release=dict(id=r4['version'], effective_from=r4['effective_from'],
+    previous = dict(id=r4['version'], effective_from=r4['effective_from'],
                     inputs=r4['fit']['features'][:8], weight=r4['mix'], training_rows=r4['fit']['n'],
                     training_end=r4['fit']['learned_through'], training_origin=r4['training_origin'],
-                    sha256=R4_SHA256), base_id=model['model_id'],
-                id=r4['version'] if signal_date and signal_date>=r4['effective_from'] else model['model_id'], features=list(ridge['features']), promotion_features=list(model['features']),
-                training_end=tr['ridge_max_label'], profit_training_rows=tr['ridge_labels'],
-                verified_sells=tr['ridge_closed'], verified_no_fills=tr['ridge_cash'],
-                profit_training_days=tr['ridge_dates'], effective_from=model['effective_from'],
-                exit_clock=model['exit_clock'], scheduled_exit_clock=CURRENT_EXIT_CLOCK, round_trip_cost=model['round_trip_cost'],
+                    sha256=R4_SHA256)
+    frozen = original_057_release(model)
+    conditional = dict(id=ORIGINAL_057_ID, name=frozen['name'], effective_from=ORIGINAL_057_START,
+                       artifact_path='cascade/artifacts/original-057.json', sha256=ORIGINAL_057_SHA256,
+                       training_rows=frozen['train_closed'], training_days=frozen['train_signal_days'],
+                       training_end=frozen['training_last_possible_label'], fit_exit_clock=frozen['clock'],
+                       target='filled_net_return')
+    use_057 = bool(signal_date and signal_date >= ORIGINAL_057_START)
+    version = previous['id'] if signal_date and signal_date >= previous['effective_from'] else model['model_id']
+    card = dict(official_profit_release=conditional if use_057 else previous, original_057_release=conditional,
+                rank4_release=previous, base_id=model['model_id'], base_effective_from=model['effective_from'],
+                base_artifact_sha256=model['_artifact_sha256'], id=version, features=list(ridge['features']),
+                promotion_features=list(model['features']), training_end=tr['ridge_max_label'],
+                profit_training_rows=tr['ridge_labels'], verified_sells=tr['ridge_closed'],
+                verified_no_fills=tr['ridge_cash'], profit_training_days=tr['ridge_dates'],
+                effective_from=model['effective_from'], exit_clock=model['exit_clock'],
+                scheduled_exit_clock=CURRENT_EXIT_CLOCK, round_trip_cost=model['round_trip_cost'],
                 promotion_fit_rows=fold['train_n'], promotion_calibration_rows=fold['calibration_n'],
                 promotion_trees=len(h['trees']), ridge_alpha=ridge['alpha'], source_repo=model['source']['repo'],
-                source_sha=model['source']['commit'],
-                artifact_sha256=(Path(__file__).parent/'artifacts/frozen-model.sha256').read_text().strip())
+                source_sha=model['source']['commit'], artifact_sha256=model['_artifact_sha256'])
+    if use_057:
+        card.update(id=conditional['id'], features=list(frozen['ridge']['features']),
+                    effective_from=conditional['effective_from'], training_end=conditional['training_end'],
+                    profit_training_rows=conditional['training_rows'], profit_training_days=conditional['training_days'],
+                    verified_sells=conditional['training_rows'], verified_no_fills=0,
+                    exit_clock=conditional['fit_exit_clock'], ridge_alpha=frozen['ridge']['alpha'],
+                    source_repo=frozen['source']['repo'], source_sha=frozen['source']['commit'],
+                    artifact_sha256=conditional['sha256'])
+    return card
 
 
 def merge_day(day, evidence, as_of):
@@ -95,6 +116,51 @@ def merge_day(day, evidence, as_of):
     return out
 
 
+def apply_final_exits(merged, day, evidence, study, directory, as_of):
+    """A verified later exit supersedes only the maturity-day deferral on the research view."""
+    deferred = [r for r in merged['rows'] if r['status'] == 'DEFERRED']
+    if not deferred or not study or not day['forward']:
+        return
+    rev = next((r for r in reversed(study['revisions']) if r['as_of'] <= as_of), None)
+    if rev is None:
+        return
+    expected = day['D']+'-'+rev['sha256'][:20]+'.json'
+    check(rev['path'] == expected and len(rev['sha256']) == 64 and
+          all(c in '0123456789abcdef' for c in rev['sha256']), 'invalid final exit study path')
+    doc = json.loads((directory/expected).read_bytes())
+    check(digest(doc) == rev['sha256'] and doc['as_of'] == rev['as_of'] and
+          doc['observed_at'] == rev['observed_at'] and doc['schema'] == 'dc30.profit-exit-study.v1' and
+          doc['upstream'] == SOURCE and doc['simulation_only'] is True and doc['frozen_hash'] == digest(day) and
+          (doc['D'],doc['T'],doc['U'],doc['model']) == (day['D'],day['T'],day['U'],day['model_version']),
+          'final exit study identity mismatch')
+    if doc['maturity_report_sha256'] != digest(evidence):
+        # Daily may update the maturity evidence before the separate exit study catches up.
+        return
+    check(doc['round_trip_cost'] == evidence['round_trip_cost'] and
+          doc.get('exit_clock', study['exit_clock']) == merged['exit_clock'], 'final exit contract mismatch')
+    post = {r['code']:r for r in doc['rows']}
+    check(set(post) == {r['code'] for r in merged['rows']} and len(post) == len(doc['rows']),
+          'incomplete final exit universe')
+    merged.update(final_exit_path='exit-study/'+expected, final_exit_as_of=doc['as_of'])
+    for row in deferred:
+        r = post[row['code']]
+        status = r['final_status']
+        check(r['maturity_status'] == row['status'] and r['maturity_net'] is None and
+              status in ('DEFERRED','SETTLED','EXIT_UNKNOWN'), 'invalid deferred outcome transition')
+        row.update(maturity_status=row['status'], maturity_net_return=row['net_return'], maturity_reason=row['reason'])
+        if status == 'SETTLED':
+            sell = r['exit_date']
+            check(number(r['filled_net']) and number(r['exit_price']) and r['exit_price'] > 0 and
+                  r['seat_net'] == r['filled_net'] and r['entry_price'] == row['buy_price'] and
+                  isinstance(sell,str) and day['U'] < sell <= doc['as_of'] and r['exit_time'] and
+                  r.get('roll_evidence',{}).get(sell), 'missing verified later exit')
+            row.update(status=status, net_return=r['filled_net'], sell_price=r['exit_price'],
+                       sell_date=sell, sell_time=r['exit_time'], reason=r['reason'], bar_end=None)
+        else:
+            check(r['filled_net'] is None and r['seat_net'] is None, 'unknown final return must be empty')
+            row.update(status=status, reason=r['reason'])
+
+
 def refresh_research(days, model, as_of, out, *, save, promotion=None):
     """Keep the latest month inline. Older months are separate immutable-sized files."""
     date8(as_of)
@@ -103,13 +169,24 @@ def refresh_research(days, model, as_of, out, *, save, promotion=None):
     check(len({d['D'] for d in days}) == len(days), 'duplicate ranking day')
     latest_month = days[-1]['D'][:6] if days else None
     index = dict(schema=SCHEMA, as_of=as_of, simulation_only=True, model=model_card(model, days[-1]["D"] if days else None), days=[], archives=[])
+    study_dir = out/'exit-study'
+    study_idx = study_dir/'index.json'
+    studies = {d['D']:d for d in json.loads(study_idx.read_bytes())['days']} if study_idx.is_file() else {}
+    index['final_coverage'] = {}
     metrics = ModelMetrics(promotion) if promotion is not None else None
     for month, group in groupby(days, lambda d:d['D'][:6]):
         chunk=[]
         for d in group:
             f=out/'exits'/(d['D']+'.json')
             e=json.loads(f.read_bytes()) if d['status']!='DATA_PENDING' else None
-            chunk.append(merge_day(d,e,as_of))
+            merged = merge_day(d,e,as_of)
+            apply_final_exits(merged,d,e,studies.get(d['D']),study_dir,as_of)
+            chunk.append(merged)
+            if d['forward'] and d['status'] in ('READY','EMPTY'):
+                states = [r['status'] for r in merged['rows']]
+                settled, cash = states.count('SETTLED'), states.count('NO_FILL')
+                index['final_coverage'][d['D']] = dict(n=len(states),settled=settled,no_fill=cash,
+                                                       unknown_profit=len(states)-settled-cash)
             if metrics is not None:
                 metrics.add(chunk[-1])
         if month==latest_month:

@@ -47,6 +47,72 @@ class Research(unittest.TestCase):
         self.assertEqual(card['verified_sells']+card['verified_no_fills'],card['profit_training_rows'])
         self.assertEqual(len(card['artifact_sha256']),64)
 
+    def test_release_card_follows_signal_day(self):
+        bundle = model.load_model()
+        historical = r.model_card(bundle,'20261211')
+        active = r.model_card(bundle,'20261214')
+        self.assertEqual(historical['official_profit_release'], active['rank4_release'])
+        self.assertEqual(historical['id'], active['rank4_release']['id'])
+        self.assertEqual(historical['original_057_release'], active['official_profit_release'])
+        self.assertEqual(active['id'], '+0.57/20261211')
+        self.assertEqual(active['artifact_sha256'], model.ORIGINAL_057_SHA256)
+        self.assertEqual(active['base_artifact_sha256'], historical['artifact_sha256'])
+        self.assertEqual((active['profit_training_rows'],active['profit_training_days'],
+                          active['verified_sells'],active['verified_no_fills']),(243,61,243,0))
+        self.assertEqual((active['training_end'], active['exit_clock'], active['scheduled_exit_clock']),
+                         ('20261130','13:01','10:19'))
+        for field in ('promotion_fit_rows','promotion_calibration_rows','promotion_features','promotion_trees'):
+            self.assertEqual(active[field],historical[field])
+
+    def test_rolled_exit_reaches_historical_month_and_coverage_after_verification(self):
+        from cascade.forward_training import digest
+        original,maturity=fixtures()
+        dt=original['D']
+        original.update(U=maturity['U'], status='READY',forward=True)
+        maturity.update(ranking_status='READY', round_trip_cost=.0045)
+        deferred=next(x for x in maturity['rows'] if x['code']=='600001.SH')
+        deferred.update(status='DEFERRED', net_return=None, reason='NO_SELLABLE_MINUTE',
+                        sell_date=None,sell_time=None,sell_price=None,bar_end=None)
+        source=dict(code='600001.SH',entry_price=10,exit_price=10.32,exit_date='20261204',
+                    exit_time='09:30:00',filled_net=.0275,seat_net=.0275,final_status='SETTLED',
+                    maturity_status='DEFERRED',maturity_net=None,reason='VERIFIED_MINUTE_PROXY',
+                    roll_evidence={'20261204':{'minute.csv':'a'*40}})
+        read=lambda p:json.loads(p.read_bytes())
+        rev=dict(as_of='20261205',observed_at='2026-12-05T20:00:00+08:00')
+        entry=dict(D=dt,exit_clock='13:01')
+        study=dict(schema='dc30.profit-exit-study.v1',D=dt,T=original['T'],U=original['U'],
+                   model=original['model_version'],upstream=model.SOURCE,simulation_only=True,
+                   frozen_hash=digest(original),maturity_report_sha256=digest(maturity),round_trip_cost=.0045,
+                   rows=[source,dict(code='600002.SH')],**rev)
+        pending=dict(original,D='20270104',T=None,U=None,rows=[],status='DATA_PENDING',forward=False)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            out=Path(tmp)
+            daily.save(out/'exits'/f'{dt}.json',maturity)
+            def refresh(evidence):
+                sig=digest(evidence)
+                path=dt+'-'+sig[:20]+'.json'
+                daily.save(out/'exit-study'/path,evidence)
+                v=dict(rev,path=path,sha256=sig)
+                daily.save(out/'exit-study/index.json',dict(days=[dict(entry,revisions=[v])]))
+                r.refresh_research([original,pending],model.load_model(),'20270104',out,save=daily.save)
+                idx=read(out/'profit-research.json')
+                arc=idx['archives'][0]
+                obj=read(out/arc['path'])['days'][0]
+                self.assertEqual(arc['sha256'],hashlib.sha256((out/arc['path']).read_bytes()).hexdigest())
+                return next(x for x in obj['rows'] if x['code']=='600001.SH'), idx['final_coverage'][dt]
+            row,counts=refresh(study)
+            self.assertEqual((row['maturity_status'],row['status'],row['sell_date']),('DEFERRED','SETTLED','20261204'))
+            self.assertEqual(row['net_return'],source['filled_net'])
+            self.assertEqual(counts,dict(n=2,settled=1,no_fill=1,unknown_profit=0))
+            row,counts=refresh(dict(study,maturity_report_sha256='f'*64))
+            self.assertEqual(row['status'],'DEFERRED')
+            self.assertIsNone(row['net_return'])
+            self.assertEqual(counts['unknown_profit'],1)
+            corrupt=copy.deepcopy(study)
+            next(x for x in corrupt['rows'] if x['code']=='600001.SH')['roll_evidence']={}
+            with self.assertRaisesRegex(ValueError,'missing verified later exit'):refresh(corrupt)
+
     def test_closed_month_archive_and_pending_day(self):
         old,ex=fixtures();pending=dict(old,D='20270104',T=None,U=None,rows=[],status='DATA_PENDING',forward=False)
         with tempfile.TemporaryDirectory() as tmp:

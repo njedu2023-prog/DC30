@@ -75,6 +75,26 @@ class ShadowTests(unittest.TestCase):
         self.assertNotIn('shadow',days['20261208']['groups']);self.assertEqual(days['20261208']['groups']['official']['10']['auction_known'],10)
         self.assertTrue(ALLOWED.fullmatch('docs/data/shadow-ranks/20261211.json'))
         self.assertFalse(ALLOWED.fullmatch('docs/data/shadow-ranks/misc.json'))
+    def test_historical_replay_and_official_selection_are_distinguishable(self):
+        data = review.build(DATA)
+        day = next(d for d in data['days'] if d['D'] == '20261207')
+        self.assertEqual(day['origins']['rank4'], 'official')
+        self.assertEqual(day['origins']['original057'], 'replay')
+        self.assertEqual(day['groups']['rank4'], day['groups']['official'])
+        self.assertEqual(day['groups']['original057']['10']['n'], 10)
+        # Replayed rankings must not contribute to a prospective head-to-head.
+        result = review.paired_summary([day], ('rank4', 'original057'))
+        self.assertEqual(result['10']['days'], 0)
+        simulated = copy.deepcopy(day)
+        simulated['origins'].update(rank4='prospective', original057='official')
+        simulated['pool']['seat_mean'] = 0.01
+        for key in ('rank4', 'original057'):
+            for group in simulated['groups'][key].values():
+                group.update(seat_mean=0.02, predicted_mean=0.03)
+        result = review.paired_summary([day, simulated], ('rank4', 'original057'))
+        self.assertEqual(result['10']['days'], 1)
+        self.assertAlmostEqual(result['10']['versions']['original057']['excess'], 0.01)
+
     def test_paired_analysis_and_rejects_late_snapshot(self):
         day,feature,main,arc,mod=fixture()
         with tempfile.TemporaryDirectory() as t:

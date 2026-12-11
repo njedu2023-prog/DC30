@@ -236,6 +236,11 @@ function beijingMinute(stamp){
 function summaryState(value){document.querySelector(".summary").dataset.state=value;}
 function paint(d=null){
  const curr=day?.D||d;updateDates(curr);set("rankDate","D 日 "+date(curr));
+ const version=day?.model_version, filled=version===window.DC30View.original057;
+ set("rankModel",version?"盈利模型 · "+window.DC30View.modelName(version):"");visible("rankModel",!!version);
+ const meaning=filled?"盈利分表示模拟买入后预计扣费净收益，训练退出时点为 13:01。":"盈利分表示模型预计的席位净收益。";
+ set("profitBasis","完整首板晋级与盈利排序。"+meaning);
+ $("profitHeading").title=meaning;
  const stamp=day?.frozen_at&&new Date(day.frozen_at);
  const showStamp=stamp instanceof Date&&Number.isFinite(stamp.getTime())&&day.status==="READY";
  set("freezeTime",showStamp?"冻结 "+beijingMinute(stamp):"");visible("freezeTime",showStamp);
