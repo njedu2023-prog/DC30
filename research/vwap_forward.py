@@ -19,13 +19,21 @@ def publish(files):
     repo='njedu2023-prog/DC30';rev=os.environ['GITHUB_SHA']
     bk.need(os.getenv('GITHUB_REPOSITORY')==repo and os.getenv('GITHUB_REF')=='refs/heads/main','wrong workflow identity')
     api='/repos/'+repo+'/git/'
-    bk.need(gh(api+'ref/heads/main')['object']['sha']==rev,'main changed; rerun from latest')
+    head=gh(api+'ref/heads/main')['object']['sha']
+    if head!=rev:
+        diff=gh('/repos/'+repo+'/compare/'+rev+'...'+head)
+        changed=diff.get('files',[])
+        data_only=diff.get('status')=='ahead' and 0<len(changed)<300 and all(
+            item['filename'].startswith('docs/data/') and
+            item.get('previous_filename',item['filename']).startswith('docs/data/')
+            for item in changed)
+        bk.need(data_only,'research inputs changed on main; rerun from latest')
     for p in files:bk.need(p.is_relative_to(BOOK) and re.fullmatch(r'\d{8}/(?:freeze\.json|settlements/\d{8}-[0-9a-f]{16}\.json)',p.relative_to(BOOK).as_posix()) and not subprocess.check_output(['git','ls-files','--',str(p)]),'only new evidence files are allowed')
-    base=gh(api+'commits/'+rev)['tree']['sha']
+    base=gh(api+'commits/'+head)['tree']['sha']
     tree=gh('-X','POST',api+'trees',payload=dict(base_tree=base,tree=[dict(path=str(p),mode='100644',type='blob',content=p.read_text()) for p in files]))['sha']
-    h=gh('-X','POST',api+'commits',payload=dict(message='research: record prospective DC30 comparison',parents=[rev],tree=tree))['sha']
+    h=gh('-X','POST',api+'commits',payload=dict(message='research: record prospective DC30 comparison',parents=[head],tree=tree))['sha']
     result=gh('-X','PATCH',api+'refs/heads/main',payload={'sha':h,'force':False});bk.need(result['object']['sha']==h,'ref mismatch')
-def make_freeze(d,rec,src,archive,now):
+def make_freeze(d,rec,src,archive,now,calendar):
     params=bk.read(OUTPUT/'december-model.json'); oldfile=ROOT/'reports/20261204/rank-research/folds.json';old=bk.read(oldfile)['202612']['training']
     # Fixed December weights persist for this prospective arm, including later months.
     if d=='20261204':
@@ -43,9 +51,9 @@ def make_freeze(d,rec,src,archive,now):
             for k,a in scores.items():
                 for rank,i in enumerate(sorted(range(len(rs)),key=lambda i:(-a[i],rs[i]['ts_code'])),1):rows[i].update({k+'_rank':rank,k+'_score':float(a[i])})
     bk.need(rec['complete'] and not rec['unresolved'] and set(rec['codes'])=={x['ts_code'] for x in rows} and len(rows)==len(rec['codes']),'archive and D universe differ')
-    bk.validate_stamp(d,now); t,u=bk.expected(d)
+    bk.validate_stamp(d,now); t,u=calendar[1:3]
     bk.verified_ranks(rows,{x['ts_code']:x['name'] for x in rows})
-    return dict(schema=bk.FREEZE,D=d,T=t,U=u,calendar_status='PROVISIONAL_WEEKDAYS_ONLY',created_at=now.isoformat(timespec='seconds'),source_repo=bk.REPO,source_head=feature_head,archive_head=archive.head,pool_size=len(rows),timing='PRE_ENTRY',model='dc30-vwap-residual-v1',model_sha256=bk.sha((OUTPUT/'december-model.json').read_bytes()),baseline_folds_sha256=bk.sha(oldfile.read_bytes()),cost=.0045,**bk.planned_exit_fields(u),rows=sorted(rows,key=lambda x:x['new_rank']))
+    return dict(schema=bk.FREEZE,D=d,T=t,U=u,calendar_status='CONFIRMED_SOURCE_TRADE_CAL',created_at=now.isoformat(timespec='seconds'),source_repo=bk.REPO,source_head=feature_head,archive_head=archive.head,pool_size=len(rows),timing='PRE_ENTRY',model='dc30-vwap-residual-v1',model_sha256=bk.sha((OUTPUT/'december-model.json').read_bytes()),baseline_folds_sha256=bk.sha(oldfile.read_bytes()),cost=.0045,**bk.planned_exit_fields(u),rows=sorted(rows,key=lambda x:x['new_rank']))
 class ArchiveEvidence(bk.Snapshot):
     def get(self,name):
         # The independent archive is the primary exit evidence. Do not silently
@@ -81,7 +89,7 @@ def run(repo,ar,book,now):
     if not fpath.exists():
         rec=json.loads(archive.get(bk.PREFIX+'/pools/'+d+'.json'));calendar=bk.official(json.loads(archive.get(bk.PREFIX+'/calendar/'+d+'.json')),d)
         if d<=today and now.strftime('%Y%m%d%H%M')<min(calendar[1],bk.expected(d)[0])+'0915':
-            f=make_freeze(d,rec,main,archive,now);stamp=dt.datetime.now(bk.BJ);bk.validate_stamp(d,stamp);f["created_at"]=stamp.isoformat(timespec="seconds");new.append(bk.publish_once(fpath,bk.packed(f)))
+            f=make_freeze(d,rec,main,archive,now,calendar);stamp=dt.datetime.now(bk.BJ);bk.validate_stamp(d,stamp);f["created_at"]=stamp.isoformat(timespec="seconds");new.append(bk.publish_once(fpath,bk.packed(f)))
     for path in sorted(book.glob('*/freeze.json')):
         f=bk.read(path);receipts=path.parent/'settlements'
         if any(all(r['net_return'] is not None for r in bk.read(p)['rows']) for p in receipts.glob('*.json')):continue
