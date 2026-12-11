@@ -1,7 +1,7 @@
 """Price a D-day list from the pinned a-share-top3-data tree, without network access.
 
 slot_return is decimal net on equal notional. An unknown return is always None.
-The scheduled exit is an instruction time. At 13:01 the first eligible bar ends at 13:02.
+The scheduled exit is an instruction time. At 10:19 the first eligible bar ends at 10:20.
 A sparse source must never advance the clock over an unobserved sell opportunity.
 """
 import csv
@@ -14,11 +14,11 @@ from pathlib import Path
 src = str(Path(__file__).resolve().parents[1] / 'src')
 if src not in sys.path:
     sys.path.insert(0, src)
-from dc30.exit_policy import CURRENT_EXIT_CLOCK, LEGACY_EXIT_CLOCK, TIMEZONE, first_bar_end, policy_for_exit_date
+from dc30.exit_policy import CURRENT_EXIT_CLOCK, LEGACY_EXIT_CLOCK, SUPPORTED_CLOCKS, TIMEZONE, first_bar_end, policy_for_exit_date
 
 COST = .0045
 DATED_POLICY = 'by-exit-date'
-EXIT_POLICIES = (CURRENT_EXIT_CLOCK, LEGACY_EXIT_CLOCK, DATED_POLICY)
+EXIT_POLICIES = (*SUPPORTED_CLOCKS, DATED_POLICY)
 
 
 def _num(v):

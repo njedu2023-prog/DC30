@@ -38,31 +38,31 @@ class Outcomes(unittest.TestCase):
     def label(self,**kwargs):
         return label_day(self.root,self.D,[self.C],**kwargs)[self.C]
     def test_first_sell_minute_even_reverse_order(self):
-        self.bars([('13:03:00',11,5),('13:02:00',10.4,1),('13:01:00',9.1,1)])
+        self.bars([('10:21:00',11,5),('10:20:00',10.4,1),('10:19:00',9.1,1)])
         o=self.label();self.assertEqual(o['status'],'CLOSED')
         self.assertAlmostEqual(o['slot_return'],.0355);self.assertEqual(o['known_date'],self.U)
-        self.assertEqual(o['exit_time'],'13:02:00')
+        self.assertEqual(o['exit_time'],'10:20:00')
     def test_missing_minute_not_deferred(self):
-        self.bars([('13:03:00',10.4,1)])
+        self.bars([('10:21:00',10.4,1)])
         o=self.label();self.assertEqual(o['status'],'U_MINUTE_GAP');self.assertIsNone(o['slot_return'])
     def test_explicit_zero_volume_and_limit_bound_can_defer(self):
-        self.bars([('13:02:00',10.2,0),('13:03:00',9,1),('13:04:00',9.3,2)])
-        self.assertEqual(self.label()['exit_time'],'13:04:00')
+        self.bars([('10:20:00',10.2,0),('10:21:00',9,1),('10:22:00',9.3,2)])
+        self.assertEqual(self.label()['exit_time'],'10:22:00')
     def test_duplicate_bar_unknown(self):
-        self.bars([('13:02:00',10,1),('13:02:00',10.2,1)])
+        self.bars([('10:20:00',10,1),('10:20:00',10.2,1)])
         self.assertIsNone(self.label()['slot_return'])
     def test_bad_bar_not_an_execution(self):
-        self.bars([('13:02:00',8,3)])
+        self.bars([('10:20:00',8,3)])
         self.assertEqual(self.label()['status'],'U_MINUTE_INVALID')
-    def test_default_ignores_morning_and_previous_minute(self):
-        self.bars([('10:01:00',10.9,1),('13:01:00',10.8,1)])
+    def test_default_requires_minute_starting_at_1019(self):
+        self.bars([('10:01:00',10.9,1),('10:19:00',10.8,1)])
         r=self.label()
         self.assertEqual((r['status'],r['exit_price']),('U_MINUTE_GAP',None))
         self.assertEqual((r['planned_exit_clock'],r['first_exit_bar_end'],r['exit_timezone']),
-                         ('13:01','13:02','Asia/Shanghai'))
-        self.bars([('10:01:00',10.9,1),('13:01:00',10.8,1),('13:02:00',10.4,1)])
+                         ('10:19','10:20','Asia/Shanghai'))
+        self.bars([('10:01:00',10.9,1),('10:19:00',10.8,1),('10:20:00',10.4,1)])
         r=self.label()
-        self.assertEqual((r['exit_price'],r['exit_bar_end'],r['exit_time']),(10.4,'13:02:00','13:02:00'))
+        self.assertEqual((r['exit_price'],r['exit_bar_end'],r['exit_time']),(10.4,'10:20:00','10:20:00'))
     def test_legacy_replay_and_dated_policy(self):
         self.bars([('10:01:00',10.2,1),('13:02:00',10.4,1)])
         for clock in ['10:00','by-exit-date']:
@@ -84,9 +84,9 @@ class Outcomes(unittest.TestCase):
     def test_legacy_lunch_and_no_allocated_later_sale(self):
         self.bars([(t,9 if t<'13:01:00' else 9.4,1) for t in _sell_grid('10:00')])
         self.assertEqual(self.label(exit_clock='10:00')['exit_time'],'13:01:00')
-    def test_afternoon_can_defer_to_verified_closing_match(self):
+    def test_can_defer_to_verified_closing_match(self):
         grid=list(_sell_grid())
-        self.assertEqual(grid[0],'13:02:00');self.assertEqual(grid[-2:],['14:57:00','15:00:00'])
+        self.assertEqual(grid[0],'10:20:00');self.assertEqual(grid[-2:],['14:57:00','15:00:00'])
         self.bars([(t,9,10) for t in grid[:-1]]+[('14:58:00',10.9,1),('14:59:00',10.8,1)])
         self.assertEqual(self.label()['status'],'U_MINUTE_GAP')
         self.bars([(t,9,10) for t in grid[:-1]]+[('15:00:00',10.5,2)])
@@ -98,12 +98,12 @@ class Outcomes(unittest.TestCase):
     def test_adjustment_bridge(self):
         self.daily(self.U,pre_close=5,low=4.5,high=5.5)
         self.limit(self.U,up_limit=5.5,down_limit=4.5)
-        self.bars([('13:02:00',5.2,1)])
+        self.bars([('10:20:00',5.2,1)])
         self.assertEqual(self.label()['reference_multiplier'],2)
         self.assertAlmostEqual(self.label()['slot_return'],.0355)
     def test_reconstruct_unique_U_reference_only_when_both_limits_match(self):
         self.daily(self.U,pre_close='',close=10.4,pct_chg='4.0000')
-        self.bars([('13:02:00',10.4,1)])
+        self.bars([('10:20:00',10.4,1)])
         out=self.label()
         self.assertEqual(out['reference_origin'],'inferred_unique_cent_and_limit_pair')
         self.assertAlmostEqual(out['slot_return'],.0355)
@@ -114,7 +114,7 @@ class Outcomes(unittest.TestCase):
 
     def test_unverifiable_return_is_not_rounded_into_a_quote(self):
         self.daily(self.U,pre_close='',close=10.4,pct_chg=4.05432)
-        self.bars([('13:02:00',10.4,1)])
+        self.bars([('10:20:00',10.4,1)])
         self.assertEqual(self.label()['status'],'U_REFERENCE_UNKNOWN')
 
     def test_documented_nonfills_are_zero_known_T(self):
@@ -125,7 +125,7 @@ class Outcomes(unittest.TestCase):
         self.daily(self.T,vol=0,amount=1);self.assertIsNone(self.label()['slot_return'])
         self.daily(self.T,trade_date='20261207');self.assertEqual(self.label()['status'],'T_DAILY_UNKNOWN')
     def test_gaps_and_asof(self):
-        self.bars([('13:02:00',10.2,1)]);self.assertIsNone(self.label(asof=self.T)['slot_return'])
+        self.bars([('10:20:00',10.2,1)]);self.assertIsNone(self.label(asof=self.T)['slot_return'])
         r=label_day(self.root,'20261130',[self.C],calendar=['20261130',self.T,self.U])[self.C]
         self.assertEqual(r['status'],'T_DATE_UNKNOWN')
         r=label_day(self.root,'20261130',[self.C],calendar=['20261130',self.T,self.U],calendar_verified=True)[self.C]

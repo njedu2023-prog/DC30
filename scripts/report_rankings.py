@@ -10,14 +10,14 @@ import statistics
 import sys
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'src'))
-from dc30.exit_policy import EFFECTIVE_DATE, planned_exit_fields, exit_evidence_matches
+from dc30.exit_policy import AFTERNOON_FROM, planned_exit_fields, exit_evidence_matches
 
 def published_return(row, cutoff):
     value=dated(row['net_return'],row.get('exit_date'),cutoff)
     u=row.get('U')
     if value is not None:
         if u and not exit_evidence_matches(row,u):return None
-        if not u and row['exit_date']>=EFFECTIVE_DATE:return None
+        if not u and row['exit_date']>=AFTERNOON_FROM:return None
     return value
 
 def displayed_exit(row):

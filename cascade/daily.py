@@ -8,6 +8,7 @@ from . import forward_training as ft, research_windows
 from .ledger import build_ledger
 from .quotes import SourceQuotes
 from .exits import refresh_exit_reports
+from src.dc30.exit_policy import policy_for_exit_date
 from .profit_research import refresh_research
 from .industries import refresh_industries
 from .t_close import refresh_t_closes
@@ -66,7 +67,7 @@ def build(source,archive,out,now=None,*,expected_date=None):
         if prior and prior['status'] in ('READY','EMPTY','BACKTEST'):continue
         t,u=windows.get(d,(None,None)); st=now.isoformat(timespec='seconds')
         day=dict(D=d,T=t,U=u,rows=[],status='DATA_PENDING',forward=False,as_of=st,model_version=m.version_for_day(model,d),
-                 upstream_repository=s.REPO,upstream_sha=source.head,archive_sha=archive.head,exit_clock='13:01',simulation_only=True)
+                 upstream_repository=s.REPO,upstream_sha=source.head,archive_sha=archive.head,exit_clock=policy_for_exit_date(u) if u else None,simulation_only=True)
         # Capture daily input version even if the later pool attestation has not arrived.
         pin=s.rawkey(d,'daily')
         early=t and now<dt.datetime.combine(dt.datetime.strptime(t,'%Y%m%d').date(),dt.time(9,15),s.BJ)

@@ -94,6 +94,17 @@ class ExitTests(unittest.TestCase):
         self.quotes.u = None
         self.assertTrue(all(r["net_return"] is None for r in self.report()["rows"]))
 
+    def test_new_rule_updates_open_frozen_list_by_planned_exit_date(self):
+        self.quotes.t, self.quotes.u = "20261211", "20261214"
+        self.day.update(D="20261210", T=self.quotes.t, U=self.quotes.u, forward=True, status="READY")
+        c = self.day["rows"][0]["code"]
+        self.quotes.sales[c] = dict(state="SOLD", price=D("12"), reference=D("11"), close=D("12"),
+                                    bar_end="10:20:00", reason="VERIFIED_MINUTE_PROXY")
+        report = self.report("20261214")
+        self.assertEqual((report["exit_clock"], report["rows"][0]["sell_time"]), ("10:19", "10:19:00"))
+        self.assertEqual(self.day["exit_clock"], "13:01")
+        self.assertTrue(all(x[3] == "10:19" for x in self.quotes.queried if x[0] == "exit"))
+
     def test_recompute_new_evidence_only_and_allowlist(self):
         d = self.day["D"]
         self.assertIsNotNone(ALLOWED.fullmatch(f'docs/data/exits/{d}.json'))

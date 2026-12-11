@@ -32,7 +32,7 @@ class CaptureList(unittest.TestCase):
         cap = v['capture']
         self.assertIsNone(cap['session_calendar']['T'])
         self.assertIsNone(cap['session_calendar']['U'])
-        self.assertEqual(cap['U']['ending_stamp_intervals_inclusive'],[['13:02:00','15:00:00']])
+        self.assertEqual(cap['U']['ending_stamp_intervals_inclusive'],[['10:20:00','11:30:00'],['13:01:00','15:00:00']])
         self.assertEqual(cap['later_sessions']['ending_stamp_intervals_inclusive'][0][0],'09:31:00')
 
     def test_capture_uses_planned_exit_session_when_known(self):
@@ -45,7 +45,7 @@ class CaptureList(unittest.TestCase):
         for r in rows:del r['base_10_rank']
         v=w.export(self.freeze(rows=rows,profit_model_target_exit_clock='13:01'),self.d)
         self.assertEqual([r['tech_1301_rank'] for r in v['members']],[1,2])
-        self.assertEqual(v['capture']['scheduled_exit_clock'],'13:01')
+        self.assertEqual(v['capture']['scheduled_exit_clock'],'10:19')
 
     def test_partial_duplicate_malformed_or_other_repo_refused(self):
         for change in [dict(pool_size=20),dict(D='20261203'),dict(source_repo='other'),

@@ -45,7 +45,7 @@ def make_freeze(d,rec,src,archive,now):
     bk.need(rec['complete'] and not rec['unresolved'] and set(rec['codes'])=={x['ts_code'] for x in rows} and len(rows)==len(rec['codes']),'archive and D universe differ')
     bk.validate_stamp(d,now); t,u=bk.expected(d)
     bk.verified_ranks(rows,{x['ts_code']:x['name'] for x in rows})
-    return dict(schema=bk.FREEZE,D=d,T=t,U=u,calendar_status='PROVISIONAL_WEEKDAYS_ONLY',created_at=now.isoformat(timespec='seconds'),source_repo=bk.REPO,source_head=feature_head,archive_head=archive.head,pool_size=len(rows),timing='PRE_ENTRY',model='dc30-vwap-residual-v1',model_sha256=bk.sha((OUTPUT/'december-model.json').read_bytes()),baseline_folds_sha256=bk.sha(oldfile.read_bytes()),cost=.0045,rows=sorted(rows,key=lambda x:x['new_rank']))
+    return dict(schema=bk.FREEZE,D=d,T=t,U=u,calendar_status='PROVISIONAL_WEEKDAYS_ONLY',created_at=now.isoformat(timespec='seconds'),source_repo=bk.REPO,source_head=feature_head,archive_head=archive.head,pool_size=len(rows),timing='PRE_ENTRY',model='dc30-vwap-residual-v1',model_sha256=bk.sha((OUTPUT/'december-model.json').read_bytes()),baseline_folds_sha256=bk.sha(oldfile.read_bytes()),cost=.0045,**bk.planned_exit_fields(u),rows=sorted(rows,key=lambda x:x['new_rank']))
 class ArchiveEvidence(bk.Snapshot):
     def get(self,name):
         # The independent archive is the primary exit evidence. Do not silently

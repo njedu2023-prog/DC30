@@ -9,6 +9,7 @@ from zoneinfo import ZoneInfo
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'scripts'))
 import source_rank_outcome as pricing
+from dc30.exit_policy import planned_exit_fields
 BJ=ZoneInfo('Asia/Shanghai')
 REPO='njedu2023-prog/a-share-top3-data'
 PREFIX='data/dc30_exit_archive'
@@ -81,7 +82,7 @@ def freeze(model,folds,protocol,panel,audit,vintage,book,now=None):
         created_at=now.astimezone(BJ).isoformat(timespec='seconds'),source_repo=REPO,source_head=z['source_head'],
         d_asof_commit=v['dates'][d]['asof_commit'],input_sha256={k:sha(Path(x).read_bytes()) for k,x in dict(model=model,folds=folds,protocol=protocol,panel=panel,audit=audit,vintage=vintage).items()},
         model_id=z['model_id'],fold_sha256=z['fold_sha256'],latest_label_dates=z['latest_label_dates'],pool_size=len(rr),
-        arms={'old_rank':'frozen tech_10','new_rank':z['model_id']},cost=.0045,planned_exit_clock='13:01',first_exit_bar_end='13:02',rows=rr)
+        arms={'old_rank':'frozen tech_10','new_rank':z['model_id']},cost=.0045,**planned_exit_fields(u),rows=rr)
     return publish_once(Path(book)/d/'freeze.json',packed(record))
 
 def blob(data):return hashlib.sha1(b'blob '+str(len(data)).encode()+b'\0'+data).hexdigest()
@@ -183,7 +184,7 @@ def settle_body(f,asof,main,extra,workspace):
     for sid in (t,u):
         for rel in ('daily.csv','stk_limit.csv'):stage(sid,rel)
     for c in codes:stage(u,'minute/1min/'+c+'.csv',True)
-    source=pricing.label_day(workspace,d,codes,calendar=cal,calendar_verified=True,asof=asof,exit_clock='13:01')
+    source=pricing.label_day(workspace,d,codes,calendar=cal,calendar_verified=True,asof=asof,exit_clock=pricing.DATED_POLICY)
     rr=[]
     for row in f['rows']:
         c=row['ts_code'];o=source[c];st=o['status']
@@ -204,7 +205,7 @@ def settle_body(f,asof,main,extra,workspace):
                     cash=sum(r['status']=='NO_FILL' for r in s),unknown=n-len(a),paired_day_eligible=n>0 and len(a)==n,
                     daily_mean=sum(a)/n if n and len(a)==n else None)
     return dict(schema=RECEIPT,D=d,T=t or t0,U=u or (expected(t)[0] if t else u0),asof=asof,calendar_status=cs,
-        verified_T=t,verified_U=u,source_repo=REPO,source_head=main.head,archive_head=extra.head if extra else None,
+        verified_T=t,verified_U=u,planned_exit_clock=pricing.policy_for_exit_date(u) if u else None,source_repo=REPO,source_head=main.head,archive_head=extra.head if extra else None,
         evidence={'main':main.used.copy(),'archive':extra.used.copy() if extra else {}},
         coverage=dict(collections.Counter(r['status'] for r in rr)),arms={k:summary(k) for k in ('old_rank','new_rank')},rows=rr)
 

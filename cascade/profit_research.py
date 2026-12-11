@@ -6,7 +6,8 @@ from itertools import groupby
 from pathlib import Path
 
 from .model_metrics import ModelMetrics
-from .exits import SCHEMA as EXIT_SCHEMA
+from .exits import SCHEMA as EXIT_SCHEMA, scheduled_clock
+from src.dc30.exit_policy import CURRENT_EXIT_CLOCK
 from .ledger import CODE, date8
 from .model import SOURCE, rank4_release, R4_SHA256
 
@@ -38,7 +39,7 @@ def model_card(model, signal_date=None):
                 training_end=tr['ridge_max_label'], profit_training_rows=tr['ridge_labels'],
                 verified_sells=tr['ridge_closed'], verified_no_fills=tr['ridge_cash'],
                 profit_training_days=tr['ridge_dates'], effective_from=model['effective_from'],
-                exit_clock=model['exit_clock'], round_trip_cost=model['round_trip_cost'],
+                exit_clock=model['exit_clock'], scheduled_exit_clock=CURRENT_EXIT_CLOCK, round_trip_cost=model['round_trip_cost'],
                 promotion_fit_rows=fold['train_n'], promotion_calibration_rows=fold['calibration_n'],
                 promotion_trees=len(h['trees']), ridge_alpha=ridge['alpha'], source_repo=model['source']['repo'],
                 source_sha=model['source']['commit'],
@@ -52,7 +53,7 @@ def merge_day(day, evidence, as_of):
     check(status in {'READY', 'BACKTEST', 'EMPTY', 'DATA_PENDING'}, 'unknown ranking status')
     check(day['upstream_repository'] == SOURCE, 'unexpected ranking source')
     out = dict(D=d, T=day.get('T'), U=day.get('U'), status=status, forward=day['forward'],
-               model_version=day['model_version'], exit_clock=day.get('exit_clock'), exit_as_of=None,
+               model_version=day['model_version'], exit_clock=scheduled_clock(day,day.get('U')), exit_as_of=None,
                ranking_source_sha=day['upstream_sha'], rows=[])
     if status == 'DATA_PENDING':
         check(not roster and evidence is None, 'pending day with contradictory data')
@@ -66,7 +67,9 @@ def merge_day(day, evidence, as_of):
     check(evidence['as_of'] <= as_of, 'outcome data beyond research cutoff')
     # When date evidence disagrees, retain candidate rows only if the producer has
     # explicitly refused to settle them; never expose a return on a different day.
-    conflict = any(day.get(k) and evidence.get(k) and day[k] != evidence[k] for k in ('T','U','exit_clock'))
+    conflict = any(out.get(k) and evidence.get(k) and out[k] != evidence[k] for k in ('T','U'))
+    clock = scheduled_clock(day,evidence.get('U') or day.get('U'))
+    conflict = conflict or bool(clock and evidence.get('exit_clock') and clock != evidence['exit_clock'])
     check(not conflict or all(x['status'] == 'CALENDAR_PENDING' for x in evidence['rows']), 'exit schedule mismatch')
     if not conflict:
         for k in ('T','U','exit_clock'):

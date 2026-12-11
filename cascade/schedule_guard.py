@@ -9,6 +9,7 @@ from . import source as s
 from .daily import prove
 from .ledger import SCHEMA as LEDGER_SCHEMA, FUNDING
 from .model import date
+from src.dc30.exit_policy import policy_for_exit_date
 
 def read(path):
     return json.loads(path.read_bytes()) if path.is_file() else None
@@ -32,7 +33,7 @@ def receipt(out, d):
     if (read(out/'latest.json') != day or d not in (read(out/'history.json') or {}).get('dates',[])):
         return False,'missing current index or latest pointer'
     exits = read(out/'exits'/(d+'.json')) or {}
-    if (exits.get('D')!=d or exits.get('ranking_status')!=day['status']
+    if (exits.get('D')!=d or exits.get('ranking_status')!=day['status'] or exits.get('exit_clock')!=policy_for_exit_date(u)
             or sorted(x['code'] for x in exits.get('rows',[])) != sorted(x['code'] for x in rows)):
         return False,'exit report not delivered for this pool'
     book = read(out/'ledger.json') or {}; accounts=book.get('accounts',[])
@@ -47,7 +48,7 @@ def receipt(out, d):
         rank=account['rank']; orders=[o for o in account.get('trades',[]) if o.get('D')==d]
         if [o.get('code') for o in orders] != ([expected[rank]] if rank in expected else []):
             return False,'paper nominations differ from frozen top ten'
-        if any(o.get('rank')!=rank or o.get('freeze',{}).get('model_version')!=day['model_version']
+        if any(o.get('rank')!=rank or o.get('planned_exit_clock')!=policy_for_exit_date(u) or o.get('freeze',{}).get('model_version')!=day['model_version']
                or o.get('freeze',{}).get('frozen_at')!=day['frozen_at'] for o in orders):
             return False,'paper nomination receipt mismatch'
     return True,'published and reconciled'

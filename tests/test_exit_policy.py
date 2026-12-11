@@ -5,8 +5,10 @@ from dc30.shadow_v2 import settle
 class ExitPolicyTest(TestCase):
     def test_signal_before_switch_can_have_new_exit(self):
         self.assertEqual(policy_for_exit_date('20261204'),'10:00')
-        self.assertEqual(policy_for_exit_date('20261207'),CURRENT_EXIT_CLOCK)
-        self.assertEqual((CURRENT_EXIT_CLOCK,FIRST_BAR_END),('13:01','13:02'))
+        self.assertEqual(policy_for_exit_date('20261207'),'13:01')
+        self.assertEqual(policy_for_exit_date('20261211'),'13:01')
+        self.assertEqual(policy_for_exit_date('20261214'),CURRENT_EXIT_CLOCK)
+        self.assertEqual((CURRENT_EXIT_CLOCK,FIRST_BAR_END),('10:19','10:20'))
         with self.assertRaises(ValueError):policy_for_exit_date('20260230')
         with self.assertRaises(ValueError):first_bar_end('12:05')
 

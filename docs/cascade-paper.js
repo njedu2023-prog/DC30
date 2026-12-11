@@ -87,7 +87,7 @@ function detailsCell(row,t){
  const c=cell(row);c.className="factsCell";const panel=el("details");panel.className="tradeFacts";
  const sum=el("summary","交易明细");sum.setAttribute("aria-label","查看"+(t.name||t.code||"该笔")+"交易明细");panel.append(sum);
  const list=el("dl");
- for(const [key,val] of [["竞价买入日",date(t.T)],["计划退出日",date(t.U)],["数量（股）",num(t.qty)?String(t.qty):"—"],["买入价",num(t.buy_price)?fixed(t.buy_price):"—"],["实际模拟卖出",[t.sell_date?date(t.sell_date):"—",t.sell_time].filter(Boolean).join(" ")],["卖出价",num(t.sell_price)?fixed(t.sell_price):"—"]])list.append(el("dt",key),el("dd",val));
+ for(const [key,val] of [["竞价买入日",date(t.T)],["计划退出",date(t.U)+" "+(t.planned_exit_clock||"")],["数量（股）",num(t.qty)?String(t.qty):"—"],["买入价",num(t.buy_price)?fixed(t.buy_price):"—"],["实际模拟卖出",[t.sell_date?date(t.sell_date):"—",t.sell_time].filter(Boolean).join(" ")],["卖出价",num(t.sell_price)?fixed(t.sell_price):"—"]])list.append(el("dt",key),el("dd",val));
  panel.append(list);
  if(/^\d{8}$/.test(t.D)){const a=el("a","查看当日双榜 ↗");a.href="./index.html?d="+t.D+"#rankings";panel.append(a);}
  c.append(panel);
@@ -155,7 +155,7 @@ function drawLedger(){
   if(hist){cell(tr,date(t.date));cell(tr,String(t.open_count??"—"));direction(cell(tr,signed(t.realized_pnl)),t.realized_pnl);}
   else{cell(tr,date(t.D));const stock=cell(tr,t.name||"—");stock.className="stockCell";window.DC30View.markDualTopTen(stock,t.rank,t.promotion_rank);stock.append(box("small","subLine",t.code||"—"));
    const g=statusGroup(t.status),sc=cell(tr);sc.className="stateCell";sc.append(box("span","statusTag "+(g==="waiting"||g==="unknown"||t.status==="HELD_BLOCKED"?"pending":g),stateLabel(t.status)));
-   cell(tr,date(t.U));const amount=cell(tr,num(t.pnl)?signed(t.pnl):"—");direction(amount,t.pnl);const ret=cell(tr,num(t.net_return)?pct(t.net_return,true):"—");direction(ret,t.net_return);detailsCell(tr,t);
+   cell(tr,[date(t.U),t.planned_exit_clock].filter(Boolean).join(" "));const amount=cell(tr,num(t.pnl)?signed(t.pnl):"—");direction(amount,t.pnl);const ret=cell(tr,num(t.net_return)?pct(t.net_return,true):"—");direction(ret,t.net_return);detailsCell(tr,t);
    [...tr.cells].forEach((c,i)=>c.dataset.label=labels[i]);
   }
  tb.append(tr);}navChart(hist?rows.slice().reverse():[]);msg("detailNote",rows.length?"":accountError||"该名次在当前范围内暂无"+(hist?"已发布的盈亏历史。":"交易记录。"));

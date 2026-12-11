@@ -59,11 +59,11 @@ class Panel(unittest.TestCase):
     def test_panel_labels_clock_identity_and_audit(self):
         c=self.cs[0];u=self.days[-1]
         bars=[dict(ts_code=c,trade_time='2026-12-04 '+t,open=10.6,high=10.6,low=10.6,close=10.6,vol=2)
-              for t in ['10:01:00','13:02:00']]
+              for t in ['10:01:00','10:20:00','13:02:00']]
         self.w(u,'minute/1min/'+c+'.csv',bars)
-        for mode,clk,end in [(None,'13:01','13:02'),('10:00','10:00','10:01'),('by-exit-date','10:00','10:01')]:
+        for mode,clk,end in [(None,'10:19','10:20'),('13:01','13:01','13:02'),('10:00','10:00','10:01'),('by-exit-date','10:00','10:01')]:
             audit,rows=self.runpanel(**({'exit_clock':mode} if mode else {}));o=rows[c]['outcome']
-            self.assertEqual(audit['exit_clock'],mode or '13:01')
+            self.assertEqual(audit['exit_clock'],mode or '10:19')
             self.assertTrue(all(r['outcome']['planned_exit_clock']==clk for r in rows.values()))
             self.assertEqual((o['exit_time'],o['first_exit_bar_end']),(end+':00',end))
             self.assertEqual(audit['u_close_limit_coverage_bias']['verified_'+clk.replace(':','')+'_exits']['all_rows'],1)

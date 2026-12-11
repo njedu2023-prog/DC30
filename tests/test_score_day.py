@@ -34,5 +34,5 @@ class ScoreDayTest(unittest.TestCase):
         self.assertIsNone(infer(self.bundle,self.pool,'20261204')[0]['planned_exit_clock'])
         with self.assertRaisesRegex(ValueError,'Conflicting'):infer(self.bundle,[dict(v,U='20261208') for v in self.pool],'20261204',planned_exit_date='20261209')
         self.bundle['profit_model_target_exit_clock']='13:01'
-        d='20261207';after=infer(self.bundle,[dict(v,date=d) for v in self.pool],d)
-        self.assertEqual((after[0]['profit_model_target_exit_clock'],after[0]['planned_exit_clock']),('13:01','13:01'))
+        d='20261214';after=infer(self.bundle,[dict(v,date=d) for v in self.pool],d)
+        self.assertEqual((after[0]['profit_model_target_exit_clock'],after[0]['planned_exit_clock']),('13:01','10:19'))

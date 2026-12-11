@@ -4,7 +4,7 @@ from collections import Counter
 from pathlib import Path
 import numpy as np
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'src'))
-from dc30.exit_policy import CURRENT_EXIT_CLOCK, LEGACY_EXIT_CLOCK, EFFECTIVE_DATE
+from dc30.exit_policy import CURRENT_EXIT_CLOCK, AFTERNOON_EXIT_CLOCK, LEGACY_EXIT_CLOCK, EFFECTIVE_DATE
 try:
     from . import compare_source_rankers as m
 except ImportError:
@@ -23,7 +23,7 @@ def group(f):
 
 
 def rank_keys(snapshot):
-    labels={LEGACY_EXIT_CLOCK:'10',CURRENT_EXIT_CLOCK:'1301'}
+    labels={LEGACY_EXIT_CLOCK:'10',AFTERNOON_EXIT_CLOCK:'1301',CURRENT_EXIT_CLOCK:'1019'}
     rows=snapshot['rows']
     clock=snapshot.get('profit_model_target_exit_clock')
     if clock is None:
@@ -86,7 +86,8 @@ def render(latest,folds,events=None):
     for r in rows:
         f=r['f'];s+=['| '+' | '.join(map(str,[r[tech],r['name'],r['ts_code'],r[base],r['promotion_score_rank'],event.get(r['ts_code'],'—'),fmt(f['vol_ratio5'],'mult'),fmt(f['amount_ratio5'],'mult'),fmt(f['bias5'],'bias'),fmt(f['kdj_j'],'j')]))+' |']
     return '\n'.join(s+['','表中破折号表示缺数据。相对量和额的历史均值均排除 D 日。模型实际使用的指标见[冻结数据](latest-research.json)。另附[全池成交额、五条均线、MACD 和 KDJ 看盘表](chart-review.md)。','',
-      f'**实际退出安排。** 计划退出日在 {EFFECTIVE_DATE[:4]}-{EFFECTIVE_DATE[4:6]}-{EFFECTIVE_DATE[6:]} 及以后，按北京时间 T+1 {CURRENT_EXIT_CLOCK} 起记录首个可卖机会，此前按 {LEGACY_EXIT_CLOCK}。计划时点变更保留原有排名。人工提前、延后或分批退出时，另记真实成交时间与收益。',''])
+      ('**实际退出安排。** 计划退出日在 2026-12-07 及以后，按北京时间 T+1 13:01 起记录首个可卖机会，此前按 10:00。计划时点变更保留原有排名。人工提前、延后或分批退出时，另记真实成交时间与收益。' if d<"20261210" else
+       f'**实际退出安排。** 计划退出日在 {EFFECTIVE_DATE[:4]}-{EFFECTIVE_DATE[4:6]}-{EFFECTIVE_DATE[6:]} 及以后，按北京时间 T+1 {CURRENT_EXIT_CLOCK} 起记录首个可卖机会，历史交易按当期约定时间。计划时点变更保留原有排名。人工提前、延后或分批退出时，另记真实成交时间与收益。'),''])
 
 
 def chart_table(snapshot,ranked):

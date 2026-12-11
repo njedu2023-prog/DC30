@@ -17,10 +17,10 @@ class ScheduleGuard(unittest.TestCase):
         rows=[dict(code=f'600{i:03d}.SH',profit_rank=i,promotion_rank=12-i) for i in range(1,12)]
         day=dict(D=d,T='20261207',U='20261208',rows=rows,forward=True,status='READY',pool_size=len(rows),
                  frozen_at=frozen,upstream_repository=g.s.REPO,model_version='v',source_pool_digest='a'*64)
-        orders=[dict(rank=r['profit_rank'],trades=[dict(D=d,code=r['code'],rank=r['profit_rank'],
+        orders=[dict(rank=r['profit_rank'],trades=[dict(D=d,planned_exit_clock='13:01',code=r['code'],rank=r['profit_rank'],
                     freeze=dict(model_version='v',frozen_at=frozen))]) for r in rows[:10]]
         files={'days/'+d:day,'latest':day,'history':dict(dates=[d]),
-               'exits/'+d:dict(D=d,ranking_status='READY',rows=rows),'ledger':dict(schema=g.LEDGER_SCHEMA,funding_policy=g.FUNDING,as_of=d,accounts=orders)}
+               'exits/'+d:dict(D=d,ranking_status='READY',exit_clock='13:01',rows=rows),'ledger':dict(schema=g.LEDGER_SCHEMA,funding_policy=g.FUNDING,as_of=d,accounts=orders)}
         for name,obj in files.items():
             p=self.out/(name+'.json');p.parent.mkdir(parents=True,exist_ok=True);p.write_text(json.dumps(obj))
     def test_skip_same_valid_release_and_run_next_date(self):

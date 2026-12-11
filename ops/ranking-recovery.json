@@ -1,6 +1,6 @@
 {
   "signal_date": "20261211",
-  "reason": "No post-close cascade run by 20:15 CST; the 12:39 scheduled scan (48714854787) skipped ranking. Recovered and validated the complete 38-stock pool, calendar, market input hashes and maturity evidence.",
+  "reason": "Refresh pending T+1 execution schedules after the December 14 switch to 10:19 Asia/Shanghai. Preserve the frozen rankings.",
   "archive_run_id": 48780629897,
   "archive_commit": "4f6702a36f7940acc7e0657d71017a0f63c820cd",
   "original_run_id": null

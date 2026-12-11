@@ -19,6 +19,7 @@ jobs:
   observe:
     if: >-
       github.repository == 'njedu2023-prog/DC30' && github.ref == 'refs/heads/main' &&
+      (github.event_name != 'push' || !startsWith(github.event.head_commit.message, 'dc30-recover: ')) &&
       (github.event_name != 'workflow_run' ||
       (github.event.workflow_run.conclusion == 'success' &&
       (github.event.workflow_run.event != 'push' || startsWith(github.event.workflow_run.head_commit.message, 'dc30-recover: '))))

@@ -9,6 +9,12 @@ def readmod(name):
     spec=importlib.util.spec_from_file_location(name,BASE/(name+'.py'));m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m);return m
 m=readmod('dc30_exit_archive');pub=readmod('dc30_exit_archive_publish')
 class ArchiveTest(unittest.TestCase):
+    def test_archive_starts_at_the_execution_policy_minute(self):
+        from src.dc30.exit_policy import planned_exit_fields
+        for u in ("20261211", "20261214", "20261215"):
+            self.assertEqual(m.first_exit_bar(u,u),planned_exit_fields(u)["first_exit_bar_end"]+":00")
+        self.assertEqual(m.first_exit_bar("20261211","20261214"),"09:31:00")
+
     def test_full_daily_calendar_required_and_holiday(self):
         vals=[{'exchange':'SSE','cal_date':'2026120'+str(i),'is_open':(0 if i in (5,6) else 1)} for i in range(3,9)]
         q=mock.Mock();q.query.return_value=vals

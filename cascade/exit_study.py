@@ -7,6 +7,7 @@ from pathlib import Path
 from . import forward_training as ft
 from .daily import prove, save
 from .ledger import _advance, _enter
+from .exits import scheduled_clock
 from .quotes import SourceQuotes, _bars
 from .source import BJ, PREFIX, REPO, Source
 
@@ -65,7 +66,7 @@ def observation(day,r,e,q,main,arc,asof):
     if tc and entry:out['entry_to_t_close']=tc/entry-1
     if not u or u>asof:return out
     if e['status']=='DEFERRED':
-        order=final_exit(q,t,u,c,day['exit_clock'],asof)
+        order=final_exit(q,t,u,c,scheduled_clock(day,u),asof)
         out['roll_evidence']=order.get('exit_evidence',{})
         if order['status']=='CLOSED':
             out.update(final_status='SETTLED',filled_net=order['net_return'],seat_net=order['net_return'],
@@ -119,21 +120,22 @@ def refresh(data,main,arc,stamp):
         if d<'20261207' or not day['forward'] or day['status'] not in ('READY','EMPTY'):continue
         prove(day['rows'],d);ex=ft.read(data/'exits'/(d+'.json'));by={r['code']:r for r in ex['rows']}
         if ((d,day['T'],day['U'])!=(ex['D'],ex['T'],ex['U']) or q.schedule(d)!=(day['T'],day['U'])
+            or ex.get('exit_clock') != scheduled_clock(day,day['U'])
             or ex['as_of']>asof or len(by)!=len(ex['rows']) or set(by)!={r['code'] for r in day['rows']}):raise ValueError('unmatched cohort')
         old=prev.get(d,{});deferred={c:old.get('roll',{}).get(c) for c,e in by.items() if e['status']=='DEFERRED'}
         sig=signature(day,ex,main,arc,q,asof,deferred)
         if old.get('signature')==sig:
-            days.append(old);continue
+            days.append(dict(old,exit_clock=ex['exit_clock']));continue
         rows=[observation(day,r,by[r['code']],q,main,arc,asof) for r in day['rows']]
         roll={r['code']:r['exit_date'] for r in rows if r['maturity_status']=='DEFERRED'}
         sig=signature(day,ex,main,arc,q,asof,roll)
         doc=dict(schema=VERSION,D=d,T=day['T'],U=day['U'],model=day['model_version'],frozen_hash=ft.digest(day),
                  frozen_at=day['frozen_at'],feature_origin=f['origin'],as_of=asof,observed_at=stamp.isoformat(),
                  upstream=REPO,main_sha=main.head,archive_sha=arc.head,maturity_report_sha256=ft.digest(ex),
-                 round_trip_cost=ex['round_trip_cost'],simulation_only=True,rows=rows)
+                 exit_clock=ex['exit_clock'],round_trip_cost=ex['round_trip_cost'],simulation_only=True,rows=rows)
         sha=ft.digest(doc);path=f'{d}-{sha[:20]}.json';ft.immutable(root/path,doc,save)
         rev=dict(path=path,sha256=sha,observed_at=doc['observed_at'],as_of=asof)
-        days.append(dict(D=d,T=day['T'],U=day['U'],signature=sig,roll=roll,revisions=[*old.get('revisions',[]),rev],
+        days.append(dict(D=d,T=day['T'],U=day['U'],signature=sig,roll=roll,exit_clock=ex['exit_clock'],revisions=[*old.get('revisions',[]),rev],
                          origin=f['origin'],model=doc['model'],groups=groups(rows),
                          t_complete=sum((r['t_minutes'] or {}).get('status')=='COMPLETE' for r in rows)))
     save(idx,dict(schema=VERSION,as_of=asof,days=days))

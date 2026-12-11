@@ -20,7 +20,7 @@ import numpy as np
 from sklearn.ensemble import HistGradientBoostingClassifier as Classifier
 from sklearn.ensemble import HistGradientBoostingRegressor as Regressor
 from threadpoolctl import threadpool_limits
-from .exit_policy import CURRENT_EXIT_CLOCK, LEGACY_EXIT_CLOCK, exit_evidence_matches, policy_for_exit_date
+from .exit_policy import SUPPORTED_CLOCKS, LEGACY_EXIT_CLOCK, exit_evidence_matches, policy_for_exit_date
 
 # Published D-only names, never 'all numeric columns' from a label table.
 BASE_FEATURES = frozenset("""
@@ -84,14 +84,14 @@ def require_profit_label_clock(row, clock):
         # Untagged frozen legacy labels are accepted only when known before the cutover.
         if policy_for_exit_date(row['exit_date'])==LEGACY_EXIT_CLOCK:return
     if tag!=clock:raise ValueError(f'Profit target {clock} requires matching planned_exit_clock on realized labels')
-    if clock==CURRENT_EXIT_CLOCK:
+    if clock!=LEGACY_EXIT_CLOCK:
         u=row.get('U'); t=row.get('fill_known_date')
         if not u or not t or not day(t)<day(u) or not exit_evidence_matches(row,u,instruction_clock=clock):
-            raise ValueError('13:01 realized label needs the scheduled U and valid execution evidence')
+            raise ValueError(f'{clock} realized label needs the scheduled U and valid execution evidence')
 
 def prepare(rows,names,as_of,*,profit_target_clock=None):
     clock=policy_for_exit_date(str(as_of)) if profit_target_clock is None else profit_target_clock
-    if clock not in (CURRENT_EXIT_CLOCK,LEGACY_EXIT_CLOCK):raise ValueError('Unknown profit target clock')
+    if clock not in SUPPORTED_CLOCKS:raise ValueError('Unknown profit target clock')
     rows=sorted((r for r in rows if day(r['date'])<=as_of),key=lambda x:(x['date'],x['ts_code']))
     if not rows: raise ValueError('No signals on or before as_of')
     names=list(names)
@@ -216,7 +216,7 @@ def summarise(pred,a,conf):
 def cli(argv=None):
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--input',type=Path,required=True);p.add_argument('--out',type=Path,required=True)
     p.add_argument('--as-of',required=True);p.add_argument('--manifest',type=Path,help='JSON array of registered D-only feature names (or object with features).')
-    p.add_argument('--profit-target-clock', choices=(CURRENT_EXIT_CLOCK,LEGACY_EXIT_CLOCK), help='Instruction represented by the supplied net-return labels. Defaults to the policy at --as-of. Explicit 10:00 reproduces the legacy experiment.')
+    p.add_argument('--profit-target-clock', choices=SUPPORTED_CLOCKS, help='Instruction represented by the supplied net-return labels. Defaults to the policy at --as-of. Explicit 10:00 reproduces the legacy experiment.')
     ns=p.parse_args(argv);data=read_jsonl(ns.input);names=json.loads(ns.manifest.read_text()) if ns.manifest else sorted(BASE_FEATURES)
     if isinstance(names,dict):names=names['features']
     conf=Config()

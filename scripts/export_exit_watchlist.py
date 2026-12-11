@@ -9,17 +9,17 @@ import sys
 from pathlib import Path
 
 try:
-    from dc30.exit_policy import CURRENT_EXIT_CLOCK, EFFECTIVE_DATE, TIMEZONE, first_bar_end, policy_for_exit_date
+    from dc30.exit_policy import CURRENT_EXIT_CLOCK, EFFECTIVE_DATE, AFTERNOON_FROM, AFTERNOON_EXIT_CLOCK, TIMEZONE, first_bar_end, policy_for_exit_date
 except ModuleNotFoundError as exc:
     if exc.name != 'dc30':
         raise
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
-    from dc30.exit_policy import CURRENT_EXIT_CLOCK, EFFECTIVE_DATE, TIMEZONE, first_bar_end, policy_for_exit_date
+    from dc30.exit_policy import CURRENT_EXIT_CLOCK, EFFECTIVE_DATE, AFTERNOON_FROM, AFTERNOON_EXIT_CLOCK, TIMEZONE, first_bar_end, policy_for_exit_date
 
 SOURCE = 'njedu2023-prog/a-share-top3-data'
 # The original comparison freeze identified its only upstream by commit, without a repo field.
 LEGACY_SINGLE_SOURCE_HEAD = '4f2e677b933deda1ff67fe3229ca004b5172c9ed'
-RANKS = ('promotion_score_rank', 'base_10_rank', 'tech_10_rank', 'base_1301_rank', 'tech_1301_rank', 'tech_Uopen_rank')
+RANKS = ('promotion_score_rank', 'base_10_rank', 'tech_10_rank', 'base_1301_rank', 'tech_1301_rank', 'base_1019_rank', 'tech_1019_rank', 'tech_Uopen_rank')
 
 
 def digest(path):
@@ -49,7 +49,7 @@ def capture_plan(planned_exit_date=None):
                'timestamp': 'Asia/Shanghai, one-minute bar END; use open of qualifying bar',
                'coverage': 'require each scheduled minute or explicit source evidence of no trading; never skip an unobserved earlier opportunity'}
     return {
-        'scheduled_exit_clock': clock, 'effective_on_planned_exit_date': EFFECTIVE_DATE,
+        'scheduled_exit_clock': clock, 'effective_on_planned_exit_date': (EFFECTIVE_DATE if clock==CURRENT_EXIT_CLOCK else AFTERNOON_FROM if clock==AFTERNOON_EXIT_CLOCK else None),
         'session_calendar': {'timezone': TIMEZONE, 'T': None, 'U': planned_exit_date,
                              'resolve': 'T = first actual exchange session after D; U = first actual session after T. Confirm adjacency from this upstream. No presumed dates.'},
         'T': {'scope': 'entire D pool, fixed before observing T', 'daily_files': dayfiles,
@@ -119,13 +119,14 @@ def export(path, d, audit_path=None, *, planned_exit_date=None):
         raise ValueError('duplicate code')
     if ev['type'] == 'full_research_rank_freeze':
         clock=data.get('profit_model_target_exit_clock') or data.get('target_exit_clock') or data.get('training_exit_clock')
-        if clock not in (None, '10:00', '13:01'):
+        if clock not in (None, '10:00', '13:01', '10:19'):
             raise ValueError('unrecognized research target')
         # The captured members stay the same even for legacy-model orderings.
-        new_rank=any('base_1301_rank' in r or 'tech_1301_rank' in r for r in codes)
-        if (clock=='13:01' and count and not new_rank) or (clock=='10:00' and new_rank):
+        suffixes={suffix for suffix in ('10','1301','1019') if any('base_'+suffix+'_rank' in r or 'tech_'+suffix+'_rank' in r for r in codes)}
+        suffix=('10' if clock=='10:00' else clock.replace(':','')) if clock else next(iter(suffixes),'10')
+        if count and suffixes!={suffix}:
             raise ValueError('exit-target metadata and research rank fields disagree')
-        required=['promotion_score_rank','base_1301_rank' if new_rank else 'base_10_rank']
+        required=['promotion_score_rank','base_'+suffix+'_rank']
         for k in required:
             if any(k not in r for r in codes):
                 raise ValueError('missing required ranking '+k)

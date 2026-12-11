@@ -8,9 +8,12 @@ from datetime import datetime, timedelta, time
 
 TIMEZONE = "Asia/Shanghai"
 LEGACY_EXIT_CLOCK = "10:00"
-CURRENT_EXIT_CLOCK = "13:01"
+AFTERNOON_EXIT_CLOCK = "13:01"
+CURRENT_EXIT_CLOCK = "10:19"
+SUPPORTED_CLOCKS = (LEGACY_EXIT_CLOCK, AFTERNOON_EXIT_CLOCK, CURRENT_EXIT_CLOCK)
 # Use U (the planned exit trading date), regardless of when the ranking was frozen.
-EFFECTIVE_DATE = "20261207"
+AFTERNOON_FROM = "20261207"
+EFFECTIVE_DATE = "20261214"
 
 def first_bar_end(clock: str) -> str:
     """Return the minute end label for a continuous-session instruction HH:MM."""
@@ -31,7 +34,9 @@ def policy_for_exit_date(planned_exit_date: str) -> str:
     if not isinstance(planned_exit_date, str) or len(planned_exit_date) != 8 or not planned_exit_date.isascii() or not planned_exit_date.isdigit():
         raise ValueError("planned exit date must be YYYYMMDD")
     datetime.strptime(planned_exit_date, "%Y%m%d")
-    return CURRENT_EXIT_CLOCK if planned_exit_date >= EFFECTIVE_DATE else LEGACY_EXIT_CLOCK
+    if planned_exit_date >= EFFECTIVE_DATE:
+        return CURRENT_EXIT_CLOCK
+    return AFTERNOON_EXIT_CLOCK if planned_exit_date >= AFTERNOON_FROM else LEGACY_EXIT_CLOCK
 
 def planned_exit_fields(planned_exit_date: str) -> dict:
     clock = policy_for_exit_date(planned_exit_date)
@@ -42,7 +47,7 @@ def exit_evidence_matches(event: dict, planned_exit_date: str, *, instruction_cl
     """Validate attribution of a *closed* return; never infer a new-clock fill from its date."""
     clock = policy_for_exit_date(planned_exit_date)
     if instruction_clock is not None:
-        if instruction_clock not in (CURRENT_EXIT_CLOCK, LEGACY_EXIT_CLOCK):
+        if instruction_clock not in SUPPORTED_CLOCKS:
             raise ValueError("unsupported historical instruction clock")
         clock = instruction_clock  # Explicit counterfactual training/replay; no change to scheduled policy.
     if event['exit_date'] < planned_exit_date:

@@ -212,7 +212,7 @@ function drawRank(){
   exitCell(tr,r.code);body.append(tr);
  }
  if(rows.length){
-  const basis="全池按 T 日竞价模拟买入，T+1 到期退出，已扣 0.45% 往返成本。";
+  const basis="全池按 T 日竞价模拟买入，T+1 "+(exitBook?.exit_clock||"时点待核")+" 起模拟退出，已扣 0.45% 往返成本。";
   const t=exitBook?basis+" 到期数据截至 "+date(exitBook.as_of)+"。":exitMode==="missing"?"该日退出数据暂不可核验。":null;
   msg("exitNote",t);
  }else msg("exitNote","");

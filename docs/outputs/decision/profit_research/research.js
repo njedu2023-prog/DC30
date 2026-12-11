@@ -226,7 +226,7 @@ function modelView(){const m=dataset.model;const featureBox=$("featureList");fea
  featureBox.append(contexts);
  featureBox.append(mk("p","字段名来自冻结模型。前瞻采集区提供逐股输入值和覆盖情况。缺少观测的字段保留为空。","muted"),links(link("模型特征来源",artifact)));
  const host=$("modelInfo");host.replaceChildren();const dl=mk("dl",undefined,"infoList"),val=v=>v==null?"未登记":String(v);
- for(const [k,v] of [["最近榜单版本",m.id],["基础模型版本",m.base_id||m.id],["生效日期",date(m.effective_from)],["训练截止",date(m.training_end)],["盈利模型训练",val(m.profit_training_rows)+" 条 / "+val(m.profit_training_days)+" 个信号日"],["训练标签",val(m.verified_sells)+" 条已核验卖出，"+val(m.verified_no_fills)+" 条已核验未成交"],["晋级模型训练",val(m.promotion_fit_rows)+" 条拟合，"+val(m.promotion_calibration_rows)+" 条概率校准"],["岭回归正则化参数",m.ridge_alpha],["计划退出",m.exit_clock],["往返交易成本",percent(m.round_trip_cost,false)],["冻结模型 SHA-256",m.artifact_sha256]]) add(dl,mk("dt",k),mk("dd",val(v)));
+ for(const [k,v] of [["最近榜单版本",m.id],["基础模型版本",m.base_id||m.id],["生效日期",date(m.effective_from)],["训练截止",date(m.training_end)],["盈利模型训练",val(m.profit_training_rows)+" 条 / "+val(m.profit_training_days)+" 个信号日"],["训练标签",val(m.verified_sells)+" 条已核验卖出，"+val(m.verified_no_fills)+" 条已核验未成交"],["晋级模型训练",val(m.promotion_fit_rows)+" 条拟合，"+val(m.promotion_calibration_rows)+" 条概率校准"],["岭回归正则化参数",m.ridge_alpha],["现行 T+1 退出指令",m.scheduled_exit_clock||"待核验"],["冻结模型训练退出时点",m.exit_clock],["往返交易成本",percent(m.round_trip_cost,false)],["冻结模型 SHA-256",m.artifact_sha256]]) add(dl,mk("dt",k),mk("dd",val(v)));
  const source=links(link("冻结模型",artifact),link("模型训练程序",repo+"/blob/main/cascade/train.py"),link("研究数据",new URL("profit-research.json",root)));
  const r4=m.official_profit_release;
  if(r4){for(const [k,v] of [["正式盈利模型",r4.id],["盈4生效信号日",date(r4.effective_from)],["修正权重",percent(r4.weight,false)],["早期盈4训练样本",r4.training_rows+" 个，结算截至 "+date(r4.training_end)],["修正层数据来源",r4.training_origin],["盈4模型 SHA-256",r4.sha256]])add(dl,mk("dt",k),mk("dd",String(v)));source.append(link("查看盈4冻结权重",repo+"/blob/main/cascade/artifacts/rank4-residual-v2.json"));}
@@ -309,7 +309,7 @@ function drawExitStudy(){
  const f=d.groups.profit10,p=d.groups.pool;
  const comparable=ds.filter(x=>finite(x.groups.pool.seat_mean)&&finite(x.groups.profit10.seat_mean));
  const gap=avg(comparable.map(x=>x.groups.profit10.seat_mean-x.groups.pool.seat_mean));
- txt("studyStatus","T 买入日 "+date(d.T)+" · 计划退出日 "+date(d.U)+" · 数据截至 "+date(exitStudy.as_of)+" · "+(d.origin==="at_freeze"?"D 日出榜时采集":d.origin==="pinned_reconstruction"?"D 日特征按冻结版本重建":"D 日特征待核验"));
+ txt("studyStatus","T 买入日 "+date(d.T)+" · 计划退出日 "+date(d.U)+" "+(d.exit_clock||curDays.find(x=>x.D===d.D)?.exit_clock||"时点待核")+" · 数据截至 "+date(exitStudy.as_of)+" · "+(d.origin==="at_freeze"?"D 日出榜时采集":d.origin==="pinned_reconstruction"?"D 日特征按冻结版本重建":"D 日特征待核验"));
  const cards=mk("div",undefined,"exitCards");
  function card(label,value,caption,cls=""){const el=mk("div");el.append(mk("small",label),mk("strong",value,cls),mk("small",caption));cards.append(el);}
  card("盈利前十 · 每席平均净收益",percent(f.seat_mean),(f.n-f.unknown)+" / "+f.n+" 席结果已核实",direction(f.seat_mean));

@@ -13,7 +13,7 @@ from pathlib import Path
 import joblib
 import numpy as np
 from threadpoolctl import threadpool_limits
-from .exit_policy import CURRENT_EXIT_CLOCK, LEGACY_EXIT_CLOCK, EFFECTIVE_DATE, TIMEZONE, first_bar_end, policy_for_exit_date
+from .exit_policy import CURRENT_EXIT_CLOCK, SUPPORTED_CLOCKS, LEGACY_EXIT_CLOCK, EFFECTIVE_DATE, TIMEZONE, first_bar_end, policy_for_exit_date
 from .models import BASE_FEATURES, day, number, quarter, rank_pool
 
 def p1(model,x):
@@ -26,7 +26,7 @@ def score_policy(bundle, signal_date, planned_exit_date):
     target=bundle.get('profit_model_target_exit_clock')
     if target is None and bundle.get('as_of') and policy_for_exit_date(bundle['as_of'])==LEGACY_EXIT_CLOCK:
         target=LEGACY_EXIT_CLOCK
-    if target is not None and target not in (CURRENT_EXIT_CLOCK,LEGACY_EXIT_CLOCK):raise ValueError('Unknown frozen model target')
+    if target is not None and target not in SUPPORTED_CLOCKS:raise ValueError('Unknown frozen model target')
     if planned_exit_date:
         if day(planned_exit_date)<=day(signal_date):raise ValueError('Scheduled T+1 sale must follow the signal date')
         planned=policy_for_exit_date(planned_exit_date)
