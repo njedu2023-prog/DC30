@@ -26,8 +26,8 @@ class Original057Tests(unittest.TestCase):
         previous = model.score(self.base, self.candidates(old_d), old_d)
         self.assertEqual([r["code"] for r in previous], [r["code"] for r in official["rows"]])
         self.assertEqual(model.version_for_day(self.base, old_d), official["model_version"])
-        self.assertEqual(model.version_for_day(self.base, new_d), "+0.57/20261211")
-        ranked = model.score(self.base, reversed(self.candidates(new_d)), new_d)
+        self.assertEqual(model.version_for_day(self.base, new_d), model.SD01_ID)
+        ranked = model._score_legacy(self.base, reversed(self.candidates(new_d)), new_d)
         # Reference scores from the independent original 057 evaluator (all 38 rows).
         encoded = "\n".join(f"{r['code']} {r['profit_score']:.10f}" for r in ranked)
         self.assertEqual(hashlib.sha256(encoded.encode()).hexdigest(),
@@ -54,7 +54,7 @@ class Original057Tests(unittest.TestCase):
         candidates = self.candidates(d)
         day = dict(D=d, T="20261215", U="20261216", status="READY", forward=True,
                    frozen_at="2026-12-14T20:00:00+08:00", model_version=model.ORIGINAL_057_ID,
-                   rows=model.score(self.base, candidates, d), upstream_sha="a"*40,
+                   rows=model._score_legacy(self.base, candidates, d), upstream_sha="a"*40,
                    archive_sha="b"*40, source_pool_digest="f"*64)
         with tempfile.TemporaryDirectory() as root:
             forward_training.freeze(day, candidates, {}, self.base, day["frozen_at"], "at_freeze", root, daily.save)

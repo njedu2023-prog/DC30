@@ -227,6 +227,18 @@ await fits();
 await page.locator("#historyTab").click();await page.locator("#month").selectOption("202612");assert.equal(await page.locator("#detailBody tr").count(),1);
 assert.match(await page.locator("#detailBody").innerText(),/待核实/);await page.locator("#tradeTab").click();assert.match(await page.locator("#detailNote").innerText(),/交易记录/);await fits();
 assert.deepEqual(errors,[]);await page.close();console.log("PASS split pages, ranking, paper account links, ledger controls at "+width+"px; ranking/overview heights "+density.row+"/"+accountHeight+"px");}
+// The score and minute coverage must follow the frozen list on date changes.
+const sd=await browser.newPage();sd.setDefaultTimeout(7000);
+const candidate={...day,D:"20261214",T:"20261215",U:"20261216",exit_clock:"10:19",model_version:"SD01",sd01_minute_count:16,
+ rows:day.rows.map((r,i)=>({...r,sd01_t:r.profit_score+.0045,sd01_night:.01,sd01_morning:-.01,sd01_minute_available:i!==16}))};
+await sd.route("**/data/latest.json*",r=>r.fulfill({json:candidate}));
+await sd.goto(origin);await waitForRows(sd,10);
+assert.match(await sd.locator("#rankModel").innerText(),/SD01.*分钟覆盖 16\/17/);
+assert.match(await sd.locator("#rankBody td.estimatedProfit").first().getAttribute("title"),/隔夜 .*10:19 .*D 日分钟输入缺失/);
+await sd.locator("#datePicker").selectOption(day.D);
+await sd.locator("#rankModel").filter({hasText:"test"}).waitFor();
+assert.doesNotMatch(await sd.locator("#rankModel").innerText(),/SD01|分钟覆盖/);
+await sd.close();console.log("PASS SD01 forecast and legacy list isolation");
 const race=await browser.newPage();race.setDefaultTimeout(7000);await race.goto(origin);
 await race.locator("#datePicker option[value='"+historyDay.D+"']").waitFor({state:"attached"});
 await staleExitResponse(race);
@@ -262,13 +274,16 @@ if(fs.existsSync(path.join(root,"data","latest.json"))){
  await q.locator("#modelLink").click(); await q.locator("#asof").filter({hasText:"统计截至"}).waitFor();
  assert.ok(await q.locator("#profitMetrics tr").count()>0);
  assert.ok(await q.locator("#versions tr").count()>=2);
- assert.match(await q.locator("#profitFit").innerText(),/岭回归/);
+ assert.match(await q.locator("#profitFit").innerText(),/SD01.*三段/);
  assert.equal(await q.locator(".archive details[open]").count(),0);
  const profile=JSON.parse(fs.readFileSync(path.join(root,"data","model-profile.json"),"utf8"));
- const ev=profile.evidence.find(z=>z.scope==="forward"&&z.version===profile.model.id);
+ assert.equal(profile.model.deployed_profit_release.id,"SD01");
+ assert.match(await q.locator("#versions .activeModel").textContent(),/SD01.*当前出榜模型/);
+ const ev=profile.evidence.find(z=>z.scope==="forward"&&z.version==="SD01");
+ if(!ev)assert.equal(await q.locator("#profitValue").innerText(),"暂无样本");
  if(ev){assert.equal(await q.locator("#profitValue").innerText(),ev.mean==null?"待核验":(ev.mean>0?"+":"")+(ev.mean*100).toFixed(2)+"%");
   assert.equal(await q.locator("#promoValue").innerText(),ev.promo10_known?(ev.promo10_hits/ev.promo10_known*100).toFixed(2)+"%":"待核验");}
- await q.locator("#fitArchive summary").click();assert.match(await q.locator("#profitFacts").innerText(),/标签截止/);
+ await q.locator("#fitArchive summary").click();assert.match(await q.locator("#profitFacts").innerText(),/413 项[\s\S]+10:19[\s\S]+标签截止[\s\S]+2026-09-30/);
  await q.locator("#fitArchive summary").click();await q.locator("#sourceArchive summary").click();
  await q.locator("#selected").filter({hasText:snap.model_version}).waitFor();
  await q.goto(origin+"/?d="+snap.D+"#method");await q.waitForURL("**/models.html?d="+snap.D);

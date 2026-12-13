@@ -1,0 +1,43 @@
+{
+  "schema": "dc30.sd01.v1",
+  "id": "SD01",
+  "name": "SD01 三段收益模型",
+  "effective_from": "20261214",
+  "training_source": "原研究权重，训练使用五年本地混合历史（含离线行情和 Tushare 补档），仅本版特许。每日输入只读 a-share-top3-data。",
+  "daily_source": "njedu2023-prog/a-share-top3-data",
+  "training_last_possible_label": "20260930",
+  "last_training_signal": "20260928",
+  "training_days": 1168,
+  "training_rows": {
+    "t": 44487,
+    "night": 44455,
+    "morning": 43979
+  },
+  "clock": "10:19",
+  "bar_end": "10:20",
+  "round_trip_cost": 0.0045,
+  "feature_count": 413,
+  "feature_schema": "dc30.sd01.features.v1",
+  "frozen_cut": "20261001",
+  "formula": "sd01_t + sd01_night + sd01_morning - 0.0045",
+  "legs": [
+    {
+      "key": "t",
+      "file": "sd_t_20261001.cbm",
+      "scale": 0.05,
+      "sha256": "8faf03bab402428e801ec801da5b9024b7e5ff81fae28eb3cedd122df3a16729"
+    },
+    {
+      "key": "night",
+      "file": "sd_night_20261001.cbm",
+      "scale": 0.03,
+      "sha256": "e7d04e3097eb713102ea7b61757205feb117c2079b9eda91fc36fce305ce06c2"
+    },
+    {
+      "key": "morning",
+      "file": "sd_morning_20261001.cbm",
+      "scale": 0.04,
+      "sha256": "a6894d798aaef8278dbf07d1483d806c676203ce2cf6cb3c4953c4d1e99aeb61"
+    }
+  ]
+}

@@ -4,9 +4,9 @@
   const pct = (n, signed = true) => Number.isFinite(n) ? (signed && n > 0 ? "+" : "") + (n * 100).toFixed(2) + "%" : "—";
   const date = d => d.slice(0, 4) + "-" + d.slice(4, 6) + "-" + d.slice(6);
   const text = (tag, value) => Object.assign(document.createElement(tag), {textContent:value});
-  const titles = {base:"基础版", rank4:"盈4版", original057:"原版 057", shadow:"单源窗口候选版"};
-  const {original057,rank4,baseModel,modelName}=window.DC30View;
-  const versionIds={base:baseModel,rank4,original057};
+  const titles = {sd01:"SD01 三段收益模型", base:"基础版", rank4:"盈4版", original057:"原版 057", shadow:"单源窗口候选版"};
+  const {sd01,original057,rank4,baseModel,modelName}=window.DC30View;
+  const versionIds={sd01,base:baseModel,rank4,original057};
   const origins = {official:"正式榜", prospective:"前瞻对照", replay:"历史回放", unavailable:"暂无排名"};
   const fields = {vol_ratio20:"20日量比", amount_ratio20:"20日额比", bias20:"20日乖离", bias30:"30日乖离", bias60:"60日乖离", macd_dif_pct:"MACD DIF", macd_dea_pct:"MACD DEA", macd_hist_pct:"MACD 柱"};
   function table(headers, rows) {
@@ -98,14 +98,15 @@
     id("state").textContent="结果核验截至 "+date(data.as_of)+" · 单源候选版自 "+date(data.start)+" 起前瞻采集。";
     const rows=[];
     for(const k of Object.keys(titles)) {
-      const v=(d.groups[k]||(k==="rank4"?d.groups.official:null))?.[n];
-      const origin=d.origins?.[k] || (!v?"unavailable":k==="rank4"?"official":"prospective");
+      const v=(d.groups[k]||((d.official_version?d.official_version===versionIds[k]:k==="rank4")?d.groups.official:null))?.[n];
+      const origin=d.origins?.[k] || (!v?"unavailable":(d.official_version?d.official_version===versionIds[k]:k==="rank4")?"official":"prospective");
       const label=modelCell(k,origin);
       rows.push(v?[label,pct(v.predicted_mean),v.closed+" / "+v.n,String(v.no_fill),String(v.unknown),pct(v.win_rate,false),
         pct(v.closed_mean),pct(v.seat_mean),v.seat_mean!=null && d.pool.seat_mean!=null?pct(v.seat_mean-d.pool.seat_mean):"—",
         v.auction_known?v.auction_known+" / "+v.n+" · "+pct(v.max_budget_share,false):"—"]:[label,...Array(9).fill("—")]);
     }
     host.append(table(["同日排名","预计净收益","已退出 / 入选","确认未买","待核或持仓","成交胜率","成交净收益","席位净收益","相对全池","竞价有据 / 入选 · 最高占比"],rows));
+    pairedTable(host,"SD01 与原版 057 竞价前冻结对照",data.paired_sd01?.[n],["sd01","original057"]);
     pairedTable(host,"基础、盈4与单源窗口前瞻对照",data.paired?.[n],["base","rank4","shadow"]);
     pairedTable(host,"盈4与原版 057 竞价前冻结对照",data.paired_057?.[n],["rank4","original057"]);
     const coverage=d.coverage || preview?.fields;

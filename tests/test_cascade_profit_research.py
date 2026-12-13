@@ -53,16 +53,38 @@ class Research(unittest.TestCase):
         active = r.model_card(bundle,'20261214')
         self.assertEqual(historical['official_profit_release'], active['rank4_release'])
         self.assertEqual(historical['id'], active['rank4_release']['id'])
-        self.assertEqual(historical['original_057_release'], active['official_profit_release'])
-        self.assertEqual(active['id'], '+0.57/20261211')
-        self.assertEqual(active['artifact_sha256'], model.ORIGINAL_057_SHA256)
+        self.assertEqual(historical['deployed_profit_release'], active['official_profit_release'])
+        self.assertEqual(active['id'], 'SD01')
+        self.assertEqual(active['artifact_sha256'], model.SD01_SHA256)
         self.assertEqual(active['base_artifact_sha256'], historical['artifact_sha256'])
-        self.assertEqual((active['profit_training_rows'],active['profit_training_days'],
-                          active['verified_sells'],active['verified_no_fills']),(243,61,243,0))
+        self.assertEqual(active['sd01_release']['feature_count'], 413)
+        self.assertEqual(set(active['sd01_release']['training_rows']), {'t', 'night', 'morning'})
+        self.assertIsNone(active['ridge_alpha'])
         self.assertEqual((active['training_end'], active['exit_clock'], active['scheduled_exit_clock']),
+                         ('20260930','10:19','10:19'))
+        legacy = r.model_card(bundle, '20261214', model.ORIGINAL_057_ID)
+        self.assertEqual(historical['original_057_release'], legacy['official_profit_release'])
+        self.assertEqual(legacy['id'], '+0.57/20261211')
+        self.assertEqual(legacy['artifact_sha256'], model.ORIGINAL_057_SHA256)
+        self.assertEqual((legacy['profit_training_rows'],legacy['profit_training_days'],
+                          legacy['verified_sells'],legacy['verified_no_fills']),(243,61,243,0))
+        self.assertEqual((legacy['training_end'], legacy['exit_clock'], legacy['scheduled_exit_clock']),
                          ('20261130','13:01','10:19'))
         for field in ('promotion_fit_rows','promotion_calibration_rows','promotion_features','promotion_trees'):
             self.assertEqual(active[field],historical[field])
+
+    def test_sd01_components_are_frozen_and_reconcile_cost_once(self):
+        day, ex = fixtures()
+        day.update(D='20261214', T='20261215', U='20261216', model_version=model.SD01_ID, exit_clock='10:19')
+        ex.update(D=day['D'], T=day['T'], U=day['U'], as_of=day['U'], exit_clock='10:19')
+        ex['rows'][1].update(sell_date=day['U'], sell_time='10:19:00', bar_end='10:20:00')
+        for row in day['rows']:
+            row.update(sd01_t=row['profit_score'], sd01_night=.01, sd01_morning=-.0055, sd01_minute_available=True)
+        merged = r.merge_day(day, ex, day['U'])
+        self.assertEqual(merged['rows'][0]['sd01_night'], .01)
+        day['rows'][0]['profit_score'] -= .0045
+        with self.assertRaisesRegex(ValueError, 'SD01 score'):
+            r.merge_day(day, ex, day['U'])
 
     def test_rolled_exit_reaches_historical_month_and_coverage_after_verification(self):
         from cascade.forward_training import digest

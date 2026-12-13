@@ -1,7 +1,7 @@
 "use strict";
 (()=>{
 const $=id=>document.getElementById(id),mk=(tag,t,cls)=>{const n=document.createElement(tag);if(t!==undefined)n.textContent=t;if(cls)n.className=cls;return n;};
-const {markDualTopTen,original057,rank4,modelName}=window.DC30View;
+const {markDualTopTen,sd01,sd01Facts,sd01Legs,sd01Manifest,original057,rank4,modelName}=window.DC30View;
 const add=(host,...kids)=>host.append(...kids),txt=(id,t)=>$(id).textContent=t;
 const opt=(select,entries,empty)=>{let previous=select.value;select.replaceChildren(new Option(empty,""),...entries.map(([v,t])=>new Option(t,String(v))));if([...select.options].some(x=>x.value===previous))select.value=previous;};
 const root=new URL("../../../data/",document.baseURI),finite=Number.isFinite;
@@ -71,7 +71,7 @@ async function trainingCoverage(){
   const latest=ds.filter(d=>d.feature_rows).at(-1);
   if(latest){
    const missing=Object.entries(latest.input_known).filter(([,n])=>n<latest.n);
-   txt("trainingMissing","最近一期模型输入覆盖（"+date(latest.D)+"） · "+(missing.length?missing.map(([k,n])=>(fieldNames[k]||k)+" "+n+"/"+latest.n).join("，"):"全部模型输入均有观测"));
+   txt("trainingMissing","最近一期基础输入覆盖（"+date(latest.D)+"） · "+(missing.length?missing.map(([k,n])=>(fieldNames[k]||k)+" "+n+"/"+latest.n).join("，"):"登记的基础输入均有观测"));
   }
   txt("trainingOverview","截至 "+date(report.as_of)+" · "+ds.length+" 个正式信号日 · 全池 "+sum("n")+" 条 · 出榜时采集 "+ds.filter(d=>d.origin==="at_freeze").reduce((n,d)=>n+d.feature_rows,0)+" 条 · 按原版本重建 "+ds.filter(d=>d.origin==="pinned_reconstruction").reduce((n,d)=>n+d.feature_rows,0)+" 条 · 已核验晋级结果 "+sum("promoted_known")+" 条 · 计划退出日原始标签已结算 "+sum("settled")+" 条。");
  }catch{coverageFailed=true;drawLab();if(!coverageIndex)txt("trainingOverview","采集索引暂不可核验。");}
@@ -96,8 +96,8 @@ async function init(){
  if(unverifiedDigest)notices.push("此浏览器无法校验归档 SHA-256 指纹。");
  $("loadState").hidden=!notices.length;txt("loadState",notices.join(" "));
  $("exportJson").disabled=false;const release=base.model.official_profit_release;
- const versions=[...new Set([base.model.original_057_release?.id,release?.id,...days.map(d=>d.model_version)].filter(Boolean))];
- const deployed=[base.model.original_057_release,release].filter(r=>r?.id&&dateRx.test(r.effective_from)).sort((a,b)=>b.effective_from.localeCompare(a.effective_from))[0];
+ const deployed=base.model.deployed_profit_release||base.model.sd01_release||release;
+ const versions=[...new Set([deployed?.id,release?.id,...days.map(d=>d.model_version)].filter(Boolean))];
  opt($("version"),versions.map(v=>[v,modelName(v)+(v===deployed?.id?"（当前出榜模型 · D "+date(deployed.effective_from)+" 起）":"")]),"全部版本");
  for(const option of $("version").options)option.classList.toggle("current-version",option.value===deployed?.id);
  if(firstLoad && release && days.some(d=>d.status==="READY" && d.model_version===release.id))$("version").value=release.id;
@@ -257,6 +257,7 @@ function addForwardEvidence(details,r){
 }
 function evidenceDetails(r){
  const d=mk("details",undefined,"eDetail");d.append(mk("summary","查看"));
+ if(r.model_version===sd01)d.append(mk("p",sd01Legs(r)));
  const fields=[["正式榜版本",r.model_version],["T 竞价日",date(r.T)],["计划退出日",date(r.U)],["买入价",finite(r.buy_price)?r.buy_price.toFixed(2):"待核验"],["卖出价",finite(r.sell_price)?r.sell_price.toFixed(2):"待核验"],["分钟线结束",r.bar_end||"待核验"]];
  if(r.sell_date)fields.push(["实际模拟退出",date(r.sell_date)+" "+(r.sell_time||"")]);
  if(r.maturity_status)fields.push(["计划退出日状态",statusLabel(r.maturity_status)]);
@@ -273,8 +274,21 @@ function drawEvidence(){if(!dataset)return;const word=$("query").value.trim().to
  more.append(evidenceDetails(r));add(tr,mk("td",date(r.D)),markDualTopTen(mk("td",r.code+" "+(r.name||"")),r.profit_rank,r.promotion_rank),mk("td","盈"+r.profit_rank),mk("td",percent(r.profit_score),direction(r.profit_score)),mk("td","晋"+r.promotion_rank),mk("td",percent(r.promotion_probability,false)),mk("td",statusLabel(r.status==="SETTLED"&&!isSettled(r)?"UNKNOWN":r.status)),mk("td",percent(result),direction(result)),more);tb.append(tr);}
  txt("pagerInfo",visibleRows.length?"共 "+visibleRows.length+" 条 · 第 "+pg+" / "+pages+" 页":"当前筛选下没有记录");$("previous").disabled=pg<=1;$("next").disabled=pg>=pages;
 }
-function modelView(){const m=dataset.model, filled=m.id===original057, profitArtifact=filled?repo+"/blob/main/cascade/artifacts/original-057.json":artifact;const featureBox=$("featureList");featureBox.replaceChildren();
- for(const [title,fields] of [["盈利模型 · 岭回归",m.features],["晋级模型 · 直方图梯度提升",m.promotion_features]]){
+function modelView(){
+ const m=dataset.model, deployed=m.deployed_profit_release||m.sd01_release||m.official_profit_release;
+ const filled=m.id===original057, active=m.sd01_release, latestSD=m.id===sd01;
+ const profitArtifact=latestSD?sd01Manifest:filled?repo+"/blob/main/cascade/artifacts/original-057.json":artifact;
+ const featureBox=$("featureList");featureBox.replaceChildren();
+ if(active){
+  const section=mk("details");
+  section.append(mk("summary",modelName(sd01)+" · "+active.feature_count+" 项输入"),
+   mk("p","D 日分钟数据不足时保留缺值，股票仍在全池排名。原始字段覆盖与模型衍生输入分别统计。","caption"),
+   links(link("查看 SD01 冻结清单",sd01Manifest)));
+  featureBox.append(section);
+ }
+ const lists=[["晋级模型 · 直方图梯度提升",m.promotion_features]];
+ if(!latestSD)lists.unshift([modelName(m.id)+" · 岭回归",m.features]);
+ for(const [title,fields] of lists){
   const list=Array.isArray(fields)?fields.filter(v=>typeof v==="string"):[];
   const section=mk("details");section.append(mk("summary",title+" · "+list.length+" 个登记输入"));
   const tags=mk("div",undefined,"fieldList");for(const name of list)tags.append(mk("code",name));add(section,tags,links(link("查看冻结模型与字段",fields===m.features?profitArtifact:artifact)));featureBox.append(section);
@@ -282,15 +296,23 @@ function modelView(){const m=dataset.model, filled=m.id===original057, profitArt
  const contexts=mk("div",undefined,"featureContext");
  contexts.append(mk("h3","D 日扩展特征"),mk("p","每日另存行业、池内成交额占比、换手率、竞价行情、尾盘封板、开板回封和分钟量价等信息。逐股可用性以当日特征档案为准。","caption"));
  featureBox.append(contexts);
- featureBox.append(mk("p","字段名来自冻结模型。前瞻采集区提供逐股输入值和覆盖情况。缺少观测的字段保留为空。","muted"),links(link("模型特征来源",artifact)));
+ featureBox.append(mk("p","前瞻采集区提供逐股原始输入和覆盖情况。缺少观测的字段保留为空。","muted"),links(link("基础模型特征来源",artifact)));
  const host=$("modelInfo");host.replaceChildren();const dl=mk("dl",undefined,"infoList"),val=v=>v==null?"未登记":String(v);
- for(const [k,v] of [["最近榜单版本",m.id],["基础模型版本",m.base_id||m.id],["最近榜单版本生效日",date((m.official_profit_release?.id===m.id&&m.official_profit_release.effective_from)||m.effective_from)],["训练截止",date(m.training_end)],["盈利模型训练",val(m.profit_training_rows)+" 条 / "+val(m.profit_training_days)+" 个信号日"],["训练标签",filled?"已买入并退出的扣费净收益":val(m.verified_sells)+" 条已核验卖出，"+val(m.verified_no_fills)+" 条已核验未成交"],["晋级模型训练",val(m.promotion_fit_rows)+" 条拟合，"+val(m.promotion_calibration_rows)+" 条概率校准"],["岭回归正则化参数",m.ridge_alpha],["现行 T+1 退出指令",m.scheduled_exit_clock||"待核验"],["冻结模型训练退出时点",m.exit_clock],["往返交易成本",percent(m.round_trip_cost,false)],["冻结模型 SHA-256",m.artifact_sha256]]) add(dl,mk("dt",k),mk("dd",val(v)));
- const source=links(link("冻结模型",profitArtifact),link("模型训练程序",repo+"/blob/main/cascade/train.py"),link("研究数据",new URL("profit-research.json",root)));
+ const appendFacts=items=>{for(const [k,v] of items)add(dl,mk("dt",k),mk("dd",val(v)));};
+ if(deployed)appendFacts([["当前出榜模型",modelName(deployed.id)]]);
+ if(active)appendFacts([...sd01Facts(active),["SD01 清单 SHA-256",active.sha256]]);
+ appendFacts([["最近榜单版本",m.id],["最近榜单版本生效日",date((m.official_profit_release?.id===m.id&&m.official_profit_release.effective_from)||m.effective_from)],["基础模型版本",m.base_id||m.id],["晋级模型训练",val(m.promotion_fit_rows)+" 条拟合，"+val(m.promotion_calibration_rows)+" 条概率校准"],["现行 T+1 退出指令",m.scheduled_exit_clock||"待核验"],["往返交易成本",percent(m.round_trip_cost,false)]]);
+ if(!latestSD)appendFacts([["最近榜单训练截止",date(m.training_end)],["最近榜单盈利训练",val(m.profit_training_rows)+" 条 / "+val(m.profit_training_days)+" 个信号日"],["训练标签",filled?"已买入并退出的扣费净收益":val(m.verified_sells)+" 条已核验卖出，"+val(m.verified_no_fills)+" 条已核验未成交"],["岭回归正则化参数",m.ridge_alpha],["最近榜单训练退出时点",m.exit_clock],["冻结模型 SHA-256",m.artifact_sha256]]);
+ const source=links(link("基础模型",artifact),link("基础模型训练程序",repo+"/blob/main/cascade/train.py"),link("研究数据",new URL("profit-research.json",root)));
+ if(active)source.append(link("SD01 冻结清单",sd01Manifest));
  const next=m.original_057_release;
- if(next){for(const [k,v] of [["原版 057",next.id],["057 生效信号日",date(next.effective_from)],["057 冻结训练",next.training_rows+" 笔已退出交易 · "+next.training_days+" 个信号日 · 标签截至 "+date(next.training_end)],["057 拟合退出时点",next.fit_exit_clock],["057 权重 SHA-256",next.sha256]])add(dl,mk("dt",k),mk("dd",String(v)));source.append(link("原版 057 冻结权重",repo+"/blob/main/cascade/artifacts/original-057.json"));}
+ if(next){
+  appendFacts([["原版 057 对照",next.id],["057 冻结训练",next.training_rows+" 笔已退出交易 · "+next.training_days+" 个信号日 · 标签截至 "+date(next.training_end)],["057 拟合退出时点",next.fit_exit_clock],["057 权重 SHA-256",next.sha256]]);
+  source.append(link("原版 057 冻结权重",repo+"/blob/main/cascade/artifacts/original-057.json"));
+ }
  const r4=m.rank4_release||(m.official_profit_release?.id===rank4?m.official_profit_release:null);
  if(r4){for(const [k,v] of [["盈4盈利模型",r4.id],["盈4生效信号日",date(r4.effective_from)],["修正权重",percent(r4.weight,false)],["早期盈4训练样本",r4.training_rows+" 个，结算截至 "+date(r4.training_end)],["修正层数据来源",r4.training_origin],["盈4模型 SHA-256",r4.sha256]])add(dl,mk("dt",k),mk("dd",String(v)));source.append(link("查看盈4冻结权重",repo+"/blob/main/cascade/artifacts/rank4-residual-v2.json"));}
- if(m.source_repo==="njedu2023-prog/a-share-top3-data"&&/^[a-f0-9]{40}$/i.test(m.source_sha||""))source.append(link("训练数据版本","https://github.com/"+m.source_repo+"/tree/"+m.source_sha));add(host,dl,source,mk("p","本页展示已发布的模型与证据，不会触发训练、升级或下单。","muted"));
+ if(m.source_repo==="njedu2023-prog/a-share-top3-data"&&/^[a-f0-9]{40}$/i.test(m.source_sha||""))source.append(link("最近冻结榜训练数据版本","https://github.com/"+m.source_repo+"/tree/"+m.source_sha));add(host,dl,source,mk("p","本页展示已发布的模型与证据，不会触发训练、升级或下单。","muted"));
 }
 function exportData(){if(!dataset)return;
  const payload={schema:"dc30.profit-research.export.v1",as_of:dataset.as_of,scope,filters:{model_version:$("version").value,year:$("year").value,month:$("month").value,from:infoDate("from"),to:infoDate("to"),query:$("query").value,rank:$("rankFilter").value,status:$("rowStatus").value,evidence_day:$("evidenceDay").value},archive_months_unavailable:missing,used_pages_fallback:fallbackUsed,archive_digest_unavailable:unverifiedDigest,

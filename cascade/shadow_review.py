@@ -70,7 +70,7 @@ def paired_summary(days, names):
     result = {}
     for size in map(str, SIZES):
         common = [d for d in days if d['pool']['seat_mean'] is not None
-                  and all(d['origins'][key] in ('official', 'prospective')
+                  and all((key == 'official' or d['origins'].get(key) in ('official', 'prospective'))
                           and d['groups'][key][size]['seat_mean'] is not None for key in names)]
         versions = {}
         for key in names:
@@ -94,9 +94,9 @@ def cumulative_summary(days):
         result[scope] = {}
         for size in map(str, SIZES):
             versions = {}
-            for key in ('base', 'rank4', 'original057', 'shadow'):
+            for key in ('base', 'rank4', 'original057', 'sd01', 'shadow'):
                 samples = [(day, day['groups'][key][size]) for day in days
-                           if day['origins'][key] in origins]
+                           if day['origins'].get(key) in origins]
                 row = {col: sum(group[col] for _, group in samples) for col in counts}
                 known = row['closed'] + row['no_fill']
                 gain = math.fsum(group['closed_sum'] for _, group in samples)
@@ -148,10 +148,16 @@ def build(data, *, save_detail=None):
                     origins=dict(base='prospective',rank4='official',original057='unavailable',shadow='unavailable'))
         ranks={'base':(day['rows'],'base_profit_rank','base_profit_score'),
                'official':(day['rows'],'profit_rank','profit_score')}
-        if day['model_version'] == m.ORIGINAL_057_ID:
-            item['origins'].update(rank4='prospective',original057='official')
+        if day['model_version'] in (m.SD01_ID, m.ORIGINAL_057_ID):
+            item['origins']['rank4']='prospective'
             ranks['rank4']=(day['rows'],'rank4_profit_rank','rank4_profit_score')
-            ranks['original057']=ranks['official']
+            if day['model_version'] == m.SD01_ID:
+                item['origins'].update(sd01='official',original057='prospective')
+                ranks['sd01']=ranks['official']
+                ranks['original057']=(day['rows'],'original057_profit_rank','original057_profit_score')
+            else:
+                item['origins']['original057']='official'
+                ranks['original057']=ranks['official']
         else:
             ranks['rank4']=ranks['official']
             replay=replay_original_057(training,labels[d],day,model)
@@ -186,16 +192,18 @@ def build(data, *, save_detail=None):
                 exit_clock=item['exit_clock'], official_version=day['model_version'], origins=item['origins'],
                 as_of=obs['as_of'], frozen_list_sha256=obs['frozen_hash'], feature_sha256=labels[d].get('feature_sha256'),
                 original057_sha256=m.ORIGINAL_057_SHA256, outcome_path=final['path'],
+                **({'sd01_sha256':m.SD01_SHA256} if 'sd01' in ranks else {}),
                 rows=list(detail.values())))
+        # No SD01 backfill. Older detail files remain byte-identical.
+        item['origins'].setdefault('sd01', 'unavailable')
         days.append(item)
-    paired=paired_summary(days,('base','rank4','shadow'))
-    for section in paired.values():
-        section['versions']['official']=section['versions']['rank4']
+    paired=paired_summary(days,('base','rank4','shadow','official'))
     return dict(schema='dc30.shadow-review.v2',version=shadow.VERSION,start=shadow.START,
-                deployed_profit_release=dict(id=m.version_for_day(model,m.ORIGINAL_057_START),effective_from=m.ORIGINAL_057_START),
+                deployed_profit_release=dict(id=m.SD01_ID,effective_from=m.SD01_START,sha256=m.SD01_SHA256),
                 original057_start=m.ORIGINAL_057_START, original057_sha256=m.ORIGINAL_057_SHA256,
                 as_of=idx['as_of'],budget_cny=BUDGET,days=days,paired=paired,
-                paired_057=paired_summary(days,('original057','rank4')), cumulative=cumulative_summary(days))
+                paired_057=paired_summary(days,('original057','rank4')),
+                paired_sd01=paired_summary(days,('sd01','original057')), cumulative=cumulative_summary(days))
 
 
 def refresh(data):

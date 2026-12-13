@@ -1,4 +1,4 @@
-"""Deterministic, dependency-free evaluation of a pinned HGB/Platt -> Ridge bundle.
+"""Versioned D-day ranking with frozen HGB/Platt and profit models.
 
 The caller establishes the integrity and completeness of D's stock universe.
 This module deliberately cannot fetch prices, train or place orders.
@@ -136,6 +136,11 @@ R4_SHA256 = "bb51ff7386182853794df7c4d137470d2fa6f38aa5307772655f727d4d589e30"
 R4_INPUTS = ("opens", "first", "seal_ratio", "turnover", "amount_ratio5", "bias5", "bias20", "d_gap")
 
 
+SD01_START = "20261214"
+SD01_ID = "SD01"
+SD01_SHA256 = "5d6d932ebc02949a8b8e169c4f9f76db8c0d76ea5c9079a290017a5331a759b1"
+
+
 ORIGINAL_057_START = "20261214"
 ORIGINAL_057_ID = "+0.57/20261211"
 ORIGINAL_057_SHA256 = "ecec47d4b54911164c4d34dc092f251b14cb742396330c2b59ad23a78a754419"
@@ -167,13 +172,28 @@ def rank4_release(model):
     return release
 
 
+def sd01_release():
+    path = "cascade/artifacts/sd01/manifest.json"
+    body = (ROOT.parent / path).read_bytes()
+    check(hashlib.sha256(body).hexdigest() == SD01_SHA256, "SD01 manifest digest mismatch")
+    meta = json.loads(body)
+    check(meta["schema"] == "dc30.sd01.v1" and meta["id"] == SD01_ID
+          and meta["effective_from"] == SD01_START and meta["daily_source"] == SOURCE
+          and meta["feature_count"] == 413 and meta["clock"] == "10:19"
+          and meta["round_trip_cost"] == .0045
+          and date(meta["training_last_possible_label"]) < SD01_START
+          and [leg["key"] for leg in meta["legs"]] == ["t", "night", "morning"],
+          "SD01 contract mismatch")
+    return dict(meta, sha256=SD01_SHA256, artifact_path=path)
+
+
 def version_for_day(model, signal_date):
-    if date(signal_date) >= ORIGINAL_057_START:
-        return original_057_release(model)["name"]
+    if date(signal_date) >= SD01_START:
+        return sd01_release()["id"]
     return rank4_release(model)["version"] if signal_date >= R4_START else model["model_id"]
 
 
-def score(model, candidates, signal_date):
+def _score_legacy(model, candidates, signal_date):
     candidates = list(candidates)
     rows = _base_score(model, candidates, signal_date)
     if signal_date < R4_START:
@@ -210,3 +230,57 @@ def score_original_057(model, candidates, signal_date):
     """Run the original frozen scorer on D's full pool, independently of the official release calendar."""
     head = original_057_release(model)["ridge"]
     return _base_score(model, candidates, signal_date, conditional_head=head)
+
+
+def archive_sd01_inputs(candidates, sd01_inputs):
+    """Preserve the exact float32 vectors with the D snapshot, independent of future prices."""
+    import base64
+    import numpy as np
+    for candidate in candidates:
+        array = np.asarray(sd01_inputs[candidate['ts_code']], dtype='<f4')
+        check(array.shape == (413,) and not np.isinf(array).any(), "invalid SD01 input")
+        raw = array.tobytes()
+        candidate['context']['sd01'] = dict(
+            schema='dc30.sd01.features.v1', encoding='base64-little-endian-float32',
+            sha256=hashlib.sha256(raw).hexdigest(), values=base64.b64encode(raw).decode('ascii'))
+
+
+def _sd01_predictions(meta, codes, inputs):
+    """Run the three original CatBoost artifacts. No fit, rescaling by day or model blending."""
+    import numpy as np
+    from catboost import CatBoostRegressor
+    check(inputs is not None and len(codes) == len(inputs) and set(codes) == set(inputs),
+          "SD01 requires matching full-pool D inputs")
+    x = np.asarray([inputs[c] for c in codes], dtype='f4')
+    check(x.shape == (len(codes), meta['feature_count']) and not np.isinf(x).any(),
+          "invalid SD01 feature shape or values")
+    available = np.isfinite(x[:, 315:364]).all(axis=1)
+    check(np.all(available | (np.isnan(x[:, 315:364]).all(axis=1) & (x[:, 364:] == 0).all(axis=1))),
+          "inconsistent SD01 minute indicators")
+    parts = []
+    for leg in meta['legs']:
+        body = (ROOT / 'artifacts/sd01' / leg['file']).read_bytes()
+        check(hashlib.sha256(body).hexdigest() == leg['sha256'], "SD01 weight digest mismatch")
+        tree = CatBoostRegressor().load_model(blob=body)
+        check(len(tree.feature_names_) == x.shape[1] and tree.tree_count_ == 95,
+              "incompatible SD01 model")
+        parts.append(tree.predict(x, thread_count=1)[:, 0] * leg['scale'])
+    scores = np.column_stack(parts)
+    check(np.isfinite(scores).all(), "non-finite SD01 score")
+    net = scores.sum(axis=1) - meta['round_trip_cost']
+    order = np.lexsort((codes, -np.round(net, 11))).argsort() + 1
+    return {c: dict(sd01_t=float(t), sd01_night=float(n), sd01_morning=float(a),
+                    sd01_minute_available=bool(ok), profit_score=float(y), profit_rank=int(r))
+            for c, (t, n, a), y, r, ok in zip(codes, scores, net, order, available, strict=True)}
+
+
+def score(model, candidates, signal_date, *, sd01_inputs=None):
+    """Only the official scores nominate the ten paper accounts. Keep all comparison scores."""
+    rows = _score_legacy(model, candidates, signal_date)
+    if signal_date < SD01_START or not rows:
+        return rows
+    result = _sd01_predictions(sd01_release(), sorted(r['code'] for r in rows), sd01_inputs)
+    for r in rows:
+        r.update(original057_profit_score=r['profit_score'], original057_profit_rank=r['profit_rank'],
+                 **result[r['code']])
+    return sorted(rows, key=lambda r: r['profit_rank'])

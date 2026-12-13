@@ -8,7 +8,7 @@ import re
 from . import source as s
 from .daily import prove
 from .ledger import SCHEMA as LEDGER_SCHEMA, FUNDING
-from .model import date
+from .model import date, SD01_START, SD01_ID, SD01_SHA256
 from src.dc30.exit_policy import policy_for_exit_date
 
 def read(path):
@@ -30,6 +30,14 @@ def receipt(out, d):
             or not re.fullmatch('[0-9a-f]{64}',day.get('source_pool_digest',''))):
         raise ValueError('invalid frozen date, pool or provenance; preserve evidence and investigate')
     prove(rows,d)
+    if d >= SD01_START:
+        if (day['model_version'] != SD01_ID or day.get('model_sha256') != SD01_SHA256
+                or day.get('sd01_minute_count') != sum(r.get('sd01_minute_available') is True for r in rows)):
+            return False,'SD01 release or minute coverage mismatch'
+        if any(not all(k in r for k in ('sd01_t','sd01_night','sd01_morning','sd01_minute_available',
+                                        'original057_profit_rank','rank4_profit_rank')) or
+               abs(r['sd01_t']+r['sd01_night']+r['sd01_morning']-.0045-r['profit_score']) > 1e-12 for r in rows):
+            return False,'SD01 leg or comparison mismatch'
     if (read(out/'latest.json') != day or d not in (read(out/'history.json') or {}).get('dates',[])):
         return False,'missing current index or latest pointer'
     exits = read(out/'exits'/(d+'.json')) or {}

@@ -1,12 +1,12 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>DC30 · 模型与数据</title><link rel="stylesheet" href="./cascade.css?v=split1"><link rel="stylesheet" href="./models.css?v=archive2">
-<script defer src="./cascade-common.js?v=official057"></script><script defer src="./models.js?v=official057"></script></head>
+<title>DC30 · 模型与数据</title><link rel="stylesheet" href="./cascade.css?v=split1"><link rel="stylesheet" href="./models.css?v=sd01-20261214">
+<script defer src="./cascade-common.js?v=sd01-20261214"></script><script defer src="./models.js?v=sd01-20261214"></script></head>
 <body class="archivePage"><a class="skip" href="#training">跳到模型概览</a>
 <header><div class="wrap head"><h1>DC30 <span class="slash">/</span> 模型与数据</h1><a class="backHome" id="back" href="./index.html">← 返回双榜</a></div></header>
 <main class="wrap"><nav class="workspace" aria-label="页面导航"><a href="./index.html#rankings">名单与两项排序</a><a href="./accounts.html">盈利累计统计</a><a href="./promotion.html">晋级累计统计</a><a href="./ledger.html">模拟账本</a><a href="./models.html" class="active" aria-current="page">模型与数据</a><a href="./outputs/decision/profit_research/">盈利模型研究台 ↗</a></nav>
 <div id="transport" class="notice" role="status" hidden></div>
-<section id="training" aria-labelledby="overviewTitle"><div class="intro"><div><h2 id="overviewTitle">双模型表现</h2><p>当前版本的正式前瞻表现，按已核验的模拟结果统计。</p><p id="scheduledRelease" hidden></p></div>
+<section id="training" aria-labelledby="overviewTitle"><div class="intro"><div><h2 id="overviewTitle">双模型表现</h2><p>按当前出榜模型的正式名单统计已核验的模拟结果。</p><p id="scheduledRelease" hidden></p></div>
 <div class="stamp"><span id="release"></span><span id="asof">读取中…</span></div></div>
 <div class="modelGrid">
 <article class="modelCard profit"><div class="cardHead"><div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 18h16M6 14l4-4 3 2 5-6m-4 0h4v4"/></svg></div><div><h3>盈利模型</h3><p id="profitFit">预计扣费净收益</p></div><a href="./outputs/decision/profit_research/">逐股研究 ↗</a></div>
@@ -20,7 +20,7 @@
 <details id="fitArchive"><summary><span>训练记录</span><small>样本、参数与截止日期</small></summary><div class="detailBody fitGrid">
 <div><h3>盈利模型</h3><dl id="profitFacts" class="facts"></dl></div>
 <div><h3>晋级模型</h3><dl id="promoFacts" class="facts"></dl></div>
-<p class="footnote wide">训练截止日为最后一个已知结果日期。训练完成时刻未留档，权重入库时间见历史版本。</p></div></details>
+<p class="footnote wide">训练标签截止日限定可用结果的最晚日期，各段样本可能重合。训练完成时刻未留档。</p></div></details>
 <details id="metricsArchive"><summary><span>完整能力指标</span><small>分版本数据与统计口径</small></summary><div class="detailBody">
 <h3>盈利模型</h3><div class="scroll" tabindex="0" aria-label="盈利模型能力指标"><table><thead><tr><th>版本 · 样本</th><th>信号日数</th><th>可核验 / 前十席位</th><th>已平仓 / 确认未买</th><th>前十平均净收益</th><th>平仓胜率</th><th>前十超全池</th><th>可比日数</th></tr></thead><tbody id="profitMetrics"></tbody></table></div>
 <p class="footnote">已核验席位等权。确认未买计零收益，未核实或未到期保留未知。胜率仅统计已平仓交易。收益差先按同日盈利前十平均净收益率减去全池平均净收益率计算，再对结果完整的交易日取平均。</p>

@@ -50,7 +50,10 @@ def freeze(day, candidates, context, model, captured_at, origin, out, save):
              rank4_sha256=m.R4_SHA256 if day['D']>=m.R4_START else None,
              upstream_repository=s.REPO,upstream_sha=day['upstream_sha'],archive_sha=day['archive_sha'],
              frozen_list_sha256=digest(day),pool_sha256=day['source_pool_digest'],context=context,rows=rows)
-    if day['D'] >= m.ORIGINAL_057_START:
+    if day['model_version'] == m.SD01_ID:
+        obj.update(base_model_sha256=model['_artifact_sha256'], model_sha256=m.SD01_SHA256,
+                   original057_sha256=m.ORIGINAL_057_SHA256)
+    elif day['model_version'] == m.ORIGINAL_057_ID:
         obj.update(base_model_sha256=model['_artifact_sha256'], model_sha256=m.ORIGINAL_057_SHA256)
     immutable(Path(out)/'forward-training/features'/(day['D']+'.json'),obj,save)
 
@@ -159,9 +162,15 @@ def reconstruct(day, source, archive, out, recorded_at, save):
     path=Path(out)/'forward-training/features'/(day['D']+'.json')
     pins=read(Path(out)/'feature-vintages.json')
     ctx={};d=day['D'];model=m.load_model()
-    candidates,_=s.candidates(source,archive,d,{k:v for k,v in pins.items() if k<d},research=ctx)
+    candidates,_=s.candidates(source,archive,d,{k:v for k,v in pins.items() if k<d},research=ctx,
+                              extensions=day['model_version']==m.SD01_ID)
+    sd01_inputs = {}
+    if day['model_version'] == m.SD01_ID and candidates:
+        from . import sd01_features
+        sd01_inputs = sd01_features.build(source, archive, d, candidates)
+        m.archive_sd01_inputs(candidates, sd01_inputs)
     if (hashlib.sha256(archive.read(f'{s.PREFIX}/pools/{d}.json')).hexdigest()!=day['source_pool_digest']
-        or day['model_version']!=m.version_for_day(model,d) or m.score(model,candidates,d)!=day['rows']):
+        or day['model_version']!=m.version_for_day(model,d) or m.score(model,candidates,d,sd01_inputs=sd01_inputs)!=day['rows']):
         raise ValueError('reconstruction does not reproduce the entire frozen ranking')
     stamp=read(path)['recorded_at'] if path.exists() else recorded_at
     freeze(day,candidates,ctx,model,stamp,'pinned_reconstruction',out,save)

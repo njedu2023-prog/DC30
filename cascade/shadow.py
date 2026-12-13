@@ -12,10 +12,15 @@ VERSION = 'single-source-ridge-windows-v1'
 
 def calculate(day, feature, main, archive, model):
     d = day['D']
+    official = day['model_version']
+    expected_hash = {m.SD01_ID: m.SD01_SHA256, m.ORIGINAL_057_ID: m.ORIGINAL_057_SHA256}.get(
+        official, model['_artifact_sha256'])
     if not (day['forward'] and day['status'] in ('READY', 'EMPTY')
             and feature['origin'] == 'at_freeze' and feature['frozen_list_sha256'] == ft.digest(day)
-            and feature['model_sha256'] == (m.ORIGINAL_057_SHA256 if d >= m.ORIGINAL_057_START else model['_artifact_sha256'])
-            and (d < m.ORIGINAL_057_START or feature.get('base_model_sha256') == model['_artifact_sha256'])
+            and feature['model_sha256'] == expected_hash
+            and (official not in (m.SD01_ID, m.ORIGINAL_057_ID)
+                 or (feature.get('model_version') == official and feature.get('base_model_sha256') == model['_artifact_sha256']))
+            and (official != m.SD01_ID or feature.get('original057_sha256') == m.ORIGINAL_057_SHA256)
             and feature['upstream_repository'] == s.REPO and feature['upstream_sha'] == main.head
             and feature['archive_sha'] == day['archive_sha']):
         raise ValueError('unmatched frozen inputs')
@@ -64,7 +69,7 @@ def calculate(day, feature, main, archive, model):
                 daily_blobs=blobs,frozen_list_sha256=ft.digest(day),feature_sha256=ft.digest(feature),
                 original_coverage={k:sum(r['inputs'][k] is not None for r in feature['rows']) for k in FIELDS},
                 coverage={k:sum(r['inputs'][k] is not None for r in rows) for k in FIELDS},rows=rows)
-    if d >= m.ORIGINAL_057_START:
+    if official in (m.SD01_ID, m.ORIGINAL_057_ID):
         snapshot['official_model_sha256'] = feature['model_sha256']
     return snapshot
 

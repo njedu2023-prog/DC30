@@ -11,7 +11,7 @@ from .exits import SCHEMA as EXIT_SCHEMA, scheduled_clock
 from src.dc30.exit_policy import CURRENT_EXIT_CLOCK
 from .ledger import CODE, date8
 from .model import (SOURCE, R4_SHA256, ORIGINAL_057_ID, ORIGINAL_057_SHA256, ORIGINAL_057_START,
-                    original_057_release, rank4_release)
+                    SD01_ID, SD01_START, sd01_release, original_057_release, rank4_release)
 
 SCHEMA = 'dc30.profit-research.v1'
 MONTH_SCHEMA = 'dc30.profit-research.month.v1'
@@ -29,7 +29,7 @@ def number(value):
     return type(value) in (int, float) and math.isfinite(value)
 
 
-def model_card(model, signal_date=None):
+def model_card(model, signal_date=None, frozen_version=None):
     h, ridge, tr = model['hgb'], model['ridge'], model['training']
     fold = next(f for f in tr['promotion_folds'] if f['asof'] == model['effective_from'])
     r4 = rank4_release(model)
@@ -43,9 +43,12 @@ def model_card(model, signal_date=None):
                        training_rows=frozen['train_closed'], training_days=frozen['train_signal_days'],
                        training_end=frozen['training_last_possible_label'], fit_exit_clock=frozen['clock'],
                        target='filled_net_return')
-    use_057 = bool(signal_date and signal_date >= ORIGINAL_057_START)
+    deployed = sd01_release()
+    use_sd01 = frozen_version == SD01_ID if frozen_version else bool(signal_date and signal_date >= SD01_START)
+    use_057 = frozen_version == ORIGINAL_057_ID if frozen_version else bool(signal_date and signal_date >= ORIGINAL_057_START)
     version = previous['id'] if signal_date and signal_date >= previous['effective_from'] else model['model_id']
-    card = dict(official_profit_release=conditional if use_057 else previous, original_057_release=conditional,
+    card = dict(deployed_profit_release=deployed, sd01_release=deployed,
+                official_profit_release=conditional if use_057 else previous, original_057_release=conditional,
                 rank4_release=previous, base_id=model['model_id'], base_effective_from=model['effective_from'],
                 base_artifact_sha256=model['_artifact_sha256'], id=version, features=list(ridge['features']),
                 promotion_features=list(model['features']), training_end=tr['ridge_max_label'],
@@ -56,7 +59,15 @@ def model_card(model, signal_date=None):
                 promotion_fit_rows=fold['train_n'], promotion_calibration_rows=fold['calibration_n'],
                 promotion_trees=len(h['trees']), ridge_alpha=ridge['alpha'], source_repo=model['source']['repo'],
                 source_sha=model['source']['commit'], artifact_sha256=model['_artifact_sha256'])
-    if use_057:
+    if use_sd01:
+        # The three regressors have distinct labels and row counts. Do not reuse Ridge's
+        # training totals or imply the mixed-source weights came from one upstream SHA.
+        card.update(id=SD01_ID, official_profit_release=deployed, features=[],
+                    effective_from=deployed['effective_from'], training_end=deployed['training_last_possible_label'],
+                    profit_training_rows=None, profit_training_days=deployed['training_days'], verified_sells=None,
+                    verified_no_fills=None, exit_clock=deployed['clock'], ridge_alpha=None,
+                    source_repo=None, source_sha=None, artifact_sha256=deployed['sha256'])
+    elif use_057:
         card.update(id=conditional['id'], features=list(frozen['ridge']['features']),
                     effective_from=conditional['effective_from'], training_end=conditional['training_end'],
                     profit_training_rows=conditional['training_rows'], profit_training_days=conditional['training_days'],
@@ -112,7 +123,14 @@ def merge_day(day, evidence, as_of):
             check(ex['sell_date']==out['U'] and out['U'] <= evidence['as_of'] and ex.get('bar_end')
                   and number(ex['buy_price']) and number(ex['sell_price']) and min(ex['buy_price'],ex['sell_price'])>0,
                   'missing due-day settlement evidence')
-        out['rows'].append({**{k:r[k] for k in RANK_COLS}, **{k:ex.get(k) for k in EXIT_COLS}})
+        merged = {**{k:r[k] for k in RANK_COLS}, **{k:ex.get(k) for k in EXIT_COLS}}
+        if day['model_version'] == SD01_ID:
+            legs = ('sd01_t', 'sd01_night', 'sd01_morning')
+            check(all(number(r.get(k)) for k in legs), 'missing SD01 component')
+            check(math.isclose(sum(r[k] for k in legs) - 0.0045, r['profit_score'], abs_tol=1e-12),
+                  'SD01 score does not match frozen components')
+            merged.update({k:r[k] for k in (*legs, 'sd01_minute_available')})
+        out['rows'].append(merged)
     return out
 
 
@@ -168,7 +186,9 @@ def refresh_research(days, model, as_of, out, *, save, promotion=None):
     days = sorted(days, key=lambda d:d['D'])
     check(len({d['D'] for d in days}) == len(days), 'duplicate ranking day')
     latest_month = days[-1]['D'][:6] if days else None
-    index = dict(schema=SCHEMA, as_of=as_of, simulation_only=True, model=model_card(model, days[-1]["D"] if days else None), days=[], archives=[])
+    latest = next((d for d in reversed(days) if d['status'] != 'DATA_PENDING'), {})
+    index = dict(schema=SCHEMA, as_of=as_of, simulation_only=True,
+                 model=model_card(model, latest.get('D'), latest.get('model_version')), days=[], archives=[])
     study_dir = out/'exit-study'
     study_idx = study_dir/'index.json'
     studies = {d['D']:d for d in json.loads(study_idx.read_bytes())['days']} if study_idx.is_file() else {}

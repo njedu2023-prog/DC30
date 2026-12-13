@@ -105,9 +105,12 @@ async function launch() {
     assert.equal(await dates.isVisible(),false);
     const toolbar=comp.locator('#shadow .shadow-controls');
     const currentLabel=comp.locator('#shadow-release');
-    assert.match(await currentLabel.innerText(),/原版\s*057/);
+    assert.match(await currentLabel.innerText(),/当前出榜模型.*SD01/);
+    assert.equal(await comp.locator('#version .current-version').getAttribute('value'),'SD01');
+    assert.match(await comp.locator('#modelInfo').innerText(),/SD01[\s\S]+413 项[\s\S]+10:19/);
     assert.match(await currentLabel.innerText(),/2026-12-14/);
-    await comp.locator('#shadow-totals tbody tr').filter({hasText:'原版 057'}).first().locator('.model-current').waitFor();
+    await comp.locator('#shadow-totals tbody tr').filter({hasText:'SD01'}).first().locator('.model-current').waitFor();
+    assert.equal(await totalRow.locator('.model-current').count(),0);
     for(const width of [1280,375]){
       await comp.setViewportSize({width,height:850});
       await compact(comp);
@@ -131,13 +134,15 @@ async function launch() {
 
     await historyMode.click();
     assert.equal(await panel.isVisible(),true);
-    assert.equal(await panel.locator('table').first().locator('tbody tr').count(),4);
+    assert.equal(await panel.locator('table').first().locator('tbody tr').count(),5);
+    await panel.getByRole('cell',{name:/SD01.*暂无排名/}).waitFor();
     await dates.selectOption('20261208');await size.selectOption('3');
     await historyMode.click();
     await comp.locator('#shadow-scope').selectOption('replay');
     const nextD='20261214';
     compData.days.push({...originalDay,D:nextD,comparison_path:'exit-study/comparisons/'+nextD+'.json',
-      origins:{...originalDay.origins,rank4:'prospective',original057:'official'}});
+      official_version:'SD01',groups:{...originalDay.groups,sd01:originalDay.groups.official},
+      origins:{...originalDay.origins,rank4:'prospective',original057:'prospective',sd01:'official'}});
     compData.as_of=nextD;
     await comp.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
     await dates.locator('option[value="'+nextD+'"]').waitFor({state:'attached'});
@@ -148,7 +153,8 @@ async function launch() {
     assert.equal(await dates.inputValue(),'20261208');
 
     await dates.selectOption(nextD);await size.selectOption('10');
-    await panel.getByRole('cell',{name:/原版 057.*(正式榜|该日正式|当日正式)/}).waitFor();
+    await panel.getByRole('cell',{name:/SD01.*正式榜/}).waitFor();
+    await panel.getByRole('cell',{name:/原版 057.*前瞻对照/}).waitFor();
     assert.match(await comp.locator('#shadow-comparison-file').getAttribute('href'),/20261214\.json$/);
     await comp.close();
     const incomplete=await browser.newPage();await incomplete.route('**/'+rootData,r=>r.fulfill({json:sample}));await incomplete.route('**/'+archivePath,r=>r.fulfill({json:{...archive,days:[]}}));await incomplete.goto(url);await incomplete.locator('#rankBody tr').first().waitFor();assert.match(await incomplete.locator('#loadState').innerText(),/202611/);assert.equal((await download(incomplete)).evidence.length,12);await incomplete.close();
@@ -217,6 +223,7 @@ async function launch() {
       await refreshing.close();console.log('PASS final deferred exit refresh, mature days, daily exclusions, user filters');
     }
     const live=await browser.newPage();await live.goto(url);await live.locator('#rankBody tr').first().waitFor();
+    await live.locator('#resetFilters').click();
     await live.locator('#studyDay option[value="20261208"]').waitFor({state:'attached'});
     await live.locator('#studyDay').selectOption('20261208');
     await live.locator('#studyResult').getByText('招金黄金 000506.SZ').waitFor();

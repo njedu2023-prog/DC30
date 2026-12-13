@@ -78,7 +78,18 @@ def build(source,archive,out,now=None,*,expected_date=None):
             research_context={}
             rows,rec=s.candidates(source,archive,d,pins,research=research_context,extensions=True)
             s.require((rec.get('T'),rec.get('U'))==(t,u),'首板池与交易日历不一致')
-            ranked=prove(m.score(model,rows,d),d);stamp=dt.datetime.now(s.BJ) if live_clock else now
+            vectors = {}
+            if d >= m.SD01_START and rows:
+                from . import sd01_features
+                vectors = sd01_features.build(source, archive, d, rows)
+            ranked = prove(m.score(model, rows, d, sd01_inputs=vectors), d)
+            if d >= m.SD01_START:
+                m.archive_sd01_inputs(rows, vectors)
+                day.update(model_sha256=m.SD01_SHA256,
+                           sd01_minute_count=sum(r['sd01_minute_available'] for r in ranked))
+                if day['sd01_minute_count'] < len(ranked):
+                    print(f"::warning::SD01 {d} minute data {day['sd01_minute_count']}/{len(ranked)}. Missing inputs preserved.")
+            stamp=dt.datetime.now(s.BJ) if live_clock else now
             cutoff=dt.datetime.combine(dt.datetime.strptime(t,'%Y%m%d').date(),dt.time(9,15),s.BJ)
             captured=dt.datetime.fromisoformat(rec['captured_at']); s.require(captured.tzinfo and captured<=stamp,'候选池时间凭证未就绪')
             eligible=stamp<cutoff and stamp>=dt.datetime.combine(dt.datetime.strptime(d,'%Y%m%d').date(),dt.time(15),s.BJ)

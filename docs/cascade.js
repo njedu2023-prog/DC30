@@ -193,7 +193,7 @@ function drawRank(){
   const td=cell(tr);td.className="rankCol";
   const tag=el("span",String(n));tag.className="rankBadge "+kind;
   tag.setAttribute("aria-label",prefix+"第 "+n+" 名");td.append(tag);
-  const score=el("span",pct(value,sign));if(sign){direction(score,value);score.classList.add("estimatedProfit");}score.classList.add("phoneMetric");td.append(score);
+  const score=el("span",pct(value,sign));if(sign){direction(score,value);score.classList.add("estimatedProfit");}score.classList.add("phoneMetric");td.append(score);return score;
  }
  for(const r of lst){
   const tr=el("tr"),codeCell=cell(tr),code=el("span",r.code),stock=cell(tr);
@@ -203,8 +203,9 @@ function drawRank(){
   inline.className="inlineCode";name.className="stock";
   stock.append(inline," ",name);window.DC30View.markDualTopTen(stock,r.profit_rank,r.promotion_rank);
   cell(tr,industryFor(r.code)).className="industryCol industry";
-  badge(tr,r.profit_rank,"profitBadge","盈利",r.profit_score,true);
+  const mobileScore=badge(tr,r.profit_rank,"profitBadge","盈利",r.profit_score,true);
   const value=cell(tr,pct(r.profit_score,true));direction(value,r.profit_score);value.classList.add("metricCol","estimatedProfit");
+  if(day.model_version===window.DC30View.sd01)value.title=mobileScore.title=window.DC30View.sd01Legs(r);
   badge(tr,r.promotion_rank,"promotionBadge","晋级",r.promotion_probability,false);
   cell(tr,pct(r.promotion_probability)).className="metricCol";
   const obs=observed.get(r.code),result=cell(tr);result.className="resultCol";result.append(truth(promotionLabel(obs),obs==null?"pending":obs?"final":"neutral"));
@@ -238,7 +239,13 @@ function paint(d=null){
  const curr=day?.D||d;updateDates(curr);set("rankDate","D 日 "+date(curr));
  const version=day?.model_version, filled=version===window.DC30View.original057;
  set("rankModel",version?"盈利模型 · "+window.DC30View.modelName(version):"");visible("rankModel",!!version);
- const meaning=filled?"盈利分表示模拟买入后预计扣费净收益，训练退出时点为 13:01。":"盈利分表示模型预计的席位净收益。";
+ const isSD01=version===window.DC30View.sd01;
+ $("rankModel").classList.toggle("sd01",isSD01);
+ if(isSD01&&day.rows.length){
+  const n=day.sd01_minute_count;
+  $("rankModel").append(" · D 日分钟覆盖 "+(Number.isInteger(n)&&n>=0&&n<=day.rows.length?n+"/"+day.rows.length:"待核验"));
+ }
+ const meaning=isSD01?"SD01 按 D 日信息预测 T 买入至收盘、隔夜和次日开盘至 10:19 的收益，合计扣除 0.45% 成本。D 日分钟数据不全时保留缺值。":filled?"盈利分表示模拟买入后预计扣费净收益，训练退出时点为 13:01。":"盈利分表示模型预计的席位净收益。";
  set("profitBasis","完整首板晋级与盈利排序。"+meaning);
  $("profitHeading").title=meaning;
  const stamp=day?.frozen_at&&new Date(day.frozen_at);

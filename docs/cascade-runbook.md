@@ -6,7 +6,7 @@
 
 [盈利模型研究台](outputs/decision/profit_research/)按正式前瞻和历史回放分开展示排名表现及逐股证据。读取每日发布的数据快照，不触发训练，不向影子账本写入。
 
-页面沿用[参考页](https://njedu2023-prog.github.io/DC20/)的历史日期、双榜切换、晋级表现和模拟账户视图。晋级模型学习次日收盘封二板。原版 `+0.57/20261211` 从 D 信号日 2026-12-14 开始给全池排序，盈利分估计模拟买入并退出后的扣费净收益。原版训练用 243 笔已退出交易，训练标签按 13:01 核验。此前的基础版和盈4版采用席位收益口径，基础训练包含 243 笔卖出和 214 席确认未买。缺少分钟行情的概率随股票活跃度而变化。
+页面沿用[参考页](https://njedu2023-prog.github.io/DC20/)的历史日期、双榜切换、晋级表现和模拟账户视图。晋级模型学习次日收盘封二板。自 D 信号日 2026-12-14 起，正式盈利排序使用 SD01 的三份原研究权重，模拟买入本金上的 T 日、隔夜和次日上午预估收益之和扣一次 0.45% 成本。原版 057 作为同日对照。仅本次发布的 SD01 权重获准保留离线历史和 Tushare 补档的混合训练来源，详见[冻结记录](../cascade/artifacts/README.md)。此前的基础版和盈4版采用席位收益口径，基础训练包含 243 笔卖出和 214 席确认未买。缺少分钟行情的概率随股票活跃度而变化。
 
 ## 来源及发布时间
 
@@ -37,8 +37,9 @@ GitHub Pages 沿用 main 分支的 docs 目录。网页在正式站点优先读�
 在完整工作树检出两个指定上游分支后，可从根目录运行以下检查。每日程序只读两个上游检出，不包含券商接口或训练步骤。
 
 ```sh
+python -m pip install --only-binary=:all: -r cascade/requirements-sd01.txt
 python -m unittest discover -s tests -p 'test_cascade*.py'
 python -m cascade.daily --upstream /path/to/upstream-main --archive /path/to/upstream-minute --out /tmp/dc30-data
 ```
 
-生产任务由 GitHub Actions 写入本仓库。需要复原完整历史账户时，从仓库复制已有 docs/data 到独立输出目录，再运行推理。倒换权重须单独测试和人工发布。日常推理无需安装训练库。[模型参数、训练脚本和证据](../cascade/artifacts/README.md)
+生产任务由 GitHub Actions 写入本仓库。需要复原完整历史账户时，从仓库复制已有 docs/data 到独立输出目录，再运行推理。倒换权重须单独测试和人工发布。每日运行使用固定的 CatBoost、NumPy 和 pandas 版本。[模型参数、训练脚本和证据](../cascade/artifacts/README.md)

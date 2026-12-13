@@ -80,6 +80,10 @@ class ShadowTests(unittest.TestCase):
         day = next(d for d in data['days'] if d['D'] == '20261207')
         self.assertEqual(day['origins']['rank4'], 'official')
         self.assertEqual(day['origins']['original057'], 'replay')
+        self.assertEqual(day['origins']['sd01'], 'unavailable')
+        self.assertNotIn('sd01', day['groups'])
+        self.assertEqual(data['deployed_profit_release']['id'], 'SD01')
+        self.assertEqual(data['cumulative']['replay']['10']['sd01']['days'], 0)
         self.assertEqual(day['groups']['rank4'], day['groups']['official'])
         self.assertEqual(day['groups']['original057']['10']['n'], 10)
         # Replayed rankings must not contribute to a prospective head-to-head.
@@ -94,6 +98,58 @@ class ShadowTests(unittest.TestCase):
         result = review.paired_summary([day, simulated], ('rank4', 'original057'))
         self.assertEqual(result['10']['days'], 1)
         self.assertAlmostEqual(result['10']['versions']['original057']['excess'], 0.01)
+
+    def test_sd01_and_057_share_frozen_universe_and_final_outcomes(self):
+        day, feature, main, _, mod = fixture()
+        d = model.SD01_START
+        day.update(D=d, T='20261215', U='20261216', model_version=model.SD01_ID, source_pool_digest='d'*64,
+                   frozen_at='2026-12-14T20:00:00+08:00')
+        codes = [r['code'] for r in day['rows']]
+        candidates = [dict(date=d, ts_code=r['code'], f=r['inputs'], name=r['name'], context={})
+                      for r in feature['rows']]
+        for i, row in enumerate(day['rows']):
+            row.update(rank4_profit_rank=2-i, rank4_profit_score=.01*i,
+                       original057_profit_rank=2-i, original057_profit_score=.02*i,
+                       profit_rank=i+1, profit_score=.03-.01*i)
+        with tempfile.TemporaryDirectory() as t:
+            root=Path(t)
+            ft.freeze(day, candidates, {}, mod, day['frozen_at'], 'at_freeze', root, save)
+            feature=ft.read(root/'forward-training/features'/(d+'.json'))
+            self.assertEqual(feature['model_sha256'], model.SD01_SHA256)
+            self.assertEqual(feature['original057_sha256'], model.ORIGINAL_057_SHA256)
+            self.assertEqual(feature['base_model_sha256'], mod['_artifact_sha256'])
+            arc=Reader(day['archive_sha'], {f'{source.PREFIX}/window_calendar/{d}.json':
+                       dict(schema='dc30.window-calendar.v1',provider='trade_cal',exchange='SSE',D=d,sessions=[d])})
+            with self.assertRaisesRegex(ValueError,'unmatched'):
+                shadow.calculate(day,dict(feature,model_sha256=model.ORIGINAL_057_SHA256),main,arc,mod)
+            frozen=shadow.freeze(day,feature,main,arc,mod,root,save,lambda:dt.datetime.fromisoformat(day['frozen_at']))
+            self.assertEqual(frozen['official_model_sha256'], model.SD01_SHA256)
+            save(root/'days'/(d+'.json'),day)
+            keys={k:day[k] for k in ('D','T','U')}
+            obs=dict(**keys,as_of=day['U'],frozen_hash=ft.digest(day),rows=[
+                dict(code=codes[0],final_status='SETTLED',filled_net=.12),
+                dict(code=codes[1],final_status='SETTLED',filled_net=-.04)])
+            save(root/'exit-study/x.json',obs)
+            save(root/'exit-study/index.json',dict(as_of=day['U'],days=[
+                dict(D=d,revisions=[dict(path='x.json',sha256=ft.digest(obs))])]))
+            lab=dict(**keys,as_of=day['U'],rows=[dict(code=c) for c in codes])
+            save(root/'forward-training/l.json',lab)
+            save(root/'forward-training/index.json',dict(days=[dict(D=d,feature_sha256=ft.digest(feature),
+                revisions=[dict(path='l.json',rows_sha256=ft.digest(lab['rows']))])]))
+            v=review.build(root,save_detail=save)
+            result=v['days'][0]
+            self.assertEqual(result['origins']['sd01'],'official')
+            self.assertEqual(result['origins']['original057'],'prospective')
+            self.assertEqual(result['groups']['sd01'],result['groups']['official'])
+            self.assertEqual(v['paired_sd01']['1']['days'],1)
+            self.assertEqual(v['paired_sd01']['1']['versions']['sd01']['seat_mean'],.12)
+            self.assertEqual(v['paired_sd01']['1']['versions']['original057']['seat_mean'],-.04)
+            self.assertEqual(v['paired']['1']['versions']['official']['seat_mean'],.12)
+            self.assertEqual(v['cumulative']['forward']['1']['sd01']['days'],1)
+            self.assertEqual(v['cumulative']['replay']['1']['original057']['days'],0)
+            detail=ft.read(root/result['comparison_path'])
+            self.assertEqual(detail['rows'][0]['rankings']['sd01']['rank'],1)
+            self.assertEqual(detail['rows'][0]['rankings']['original057']['rank'],2)
 
     def test_paired_analysis_and_rejects_late_snapshot(self):
         day,feature,main,arc,mod=fixture()

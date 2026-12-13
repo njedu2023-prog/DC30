@@ -31,11 +31,32 @@ async function read(file) {
   const data=await res.json();return {data,base};
 }
 
+const sd01="SD01";
+const sd01Manifest="https://github.com/njedu2023-prog/DC30/blob/main/cascade/artifacts/sd01/manifest.json";
+function sd01Legs(r){
+  const parts=[r.sd01_t,r.sd01_night,r.sd01_morning];
+  if(!parts.every(num))return "三段预测明细待核验";
+  return "预计 T 买入至收盘 "+pct(parts[0],true)+" · 隔夜 "+pct(parts[1],true)+" · 次日开盘至 10:19 "+pct(parts[2],true)+" · 往返扣费 0.45%"+(r.sd01_minute_available===false?" · D 日分钟输入缺失":"");
+}
+function sd01Facts(r){
+  const count=n=>Number.isInteger(n)?n.toLocaleString("zh-CN")+" 笔":"待核验";
+  return [
+    ["生效信号日",date(r.effective_from)],
+    ["全池打分","以模拟买入本金为基准，三段预计收益相加后扣除 0.45% 往返成本。"],
+    ["模型输入",(r.feature_count??"待核验")+" 项。D 日分钟数据不全时按模型规则保留缺值。"],
+    ["T 竞价至收盘",count(r.training_rows?.t)],
+    ["收盘至次日开盘",count(r.training_rows?.night)],
+    ["开盘至 "+(r.clock||"计划退出"),count(r.training_rows?.morning)],
+    ["训练标签截止",date(r.training_last_possible_label)],
+    ["训练信号日",Number.isInteger(r.training_days)?r.training_days+" 日":"待核验"],
+    ["训练来源",r.training_source||"待核验"]
+  ];
+}
 const original057="+0.57/20261211";
 const rank4="dc30-firstboard-rank4-residual-1301-v2-20261207";
 const baseModel="dc30-firstboard-hgb-platt-ridge-1301-v1-20261201";
 function modelName(version){
-  return version===original057?"原版 057":version===rank4?"盈4修正版":version===baseModel?"基础双榜":version||"版本待核验";
+  return version===sd01?"SD01 三段收益模型":version===original057?"原版 057":version===rank4?"盈4修正版":version===baseModel?"基础双榜":version||"版本待核验";
 }
 function markDualTopTen(host,profit,promotion){
   if([profit,promotion].every(n=>Number.isInteger(n)&&n>=1&&n<=10)){
@@ -46,5 +67,5 @@ function markDualTopTen(host,profit,promotion){
   }
   return host;
 }
-return {$,el,set,visible,datere,date,num,fixed,pct,direction,cell,msg,opts,order,read,markDualTopTen,modelName,original057,rank4,baseModel};
+return {$,el,set,visible,datere,date,num,fixed,pct,direction,cell,msg,opts,order,read,markDualTopTen,modelName,sd01,sd01Manifest,sd01Legs,sd01Facts,original057,rank4,baseModel};
 })());
