@@ -1,7 +1,7 @@
 {
-  "signal_date": "20261211",
-  "reason": "Refresh pending T+1 execution schedules after the December 14 switch to 10:19 Asia/Shanghai. Preserve the frozen rankings.",
-  "archive_run_id": 48780629897,
-  "archive_commit": "4f6702a36f7940acc7e0657d71017a0f63c820cd",
-  "original_run_id": null
+  "signal_date": "20261214",
+  "reason": "No post-close cascade run by 20:15 CST. The December 14 pool of 33, official exchange calendar, D and prior-session input hashes and maturity evidence have now been verified.",
+  "original_run_id": null,
+  "archive_run_id": 49284061898,
+  "archive_commit": "16f82106fb16016fc52b65bec27ddab655178f29"
 }
