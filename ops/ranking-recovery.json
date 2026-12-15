@@ -1,7 +1,7 @@
 {
-  "signal_date": "20261214",
-  "reason": "No post-close cascade run by 20:15 CST. The December 14 pool of 33, official exchange calendar, D and prior-session input hashes and maturity evidence have now been verified.",
-  "original_run_id": null,
-  "archive_run_id": 49284061898,
-  "archive_commit": "16f82106fb16016fc52b65bec27ddab655178f29"
+  "signal_date": "20261215",
+  "reason": "Scheduled run 49501972309 skipped scoring at 16:54 CST, outside the evening window. No evening run by 20:15. Verified the recovered 30-stock pool, exchange calendar, input hashes and maturity evidence.",
+  "original_run_id": 49501972309,
+  "archive_run_id": 49538313238,
+  "archive_commit": "d0dd7dd51a8742b02e290ab01099a2ef86191906"
 }
