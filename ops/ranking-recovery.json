@@ -1,7 +1,7 @@
 {
-  "signal_date": "20261216",
-  "reason": "Scheduled run 49724237373 skipped scoring outside the evening window at 13:11 Beijing. No evening run by 20:15. Verified recovered 24-stock pool, SSE calendar, input hashes and maturity evidence.",
-  "original_run_id": 49724237373,
-  "archive_run_id": 49795387227,
-  "archive_commit": "f294db6c48fdb1efbab16713b3b8a8b24f5a2071"
+  "signal_date": "20261217",
+  "reason": "No run for 20261217 by 20:15 Beijing. The 04:24 scan 49896427916 checked 20261216 only. Verified the recovered 36-stock pool, SSE calendar, input hashes and all 31 maturity and rollover minute files.",
+  "original_run_id": null,
+  "archive_run_id": 50051987803,
+  "archive_commit": "710e73dddf464f630dc86707a8bf022bb8aed849"
 }
