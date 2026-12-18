@@ -1,0 +1,82 @@
+name: DC30 archive readiness
+on:
+  schedule:
+    # Check the runner clock even if GitHub is delivering old cron events.
+    - cron: '23 * * * *'
+      timezone: 'Asia/Shanghai'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/dc30_watch.yml'
+      - 'scripts/dc30_watch.py'
+      - 'tests/test_cascade_watch.py'
+permissions: {}
+concurrency:
+  group: dc30-archive-watch
+  cancel-in-progress: false
+jobs:
+  inspect:
+    if: github.repository == 'njedu2023-prog/DC30' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      date: ${{ steps.watch.outputs.date }}
+    steps:
+      - name: Ignore delivery outside the Beijing window before checkout
+        id: window
+        env:
+          TZ: Asia/Shanghai
+        run: |
+          dow=$(date +%u)
+          hm=$(date +%H%M)
+          if [[ "$GITHUB_EVENT_NAME" != schedule || ( "$dow" < 6 && "$hm" > 1844 && "$hm" < 2010 ) ]]; then
+            echo 'inspect=true' >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.window.outputs.inspect == 'true'
+        with:
+          ref: main
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/dc30_watch.py
+            /tests/test_cascade_watch.py
+      - name: Check simulated run times and duplicate handling
+        if: steps.window.outputs.inspect == 'true'
+        run: python3 -B -m unittest discover -s tests -p test_cascade_watch.py -b
+      - name: Check dated archive in the sole upstream
+        id: watch
+        if: steps.window.outputs.inspect == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -B scripts/dc30_watch.py
+
+  request:
+    needs: inspect
+    if: needs.inspect.outputs.date != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      actions: write
+    steps:
+      - name: Request the existing workflow in this repository only
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SIGNAL_DATE: ${{ needs.inspect.outputs.date }}
+          TZ: Asia/Shanghai
+        run: |
+          set -euo pipefail
+          [[ "$SIGNAL_DATE" =~ ^[0-9]{8}$ ]]
+          verify=true
+          if [[ "$GITHUB_EVENT_NAME" == schedule ]]; then
+            hm=$(date +%H%M)
+            [[ "$SIGNAL_DATE" == "$(date +%Y%m%d)" && "$hm" > 1929 && "$hm" < 2015 ]] || exit 0
+            verify=false
+          fi
+          gh api --method POST repos/njedu2023-prog/DC30/actions/workflows/cascade.yml/dispatches \
+            -f ref=main -f "inputs[signal_date]=$SIGNAL_DATE" -f "inputs[verify_only]=$verify"
+          echo "DC30 accepted $SIGNAL_DATE (verify_only=$verify)"
