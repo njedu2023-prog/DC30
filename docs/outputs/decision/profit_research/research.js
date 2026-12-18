@@ -90,20 +90,21 @@ async function init(){
   ingest(a.days);if(!unverifiedDigest)archivedMonths.set(file.sha256,a);
  }catch{missingMonths.push(/^\d{6}$/.test(file?.month)?file.month:"月份不明");}}}
  await Promise.all(Array.from({length:Math.min(4,slices.length)},loadArchives));missing=missingMonths;dataset=base;days=[...indexed.values()].sort((a,b)=>b.D.localeCompare(a.D));
- const start=days.filter(d=>d.status==="READY").at(-1)?.D;txt("asOf",(start?"正式名单 D "+date(start)+" 起 · ":"")+"数据截至 "+date(base.as_of)+" · 来源 DC30 研究档案");$("asOf").parentElement.classList.add("loaded");
+ const start=days.filter(d=>d.status==="READY").at(-1)?.D;txt("asOf",(start?"正式名单自 "+date(start)+" 起 · ":"")+"数据截至 "+date(base.as_of));$("asOf").parentElement.classList.add("loaded");
  const notices=[];if(fallbackUsed)notices.push("最新仓库数据读取失败，已回退到本站静态快照。请核对数据日期。");
  if(missing.length)notices.push("部分月度归档未能核验（"+[...new Set(missing)].sort().join("、")+"），统计与导出仅涵盖已读取的日期。");
  if(unverifiedDigest)notices.push("此浏览器无法校验归档 SHA-256 指纹。");
  $("loadState").hidden=!notices.length;txt("loadState",notices.join(" "));
  $("exportJson").disabled=false;const release=base.model.official_profit_release;
- const deployed=base.model.deployed_profit_release||base.model.sd01_release||release;
+ const deployed=deployedModel(base);
  const versions=[...new Set([deployed?.id,release?.id,...days.map(d=>d.model_version)].filter(Boolean))];
- opt($("version"),versions.map(v=>[v,modelName(v)+(v===deployed?.id?"（当前出榜模型 · D "+date(deployed.effective_from)+" 起）":"")]),"全部版本");
+ opt($("version"),versions.map(v=>[v,modelName(v)+(v===deployed?.id?"（当前出榜模型）":"")]),"全部版本");
  for(const option of $("version").options)option.classList.toggle("current-version",option.value===deployed?.id);
  if(firstLoad && release && days.some(d=>d.status==="READY" && d.model_version===release.id))$("version").value=release.id;
  modelView();draw(!firstLoad);
  }catch(e){$("loadState").hidden=false;txt("loadState",(dataset?"本次更新失败，当前数据截至 "+date(dataset.as_of)+"。":"研究数据暂不可用。")+(e.message||"请稍后刷新")+"。");}
 }
+const deployedModel=({model})=>model.deployed_profit_release||model.sd01_release||model.official_profit_release;
 function inScope(){return days.filter(d=>d.status===scope&&(!$("version").value||d.model_version===$("version").value));}
 function periodOptions(){const scoped=inScope(),uniq=a=>[...new Set(a)].sort().reverse();
  opt($("year"),uniq(scoped.map(d=>d.D.slice(0,4))).map(v=>[v,v]),"全部年份");
@@ -112,6 +113,8 @@ function draw(keepPage=false){if(!dataset)return;periodOptions();const a=infoDat
  curDays=inScope().filter(d=>(!y||d.D.startsWith(y))&&(!m||d.D.startsWith(m))&&(!a||d.D>=a)&&(!b||d.D<=b));
  allRows=curDays.flatMap(d=>d.rows.map(row=>({...row,D:d.D,T:d.T,U:d.U,kind:d.status,model_version:d.model_version,final_exit_path:d.final_exit_path}))).sort((a,b)=>b.D.localeCompare(a.D)||a.profit_rank-b.profit_rank);
  $("forward").setAttribute("aria-pressed",String(scope==="READY"));$("replay").setAttribute("aria-pressed",String(scope==="BACKTEST"));
+ const deployed=deployedModel(dataset);
+ txt("modelStart",deployed&&$("version").value===deployed.id?"· "+date(deployed.effective_from)+" 起":"");
  txt("scopeLabel",stateWord());txt("scopeNote",a&&b&&a>b?"起始日期晚于截至日期，请调整区间。":(scope==="READY"?"仅统计正式冻结榜单。":"按历史榜单回放，表现单独计算。")+" 当前范围 "+curDays.length+" 个信号日。");
  drawLab();drawExitStudy();
  const coverage=$("dayCoverage");coverage.replaceChildren();const cal=mk("div",undefined,"days");
@@ -182,12 +185,65 @@ function drawLab(){
  for(const [l,v] of [["T 竞价有行情",has?total(selected,"auction_observed"):"—"],["T 晋级已核验",has?total(selected,"promoted_known"):"—"],["扣费成交已结算",settled]]){const t=mk("div");add(t,mk("small",l),mk("b",v));tiles.append(t);}
  quality.append(tiles,mk("p","核验截至 "+date(dataset.as_of)+"。"+(has?"特征记录含出榜时采集和原版本重建。竞价行情用于模拟成交核验，已核验席位结果含确认未成交的现金席位。":scope==="BACKTEST"?"历史回放单独统计。前瞻采集指标仅对正式名单展示。":"所选区间与前瞻索引尚未完整匹配，未核实项显示为 —。"),"caption"));
 }
-function describe(arr){
- const a=arr.slice().sort((x,y)=>x-y),n=a.length;return {settled:n,win_rate:n?a.filter(x=>x>0).length/n:null,mean:avg(a),median:n?(a[Math.floor((n-1)/2)]+a[Math.floor(n/2)])/2:null,worst:n?a[0]:null};
+// Fixed notional per trade, matching the model comparison. Round only after summing.
+const stakeCny=100000;
+const moneyFormat=new Intl.NumberFormat("zh-CN",{minimumFractionDigits:2,maximumFractionDigits:2,signDisplay:"exceptZero"});
+const money=x=>finite(x)?moneyFormat.format(x):"—";
+let rankSummary=null;
+function rankStats(rows){
+ const returns=nums(rows),settled=returns.length;
+ const wins=returns.filter(x=>x>0).length,noFill=rows.filter(r=>r.status==="NO_FILL").length;
+ const sum=returns.reduce((total,r)=>total+r,0);
+ returns.sort((x,y)=>x-y);
+ return {
+  candidates:rows.length,settled,wins,no_fill:noFill,pending:rows.length-settled-noFill,
+  realized_equal_budget_cny:settled?Number((sum*stakeCny).toFixed(2)):null,
+  win_rate:settled?wins/settled:null,mean:settled?sum/settled:null,
+  median:settled?(returns[Math.floor((settled-1)/2)]+returns[Math.floor(settled/2)])/2:null,
+  worst:returns[0]??null
+ };
 }
-function rankingTable(){ranks=[];const tb=$("rankBody");tb.replaceChildren();
- for(let rank=1;rank<=10;rank++){const rows=allRows.filter(r=>r.profit_rank===rank),s={rank,candidates:rows.length,...describe(nums(rows))};ranks.push(s);
- const tr=mk("tr");add(tr,mk("td","盈"+rank),mk("td",s.candidates),mk("td",s.settled),mk("td",percent(s.win_rate,false)),...["mean","median","worst"].map(k=>mk("td",percent(s[k]),direction(s[k]))));tb.append(tr);}
+function showRankEvidence(rank){
+ for(const id of ["query","rowStatus","evidenceDay"])$(id).value="";
+ $("rankFilter").value=String(rank);
+ pg=1;drawEvidence();location.hash="evidence";
+ $("rankFilter").focus({preventScroll:true});
+}
+function rankingTable(){
+ const top=allRows.filter(r=>r.profit_rank<=10);
+ ranks=Array.from({length:10},(_,i)=>({rank:i+1,...rankStats(top.filter(r=>r.profit_rank===i+1))}));
+ rankSummary={stake_cny:stakeCny,...rankStats(top)};
+ const s=rankSummary;
+ const metric=(id,value,cls="")=>{txt(id,value);$(id).className=cls;};
+ txt("rankRange",stateWord()+" · "+(curDays.length?date(curDays.at(-1).D)+" 至 "+date(curDays[0].D):"暂无记录"));
+ metric("rankTotal",money(s.realized_equal_budget_cny),direction(s.realized_equal_budget_cny));
+ txt("rankPrincipal",s.settled?"已结算投入 "+(s.settled*stakeCny/10000).toLocaleString("zh-CN")+" 万元":"暂无已结算成交");
+ txt("rankClosed",s.settled+" / "+s.candidates);
+ txt("rankPending","未买 "+s.no_fill+" · 待结 "+s.pending);
+ txt("rankWin",percent(s.win_rate,false));
+ txt("rankWins",s.wins+" 笔盈利 / "+s.settled+" 笔已退出");
+ metric("rankMean",percent(s.mean),direction(s.mean));
+ txt("rankMeanMoney",s.settled?"每注平均 "+money(s.mean*stakeCny)+" 元":"等待退出结果");
+ const max=Math.max(...ranks.map(r=>Math.abs(r.realized_equal_budget_cny??0)));
+ const tb=$("rankBody");tb.replaceChildren();
+ for(const r of ranks){
+  const amount=r.realized_equal_budget_cny;
+  const tr=mk("tr"),head=mk("th"),btn=mk("button","盈"+r.rank,"rankLink");
+  head.scope="row";btn.type="button";btn.disabled=!r.candidates;
+  btn.setAttribute("aria-label","查看盈"+r.rank+"逐股证据");
+  btn.onclick=()=>showRankEvidence(r.rank);head.append(btn);
+  const cell=mk("td",undefined,"pnlCell "+direction(amount));
+  const wrap=mk("div",undefined,"pnlValue"),scale=mk("span",undefined,"pnlScale");
+  scale.setAttribute("aria-hidden","true");
+  if(amount){
+   const bar=mk("i");bar.style.width=(50*Math.abs(amount)/max)+"%";scale.append(bar);
+  }
+  add(wrap,scale,mk("b",money(amount)));cell.append(wrap);
+  add(tr,head,cell,mk("td",r.candidates),mk("td",r.settled),mk("td",percent(r.win_rate,false)),
+      ...["mean","median","worst"].map(k=>mk("td",percent(r[k]),direction(r[k]))),
+      mk("td",r.no_fill),mk("td",r.pending));
+  tb.append(tr);
+ }
 }
 function drawComparison(){
  const p=[],coverage=[];
@@ -271,7 +327,7 @@ function drawEvidence(){if(!dataset)return;const word=$("query").value.trim().to
  if($("evidenceDay").value)visibleRows=visibleRows.filter(r=>r.D===$("evidenceDay").value);
  const pages=Math.max(1,Math.ceil(visibleRows.length/pageSize));pg=Math.max(1,Math.min(pg,pages));const tb=$("evidenceBody");tb.replaceChildren();
  for(const r of visibleRows.slice((pg-1)*pageSize,pg*pageSize)){const tr=mk("tr"),result=isSettled(r)?r.net_return:null,more=mk("td");
- more.append(evidenceDetails(r));add(tr,mk("td",date(r.D)),markDualTopTen(mk("td",r.code+" "+(r.name||"")),r.profit_rank,r.promotion_rank),mk("td","盈"+r.profit_rank),mk("td",percent(r.profit_score),direction(r.profit_score)),mk("td","晋"+r.promotion_rank),mk("td",percent(r.promotion_probability,false)),mk("td",statusLabel(r.status==="SETTLED"&&!isSettled(r)?"UNKNOWN":r.status)),mk("td",percent(result),direction(result)),more);tb.append(tr);}
+ more.append(evidenceDetails(r));add(tr,mk("td",date(r.D)),markDualTopTen(mk("td",r.code+" "+(r.name||"")),r.profit_rank,r.promotion_rank),mk("td","盈"+r.profit_rank),mk("td",percent(r.profit_score),direction(r.profit_score)),mk("td","晋"+r.promotion_rank),mk("td",percent(r.promotion_probability,false)),mk("td",statusLabel(r.status==="SETTLED"&&!isSettled(r)?"UNKNOWN":r.status)),mk("td",percent(result),direction(result)),mk("td",money(result===null?(r.status==="NO_FILL"?0:null):result*stakeCny),direction(result)),more);tb.append(tr);}
  txt("pagerInfo",visibleRows.length?"共 "+visibleRows.length+" 条 · 第 "+pg+" / "+pages+" 页":"当前筛选下没有记录");$("previous").disabled=pg<=1;$("next").disabled=pg>=pages;
 }
 function modelView(){
@@ -316,7 +372,7 @@ function modelView(){
 }
 function exportData(){if(!dataset)return;
  const payload={schema:"dc30.profit-research.export.v1",as_of:dataset.as_of,scope,filters:{model_version:$("version").value,year:$("year").value,month:$("month").value,from:infoDate("from"),to:infoDate("to"),query:$("query").value,rank:$("rankFilter").value,status:$("rowStatus").value,evidence_day:$("evidenceDay").value},archive_months_unavailable:missing,used_pages_fallback:fallbackUsed,archive_digest_unavailable:unverifiedDigest,
- signal_dates:curDays.map(d=>d.D),ranks,comparison:pair,evidence:visibleRows,model:dataset.model};
+ signal_dates:curDays.map(d=>d.D),ranks,rank_summary:rankSummary,comparison:pair,evidence:visibleRows,model:dataset.model};
  const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json;charset=utf-8"}),url=URL.createObjectURL(blob),anchor=link("下载",url);anchor.download="DC30-盈利研究-"+scope+"-"+(dataset.as_of||"数据")+".json";document.body.append(anchor);anchor.click();anchor.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
 }
 function clear(){for(const id of ["version","year","month","from","to","query","rowStatus","rankFilter","evidenceDay"])$(id).value="";pg=1;}

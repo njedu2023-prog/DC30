@@ -45,14 +45,20 @@ async function launch() {
     browser=await chromium.launch({headless:true,...(process.env.CHROME_BIN?{executablePath:process.env.CHROME_BIN}:{})});
     for(const width of [1280,375]){
       const page=await browser.newPage({viewport:{width,height:830}}),errors=[];page.setDefaultTimeout(8000);page.on('pageerror',e=>errors.push(String(e)));
-      await page.route('**/'+rootData+'*',r=>r.fulfill({json:sample}));await page.route('**/'+archivePath,r=>r.fulfill({body:archiveText,contentType:'application/json'}));await page.goto(url);
+      const report=structuredClone(sample);
+      await page.route('**/'+rootData+'*',r=>r.fulfill({json:report}));await page.route('**/'+archivePath,r=>r.fulfill({body:archiveText,contentType:'application/json'}));await page.goto(url);
       const ranks=page.locator('#rankBody tr'), ev=page.locator('#evidenceBody tr');
       const sync=async ()=>page.waitForFunction(()=>document.querySelectorAll('#rankBody tr').length===10);
       await sync();await compact(page);
       assert.equal(await ranks.count(),10);
-      const firstCells=await ranks.first().locator('td').allTextContents();
-      assert.equal(firstCells[1].trim(),'2');assert.equal(firstCells[2].trim(),'2');assert.match(firstCells[3],/50(?:\.00)?%/);assert.match(firstCells[4],/0\.67%/);assert.match(firstCells[5],/0\.67%/);assert.match(firstCells[6],/-1\.00%/);
-      const zero=await ranks.nth(2).locator('td').allTextContents();assert.equal(zero[2].trim(),'1');assert.match(zero[3],/^0(?:\.00)?%$/);
+      const total=page.locator('#rankTotal'),cells=i=>ranks.nth(i-1).locator('th,td').allTextContents();
+      assert.ok(await page.evaluate(()=>document.querySelector('#performance').getBoundingClientRect().top<document.querySelector('#exitStudy').getBoundingClientRect().top));
+      assert.equal(await total.innerText(),'+1,340.00');
+      const firstCells=await cells(1);
+      assert.deepEqual(firstCells.slice(1,4).map(v=>v.trim()),['+1,340.00','2','2']);
+      assert.match(firstCells[4],/50(?:\.00)?%/);assert.match(firstCells[5],/0\.67%/);assert.match(firstCells[6],/0\.67%/);assert.match(firstCells[7],/-1\.00%/);
+      for(const rank of [2,4])assert.equal((await cells(rank))[1].trim(),'—'); // no fill / pending
+      const zero=await cells(3);assert.equal(zero[1].trim(),'0.00');assert.equal(zero[3].trim(),'1');assert.match(zero[4],/^0(?:\.00)?%$/);
       assert.match(await page.locator('#modelInfo').innerText(),new RegExp(base.model.id));
       assert.ok((await page.locator('#featureList').innerText()).length>20);
       assert.equal(await page.locator('#metrics .metric').count(),5);
@@ -67,9 +73,18 @@ async function launch() {
       assert.match(await ev.first().innerText(),/2\.34%/);
       assert.doesNotMatch(await page.locator('#evidenceBody').innerText(),/600999/);
       const all=await download(page);assert.equal(all.comparison.days,1);assert.equal(all.comparison.difference,0);assert.equal(await page.locator("#sortingValue .aggregate span").filter({hasText:"超额"}).locator("b").innerText(),"0.00%");assert.equal(all.comparison.settled_only.days,2);assert.equal(all.ranks.length,10);assert.equal(all.evidence.length,13);
+      const counts=s=>[s.candidates,s.settled,s.no_fill,s.pending,s.realized_equal_budget_cny];
+      assert.equal(all.rank_summary.stake_cny,100000);
+      assert.deepEqual(counts(all.rank_summary),[11,3,1,7,1340]);
+      assert.deepEqual(all.ranks.slice(0,4).map(counts),[[2,2,0,0,1340],[1,0,1,0,null],[1,1,0,0,0],[1,0,0,1,null]]);
       for(let i=0;i<12;i++){assert.equal(all.evidence[i].code,sample.days.find(d=>d.D==='20261204').rows.find(r=>r.profit_rank===i+1).code)}
+      await page.evaluate(()=>location.hash='performance');
+      await ranks.first().locator('th,td').first().getByRole('button').click();
+      assert.equal(new URL(page.url()).hash,'#evidence');
+      assert.equal(await page.locator('#rankFilter').inputValue(),'1');assert.equal(await ev.count(),2);
       await page.locator('#rankFilter').selectOption('12');assert.equal(await ev.count(),1);assert.match(await ev.first().innerText(),/600012\.SH/);
-      assert.equal((await download(page)).evidence.length,1);
+      const detail=await download(page);assert.equal(detail.evidence.length,1);
+      assert.deepEqual(detail.rank_summary,all.rank_summary); // evidence-only filters leave the top ten unchanged
       await page.locator('#resetFilters').click();
       await page.locator('#rowStatus').selectOption('NO_FILL');assert.equal(await ev.count(),1);assert.match(await ev.first().innerText(),/600002\.SH/);
       await page.locator('#resetFilters').click();
@@ -77,11 +92,22 @@ async function launch() {
       await page.locator('#resetFilters').click();
       await page.locator('#replay').click();await sync();
       assert.equal(await ev.count(),1);assert.match(await ev.first().innerText(),/600999\.SH/);assert.match(await ev.first().innerText(),/-18\.00%/);
+      assert.equal(await total.innerText(),'-18,000.00');
       assert.equal((await download(page)).evidence.length,1);
       await page.locator('#forward').click();await page.locator('#latestMonth').click();
       const month=await download(page);assert.equal(month.evidence.length,12);
+      assert.deepEqual(counts(month.rank_summary),[10,2,1,7,2340]);
+      // Late settlements update the selected month. Exclude rank 11 and round only after summing.
+      const updated=report.days.find(d=>d.D==='20261204').rows;
+      for(const [rank,net_return] of [[4,-.004321244],[5,.001230056],[11,.09]]){
+        Object.assign(updated.find(r=>r.profit_rank===rank),{status:'SETTLED',net_return,reason:'VERIFIED_MINUTE_PROXY'});
+      }
+      await page.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
+      await total.filter({hasText:'+2,030.88'}).waitFor();
+      assert.deepEqual(counts((await download(page)).rank_summary),[10,4,1,5,2030.88]);
       await page.locator('#resetFilters').click();await page.locator('details.precise summary').click();await page.locator('#from').fill('2026-11-30');await page.locator('#to').fill('2026-11-30');
       const solo=await download(page);assert.equal(solo.evidence.length,1);assert.equal(solo.evidence[0].code,'600101.SH');
+      assert.deepEqual(counts(solo.rank_summary),[1,1,0,0,-1000]);
       await page.locator('#resetFilters').click();assert.equal((await download(page)).evidence.length,13);
       await compact(page);assert.deepEqual(errors,[]);await page.close();console.log('PASS evidence scope, ranking order, per-stock/status/rank/month/date filters, JSON download at '+width+'px');
     }
@@ -91,6 +117,7 @@ async function launch() {
     const originalDay=compData.days.find(d=>d.D==='20261211');
     assert.equal(originalDay.origins.original057,'replay');
     compData.days=[...compData.days.filter(d=>d.D<='20261211')];
+    compData.as_of=originalDay.D; // Simulate the snapshot before 12/14, even as the live archive grows.
     const dates=comp.locator('#shadow-date'), size=comp.locator('#shadow-size'), panel=comp.locator('#shadow-results');
     await comp.route('**/exit-study/shadow-comparison.json*',r=>r.fulfill({json:compData}));
     await comp.goto(url);
@@ -299,6 +326,15 @@ async function launch() {
     const receipt=await download(live);
     assert.equal(receipt.evidence.length,allDays.filter(d=>d.status==='READY').reduce((n,d)=>n+d.rows.length,0));
     assert.equal(receipt.ranks.length,10);
+    const active=base.model.official_profit_release?.id;
+    const closed=allDays.filter(d=>d.status==='READY'&&d.model_version===active).flatMap(d=>d.rows)
+      .filter(r=>r.profit_rank<=10&&r.status==='SETTLED'&&Number.isFinite(r.net_return));
+    if(active&&closed.length){
+      await live.locator('#version').selectOption(active);
+      const {rank_summary}=await download(live);
+      assert.equal(rank_summary.settled,closed.length);
+      assert.equal(rank_summary.realized_equal_budget_cny,Number((closed.reduce((s,r)=>s+r.net_return,0)*100000).toFixed(2)));
+    }
     if(allDays.some(d=>d.status==='BACKTEST')){await live.locator('#replay').click();assert.equal((await download(live)).evidence.length,allDays.filter(d=>d.status==='BACKTEST').reduce((n,d)=>n+d.rows.length,0));
       if(await live.locator('#next').isEnabled()){const top=await live.locator('#evidenceBody tr').first().innerText();await live.locator('#next').click();assert.notEqual(await live.locator('#evidenceBody tr').first().innerText(),top);await live.locator('#previous').click();assert.equal(await live.locator('#evidenceBody tr').first().innerText(),top);}}
     await live.close();console.log('PASS locally published data, forward and replay view');

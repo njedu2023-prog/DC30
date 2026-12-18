@@ -20,3 +20,133 @@
 #exitStudy>.heading .actions{align-items:flex-end;flex-wrap:wrap}
 #exitStudy>.heading .actions :is(select,button){height:34px}
 #version option.current-version,#version:has(option.current-version:checked){background-color:#e7effa;color:#244d78;font-weight:650}
+
+/* Research desk and ranking overview */
+:root{--bg:#f2f5f5;--ink:#192f2c;--muted:#536c66;--line:#dbe5e1;--green:#106449;--wash:#e4f2eb;--pos:#b93126;--neg:#08734e}
+.labHead{background:#123f36}
+.labHead .mast{padding-block:14px}
+.brand{display:flex;align-items:center;gap:12px}
+.brandName{font-size:19px;letter-spacing:.035em;font-weight:760;color:#d3f6e4}
+.brand h1{border-left:1px solid #ffffff40;padding-left:14px;font-size:20px;line-height:1.2}
+.labTag{font-size:12px;color:#c4e7d8;border-radius:5px;background:#ffffff14;padding:3px 8px}
+main.frame{padding-top:0}
+.sections{gap:8px;padding:0;background:#f2f5f5f7;scrollbar-width:thin}
+.sections a,.sections a[aria-current],.sections a:hover{font-weight:600;padding:13px 10px 11px;border-radius:0;color:var(--muted);border-bottom:3px solid transparent;background:transparent}
+.sections a[aria-current],.sections a:hover{color:var(--green);border-bottom-color:var(--green)}
+.dateline{margin:9px 0}
+.panel,.metric{border-radius:12px;box-shadow:0 2px 5px #183b3105}
+.panel{margin:12px 0;padding:17px 20px}
+.panel.filters{padding-block:12px;margin-top:8px}
+.filters .heading{margin-bottom:5px}
+.filters .actions button{padding:4px 10px;font-size:12px}
+.filters #scopeNote{font-size:12px;margin-top:6px}
+.filters .filterbar{gap:9px 14px}
+.filters .seg{padding:3px;background:#edf3f1;border-radius:8px;gap:0}
+.filters .seg button{border:0;padding:5px 12px;color:var(--muted);background:transparent}
+.filters .seg [aria-pressed=true]{background:#fff;box-shadow:0 1px 4px #183b3124;color:var(--green)}
+.filters select,.filters button,.filters summary,.filters input{min-height:34px}
+.filters .seg button,.filters .actions button{min-height:28px}
+.filters .precise[open]{flex-basis:100%;order:1}
+.precise[open] summary{width:fit-content}
+#performance{border-color:#cbded6}
+#rankTitle{font-size:18px;display:flex;align-items:center;gap:9px}
+#rankTitle:before{content:"";width:4px;height:18px;border-radius:6px;background:#1b8468}
+.rankStats{display:grid;grid-template-columns:1.22fr 1fr 1fr 1fr;margin:13px 0 15px;padding:14px 0;background:#f3f8f6;border-radius:9px}
+.rankStats>div{padding:0 clamp(13px,2vw,34px);display:grid;align-content:start;gap:2px}
+.rankStats>div+div{border-left:1px solid #d8e6df}
+.rankStats span{color:#36554d;font-size:13px;font-weight:550}
+.rankStats strong{font-size:24px;line-height:1.4;letter-spacing:-.02em;overflow-wrap:anywhere}
+.rankStats #rankTotal{font-weight:750}
+.rankStats small{font-size:12px}
+.rankScroll{max-height:none;overscroll-behavior-x:contain}
+.rankScroll table{font-size:14px}
+.rankScroll thead th{padding-block:9px;background:#ecf3f0}
+.rankScroll tbody th{position:sticky;left:0;top:auto;background:inherit;z-index:1}
+.rankScroll thead th:first-child{left:0;z-index:2}
+.rankScroll tbody tr{background:white}
+.rankScroll tbody tr:hover,.rankScroll tbody tr:focus-within{background:#f0f7f6}
+.rankScroll tbody tr:last-child th{border:0}
+.rankScroll tbody :is(th,td){padding-block:5px}
+.rankLink,.rankLink:hover:not(:disabled){border:0;background:transparent;box-shadow:none;color:var(--green);padding:2px 6px 2px 2px;font-size:13px;font-weight:650}
+.rankLink:after{content:"";display:inline-block;width:5px;height:5px;margin:0 0 2px 8px;border:solid #779890;border-width:1.5px 1.5px 0 0;transform:rotate(45deg)}
+.rankLink:hover:not(:disabled){text-decoration:underline;text-underline-offset:3px}
+.rankLink:disabled:after{visibility:hidden}
+.pnlValue{display:flex;align-items:center;gap:15px;justify-content:space-between}
+.pnlValue b,.moneyHead .pnlValue>span:last-child{min-width:110px}
+.axisLabels{display:flex;justify-content:center;gap:14px;font-weight:500}
+.axisLabels,.pnlScale{flex:1;min-width:120px}
+.rankScroll .moneyHead{width:28%}
+#modelStart{font-size:11px}
+.rankScroll thead th{white-space:nowrap}
+.pnlScale{display:block;position:relative;height:16px}
+.pnlScale:before{content:"";position:absolute;inset:0 auto 0 50%;width:1px;background:#cbdad4}
+.pnlScale i{position:absolute;top:4px;right:50%;height:8px;background:#4b9e80;border-radius:3px 0 0 3px}
+.up .pnlScale i{right:auto;left:50%;background:#dc736a;border-radius:0 3px 3px 0}
+.comparison .aggregate{padding:9px 12px;background:#f6f8f8;border-radius:6px}
+#evidence .heading a{font-size:12px}
+#evidence td:nth-child(2){font-weight:650}
+#metrics{scroll-margin-top:4px}
+#evidence .filterbar{align-items:end}
+#studyResult .scroll tbody tr:hover,#evidence .scroll tbody tr:hover,#shadow .scroll tbody tr:hover{background:#f1f7f5}
+@media(max-width:1100px){
+ .filters .filterbar{gap:8px}
+ .rankScroll :is(th,td){padding-inline:8px}
+ .pnlScale,.axisLabels{min-width:94px}
+ .rankStats strong{font-size:22px}
+}
+@media(max-width:850px){
+ .heading,.actions{flex-wrap:wrap}
+ .sections{gap:2px}
+ .panel{padding:13px}
+ .rankStats{grid-template-columns:1fr 1fr;gap:14px 0}
+ .rankStats>div:nth-child(3){border:0}
+ .rankStats>div{padding-inline:14px}
+ .rankScroll table{font-size:13px}
+ .rankScroll tbody th{box-shadow:2px 0 4px -3px #224f4190}
+ .labTag,.pnlScale,.axisLabels{display:none}
+ .pnlValue b,.moneyHead .pnlValue>span:last-child{min-width:0}
+ .rankScroll .moneyHead{width:auto}
+ .pnlValue{justify-content:flex-end}
+ .filters .versionField{flex:1 1 350px}
+ .filters .versionField select{max-width:100%;width:100%;min-width:0;text-overflow:ellipsis}
+}
+@media(max-width:570px){
+ .labHead .mast{padding-block:11px;gap:5px}
+ .brand{gap:7px}
+ .brandName{font-size:14px;letter-spacing:0}
+ .brand svg{height:25px;width:25px}
+ .brand h1{font-size:16px;padding-left:8px}
+ .labHead .home{font-size:12px;padding:6px}
+ .sections a,.sections a[aria-current],.sections a:hover{padding:10px 8px}
+ .dateline{font-size:11px}
+ .panel{padding:12px;margin-block:10px}
+ .filters .heading small{display:none}
+ .filters .filterbar{display:grid;grid-template-columns:1fr 1fr}
+ .sampleGroup,.filters .versionField,.precise[open]{grid-column:1/-1}
+ .sampleGroup small{display:none}
+ .filters .versionField select{font-size:12px;padding-inline:7px}
+ .filters .versionField>span{display:flex;justify-content:space-between}
+ .filters .seg button,.filters .actions button{min-height:31px}
+ .filters .seg button{flex:1}
+ .filters .filterbar select,.filters .filterbar button{width:100%;max-width:100%}
+ .filters .precise summary{text-align:center}
+ .filters .precise[open]{grid-row:5}
+ #rankTitle{font-size:16px}
+ #performance .heading,#performance .heading>div:first-child{gap:6px}
+ #performance .tag{font-size:11px}
+ .rankStats{margin:9px 0 12px;gap:10px 0;padding:10px 0}
+ .rankStats>div{padding-inline:9px}
+ .rankStats span{font-size:12px}
+ .rankStats strong{font-size:clamp(16px,4.9vw,21px)}
+ .rankStats small{font-size:11px}
+ .rankScroll :is(th,td){padding-inline:7px}
+ .rankLink{padding:5px 2px}
+ .rankScroll tbody :is(th,td){padding-block:2px}
+ .comparison .aggregate{gap:8px 15px;font-size:13px}
+}
+@media(max-width:365px){
+ .brand svg{display:none}
+ .filters .actions button{padding-inline:7px}
+ .rankStats>div{padding-inline:6px}
+ .rankStats small{font-size:10.5px}
+}

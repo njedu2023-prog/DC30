@@ -2,22 +2,57 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light">
-<title>DC30 · 盈利模型研究台</title><link rel="stylesheet" href="research.css?v=exit-history-20261212"><script defer src="../../../cascade-common.js?v=sd01-20261214"></script><script defer src="research.js?v=sd01-20261214"></script>
+<title>DC30 · 盈利模型研究台</title><link rel="stylesheet" href="research.css?v=rank-pnl-20261218"><script defer src="../../../cascade-common.js?v=sd01-20261214"></script><script defer src="research.js?v=rank-pnl-20261218"></script>
 <script defer src="shadow.js?v=sd01-20261214"></script>
 </head>
 <body><a class="skip" href="#overview">跳到研究概览</a>
-<header><div class="frame mast"><div><div class="eyebrow">DC30 / RESEARCH LAB</div><h1>盈利模型研究台 <span>独立研究</span></h1><p>全首板双榜 · 逐日积累证据 · 人工评估模型升级</p></div><a class="home" href="../../../index.html#rankings">← 正式每日名单</a></div></header>
+<header class="labHead">
+  <div class="frame mast">
+    <div class="brand">
+      <svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true" fill="none">
+        <rect x="1" y="1" width="34" height="34" rx="10" fill="#d3f6e4"/>
+        <path d="M9 25v-4m6 4V15m6 10v-7m6 7V10" stroke="#16553f" stroke-width="3.5" stroke-linecap="round"/>
+      </svg>
+      <span class="brandName">DC30</span><h1>盈利模型研究台</h1><span class="labTag">独立研究</span>
+    </div>
+    <a class="home" href="../../../index.html#rankings">← 每日名单</a>
+  </div>
+</header>
 <main class="frame">
-<nav class="sections" aria-label="研究台导航"><a href="#overview" aria-current="location">概览</a><a href="#performance">排名表现</a><a href="#evidence">逐股证据</a><a href="#training">前瞻采集</a><a href="#features">扩展特征</a><a href="#model">模型档案</a></nav>
+<nav class="sections" aria-label="研究台导航">
+  <a href="#overview" aria-current="location">概览</a><a href="#performance">排名表现</a>
+  <a href="#exitStudy">退出验证</a><a href="#shadow">模型对照</a><a href="#evidence">逐股证据</a>
+  <a href="#metrics">数据质量</a><a href="#training">前瞻采集</a><a href="#features">扩展特征</a><a href="#model">模型档案</a>
+</nav>
 <div id="overview"><p class="dateline"><i></i><span id="asOf">读取 DC30 研究数据中…</span></p></div>
 <noscript><p class="note">请启用 JavaScript，或<a href="../../../data/profit-research.json">直接查看研究数据</a>。</p></noscript>
 <div id="loadState" class="note" role="status">正在读取研究数据…</div>
-<section class="panel filters" aria-label="研究区间"><div class="heading"><div><h2>研究区间</h2><small>仅筛选展示，正式榜单保持冻结</small></div><div class="actions"><button id="latestMonth" type="button">最新月</button><button id="resetFilters" type="button">全部 / 重置</button></div></div>
+<section class="panel filters" aria-label="研究区间"><div class="heading"><div><h2>研究区间</h2><small>按 D 信号日筛选</small></div><div class="actions"><button id="latestMonth" type="button">最新月</button><button id="resetFilters" type="button">重置筛选</button></div></div>
 <div class="filterbar"><div class="sampleGroup"><small>样本范围</small><span role="group" aria-label="研究样本" class="seg"><button type="button" id="forward" aria-pressed="true">正式前瞻</button><button type="button" id="replay" aria-pressed="false">历史回放</button></span></div>
-<label>盈利模型<select id="version" aria-label="盈利模型版本"><option value="">全部版本</option></select></label><label>年份<select id="year" aria-label="研究年份"><option value="">全部年份</option></select></label><label>月份<select id="month" aria-label="研究月份"><option value="">全部月份</option></select></label>
-<details class="precise"><summary>＋ 精确筛选</summary><div><label>起始 <input id="from" type="date"></label><label>截至 <input id="to" type="date"></label></div></details>
+<label class="versionField"><span>盈利模型 <small id="modelStart"></small></span><select id="version" aria-label="盈利模型版本"><option value="">全部版本</option></select></label><label>年份<select id="year" aria-label="研究年份"><option value="">全部年份</option></select></label><label>月份<select id="month" aria-label="研究月份"><option value="">全部月份</option></select></label>
+<details class="precise"><summary>自选日期</summary><div><label>起始 <input id="from" type="date"></label><label>截至 <input id="to" type="date"></label></div></details>
 <button id="exportJson" type="button" disabled>↓ 导出 JSON</button></div><p id="scopeNote" class="caption" role="status"></p></section>
-<div class="metrics" id="metrics" aria-label="所选区间概览"></div>
+<section class="panel" id="performance" aria-labelledby="rankTitle">
+  <div class="heading">
+    <div><h2 id="rankTitle">盈利排名研究表现</h2><span class="tag">每注 10 万元 · 模拟扣费后</span></div>
+    <span id="rankRange" class="muted"></span>
+  </div>
+  <div class="rankStats" aria-live="polite" aria-atomic="true">
+    <div><span>前十累计净盈亏（元）</span><strong id="rankTotal">—</strong><small id="rankPrincipal"></small></div>
+    <div><span>已结算 / 入选</span><strong id="rankClosed">—</strong><small id="rankPending"></small></div>
+    <div><span>成交胜率</span><strong id="rankWin">—</strong><small id="rankWins"></small></div>
+    <div><span>平均每笔净收益</span><strong id="rankMean">—</strong><small id="rankMeanMoney"></small></div>
+  </div>
+  <div class="scroll rankScroll" role="region" aria-label="排名表现，可横向滑动" tabindex="0">
+    <table aria-describedby="rankBasis">
+      <thead><tr><th>盈利排名</th><th class="moneyHead"><div class="pnlValue"><span class="axisLabels" aria-hidden="true"><span class="down">亏损</span><span class="up">盈利</span></span><span>累计净盈亏（元）</span></div></th><th>入选</th><th>已结算</th><th>胜率</th><th>平均扣费收益</th><th>中位收益</th><th>最差单笔</th><th>未买</th><th>待结</th></tr></thead>
+      <tbody id="rankBody"></tbody>
+    </table>
+  </div>
+  <p id="rankBasis" class="caption">每注固定 10 万元，不复利。盈亏按最终退出净收益折算，含顺延退出。确认未买不产生盈亏，待结不计。无已退出成交时显示 —。</p>
+  <div id="sortingValue" class="comparison"></div>
+  <details class="study"><summary>晋级模型表现 <small>按正式模型版本 · 全历史</small></summary><div id="promotionView" class="inset">正在读取模型档案…</div></details>
+</section>
 <section class="panel" id="exitStudy" aria-labelledby="studyTitle"><div class="heading"><div><h2 id="studyTitle">盈利前十退出验证</h2><span class="tag">模拟 · 扣费后</span></div><div class="actions"><label id="studyDayControl">D 名单 <select id="studyDay" aria-label="选择退出验证的 D 名单"></select></label>
 <button id="studyHistory" type="button" aria-pressed="false" aria-controls="studyPeriod studyResult">历史累计</button></div></div>
 <div id="studyPeriod" class="filterbar" hidden><label>起始日期（D 信号日）<select id="studyStart"></select></label><label>截至实际退出日期<select id="studyEnd"></select></label></div>
@@ -40,20 +75,17 @@
 <p class="caption">累计取所选名次在全部信号日的记录。模拟盈亏按每笔独立投入 10 万元折算；席位均值只计已核验席位，确认未买计零。相对全池只计两组席位结果均完整的日期，按日等权。</p>
 </div>
 </section>
+<section class="panel" id="evidence"><div class="heading"><h2>逐日逐股证据</h2><a href="#performance">↑ 返回排名表现</a></div>
+<div class="filterbar"><label>D 信号日<select id="evidenceDay"><option value="">全部信号日</option></select></label><label>状态 <select id="rowStatus"><option value="">全部状态</option></select></label><label>盈利排名 <select id="rankFilter"><option value="">全部名次</option></select></label>
+<label>股票 <input id="query" type="search" placeholder="名称或代码"></label><span class="muted">搜索、状态和名次仅筛选明细</span></div>
+<div class="scroll" role="region" aria-label="逐股证据，可横向滑动" tabindex="0"><table><thead><tr><th>D 信号日</th><th>代码 · 名称</th><th>盈利名次</th><th>盈利分</th><th>晋级名次</th><th>晋级概率</th><th>退出状态</th><th>最终退出净收益</th><th>每注盈亏（元）</th><th>核验明细</th></tr></thead><tbody id="evidenceBody"></tbody></table></div>
+<div class="pager"><span id="pagerInfo" role="status"></span><button id="previous" aria-label="上一页">‹</button><button id="next" aria-label="下一页">›</button></div></section>
+<div class="metrics" id="metrics" aria-label="所选区间概览"></div>
 <div class="overviewGrid"><section class="panel"><h2>训练准备度 <span class="tag">全部正式前瞻</span></h2><div id="progress" class="progressGrid">正在读取采集记录…</div><p id="readyNote" class="caption"></p>
 <details><summary>成熟日与评估口径</summary><p class="caption">一个成熟日须有非空全池特征档案，且全池晋级及最终席位盈亏均可核对。到期受限的股票在实际模拟退出后计入。确认未成交按现金计，待退出或缺行情继续等待。按冻结版本重建的特征另行标记。60、120、250 日仅作积累参照，达到进度不会自动训练。</p></details></section>
 <section class="panel"><h2>数据质量与缺口 <span id="scopeLabel" class="tag">正式前瞻</span></h2><p class="caption">所选区间 · 按 D 日、T 日和退出分别核对</p><div id="quality"></div></section></div>
 <details class="panel fold"><summary>采集记录与来源 <small>全历史 · 可核查</small></summary><p id="origins" class="caption">正在读取采集索引…</p><p class="caption">采集索引区分出榜时归档、按原版本重建和缺失。运行触发及是否按时请查看 <a href="https://github.com/njedu2023-prog/DC30/actions">DC30 工作流记录</a>。</p></details>
 <details class="panel fold"><summary>交易日数据日历 <small>选取单日查看全池证据</small></summary><div id="dayCoverage" class="inset"></div></details>
-<section class="panel" id="performance"><div class="heading"><h2>盈利排名研究表现</h2><span class="tag">所选区间 · 盈1 至盈10</span></div>
-<p class="caption">候选数包含当日该名次的全部记录。胜率、均值、中位数和最差单笔仅使用已核验的最终退出扣费收益，胜率按严格大于零计算。</p>
-<div class="scroll" role="region" aria-label="排名表现，可横向滑动" tabindex="0"><table><thead><tr><th>盈利排名</th><th>候选记录</th><th>已结算</th><th>胜率</th><th>平均扣费收益</th><th>中位收益</th><th>最差单笔</th></tr></thead><tbody id="rankBody"></tbody></table></div>
-<div id="sortingValue" class="comparison"></div><details class="study"><summary>晋级模型表现 <small>按正式模型版本 · 全历史</small></summary><div id="promotionView" class="inset">正在读取模型档案…</div></details></section>
-<section class="panel" id="evidence"><div class="heading"><h2>逐日逐股证据</h2><span class="muted">当日全首板池</span></div>
-<div class="filterbar"><label>D 信号日<select id="evidenceDay"><option value="">全部信号日</option></select></label><label>状态 <select id="rowStatus"><option value="">全部状态</option></select></label><label>盈利排名 <select id="rankFilter"><option value="">全部名次</option></select></label>
-<label>股票 <input id="query" type="search" placeholder="名称或代码"></label><span class="muted">搜索、状态和名次仅筛选明细</span></div>
-<div class="scroll" role="region" aria-label="逐股证据，可横向滑动" tabindex="0"><table><thead><tr><th>D 信号日</th><th>代码 · 名称</th><th>盈利名次</th><th>盈利分</th><th>晋级名次</th><th>晋级概率</th><th>退出状态</th><th>最终退出净收益</th><th>核验明细</th></tr></thead><tbody id="evidenceBody"></tbody></table></div>
-<div class="pager"><span id="pagerInfo" role="status"></span><button id="previous" aria-label="上一页">‹</button><button id="next" aria-label="下一页">›</button></div></section>
 <section class="panel" id="training"><div class="heading"><h2>前瞻训练数据</h2><a href="../../../data/forward-training/index.json">下载采集索引</a></div>
 <p id="trainingOverview" class="caption" role="status">正在读取全池采集进度…</p>
 <p class="caption">每个 D 日保存整份首板池的模型输入、量价、行业和冻结预测。晋级与到期扣费收益随后单独核验。确认未成交的席位收益记 0，缺行情保留未知。每日采集，模型仍使用冻结权重。</p>
