@@ -9,20 +9,44 @@ on:
     branches: [main]
     paths:
       - 'cascade/exit_study.py'
-      - '.github/workflows/exit_study.yml'
 permissions:
   contents: write
 concurrency:
   group: dc30-profit-exit-study
   cancel-in-progress: false
 jobs:
-  observe:
+  published:
     if: >-
       github.repository == 'njedu2023-prog/DC30' && github.ref == 'refs/heads/main' &&
       (github.event_name != 'push' || !startsWith(github.event.head_commit.message, 'dc30-recover: ')) &&
       (github.event_name != 'workflow_run' ||
       (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.display_title != 'DC30 receipt check' &&
       (github.event.workflow_run.event != 'push' || startsWith(github.event.workflow_run.head_commit.message, 'dc30-recover: '))))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+    outputs:
+      ready: ${{ steps.check.outputs.ready }}
+    steps:
+      - id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+        run: |
+          set -euo pipefail
+          ready=true
+          if [[ -n "$RUN_ID" ]]; then
+            ready=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID/attempts/$ATTEMPT/jobs" \
+              --jq 'any(.jobs[].steps[]?; .name == "Publish derived JSON to DC30" and .conclusion == "success")')
+          fi
+          echo "ready=$ready" >> "$GITHUB_OUTPUT"
+
+  observe:
+    needs: published
+    if: needs.published.outputs.ready == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:

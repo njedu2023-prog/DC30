@@ -1,7 +1,12 @@
 name: DC30 daily rankings and paper ledger
+run-name: ${{ inputs.verify_only && 'DC30 receipt check' || github.event.head_commit.message || 'DC30 scheduled delivery' }}
 on:
   workflow_dispatch:
     inputs:
+      verify_only:
+        description: Check an existing frozen delivery without scoring or publishing
+        type: boolean
+        default: false
       signal_date:
         description: Optional expected D in YYYYMMDD, checked before scoring
         required: false
@@ -19,16 +24,36 @@ on:
       - 'ops/ranking-recovery.json'
   schedule:
     # 19:30 Asia/Shanghai. The verified exchange calendar handles holidays.
-    - cron: '30 11 * * 1-5'
+    - cron: '30,52 19 * * 1-5'
+      timezone: 'Asia/Shanghai'
 permissions:
   contents: write
 concurrency:
   group: >-
-    ${{ github.event_name == 'push' && !startsWith(github.event.head_commit.message, 'dc30-recover: ') && 'dc30-cascade-ci' || 'dc30-cascade-main' }}
+    ${{ (inputs.verify_only || (github.event_name == 'push' && !startsWith(github.event.head_commit.message, 'dc30-recover: '))) && 'dc30-cascade-ci' || 'dc30-cascade-main' }}
   cancel-in-progress: false
 jobs:
+  verify:
+    if: github.repository == 'njedu2023-prog/DC30' && github.ref == 'refs/heads/main' && inputs.verify_only
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify the existing frozen delivery without publication
+        env:
+          EXPECTED: ${{ inputs.signal_date }}
+        run: python -B -m cascade.schedule_guard verify --requested "$EXPECTED"
+
   rank:
-    if: github.repository == 'njedu2023-prog/DC30' && github.ref == 'refs/heads/main'
+    if: github.repository == 'njedu2023-prog/DC30' && github.ref == 'refs/heads/main' && !inputs.verify_only
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:

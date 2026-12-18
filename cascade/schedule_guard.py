@@ -9,10 +9,122 @@ from . import source as s
 from .daily import prove
 from .ledger import SCHEMA as LEDGER_SCHEMA, FUNDING
 from .model import date, SD01_START, SD01_ID, SD01_SHA256
-from src.dc30.exit_policy import policy_for_exit_date
+from src.dc30.exit_policy import exit_evidence_matches, policy_for_exit_date
 
 def read(path):
     return json.loads(path.read_bytes()) if path.is_file() else None
+
+def t_close_delivered(out, day, session, codes, results):
+    close = read(out / 't-close' / (day['D'] + '.json')) or {}
+    changes = close.get('changes', {})
+    if (close.get('D') != day['D'] or close.get('T') != session
+            or close.get('as_of', '') < session or set(changes) != codes):
+        return False
+    if any(value is None and results[code].get('buy_price') for code, value in changes.items()):
+        return False
+    if close.get('status') == 'MISSING':
+        return not close.get('source_blob') and all(v is None for v in changes.values())
+    return (close.get('status') == 'OBSERVED' and bool(close.get('source_blob'))
+            and all(v is None or type(v) in (float, int) for v in changes.values()))
+
+
+def promotion_delivered(out, day, session, results):
+    if day['status'] == 'EMPTY':
+        return True  # The promotion ledger contains only READY forward lists.
+    stats = read(out / 'promotion.json') or {}
+    batches = [b for b in stats.get('daily', []) if b['D'] == day['D']]
+    if stats.get('as_of', '') < session or len(batches) != 1 or batches[0].get('T') != session:
+        return False
+    observations = batches[0].get('observations', [])
+    ranks = {r['code']: r['promotion_rank'] for r in day['rows']}
+    if len(observations) != len(ranks) or {r['code']: r.get('promotion_rank') for r in observations} != ranks:
+        return False
+    for row in observations:
+        if type(row.get('promoted')) is bool:
+            continue
+        # A filled entry, an auction at the upper limit, and a verified zero-lot
+        # ticket all required a valid daily bar and both limits in SourceQuotes.
+        result = results[row['code']]
+        if ('promoted' not in row or row['promoted'] is not None or result.get('buy_price')
+                or result['reason'] in ('OPEN_AT_UPPER_LIMIT', 'NO_LOT')):
+            return False
+    return True
+
+
+def processed_row(row, entry_day, u):
+    status = row.get('status')
+    if not row.get('reason'):
+        return False
+    if status == 'NO_FILL':
+        return row['reason'] in ('OPEN_AT_UPPER_LIMIT', 'HALTED', 'NO_LOT')
+    if status == 'ENTRY_UNKNOWN':
+        return row['reason'] == 'ENTRY_EVIDENCE_MISSING'
+    if entry_day:
+        return (status == 'PENDING' and row['reason'] == 'AWAITING_EXIT_DAY'
+                and (row.get('buy_price') or 0) > 0)
+    if status == 'DEFERRED':
+        return row['reason'] in ('HALTED', 'ALL_DAY_AT_LOWER_LIMIT', 'NO_SELLABLE_MINUTE')
+    if status == 'EXIT_UNKNOWN':
+        return row['reason'] not in ('AWAITING_ENTRY_DAY', 'AWAITING_EXIT_DAY')
+    return (status == 'SETTLED' and row.get('sell_date') == u and bool(row.get('bar_end'))
+            and exit_evidence_matches(dict(exit_date=u, planned_exit_clock=policy_for_exit_date(u),
+                                           exit_bar_end=row['bar_end'], exit_clock=row.get('sell_time')), u)
+            and (row.get('sell_price') or 0) > 0 and row.get('net_return') is not None)
+
+
+def order_matches_result(order, row, day, rank):
+    status = row['status']
+    expected = {'PENDING': 'OPEN', 'ENTRY_UNKNOWN': 'ENTRY_UNKNOWN', 'NO_FILL': 'NO_FILL',
+                'DEFERRED': 'HELD_BLOCKED', 'EXIT_UNKNOWN': 'EXIT_UNKNOWN', 'SETTLED': 'CLOSED'}
+    expected_status = 'NO_LOT' if row['reason'] == 'NO_LOT' else expected[status]
+    if (order.get('rank') != rank or order.get('code') != row['code']
+            or (order.get('T'), order.get('U')) != (day['T'], day['U'])
+            or order.get('planned_exit_clock') != policy_for_exit_date(day['U'])
+            or order.get('status') != expected_status or order.get('buy_price') != row.get('buy_price')):
+        return False
+    if status in ('SETTLED', 'DEFERRED', 'EXIT_UNKNOWN') and day['U'] not in order.get('exit_evidence', {}):
+        return False
+    if status == 'SETTLED':
+        return all(order.get(k) == row.get(k) for k in ('sell_date', 'bar_end', 'sell_price'))
+    return expected_status in ('OPEN', 'NO_LOT') or order.get('reason') == row['reason']
+
+
+def prior_sessions_receipt(out, session, accounts):
+    for path in (out / 'days').glob('????????.json'):
+        if path.stem >= session:
+            continue
+        day = read(path)
+        if not day.get('forward') or day.get('status') not in ('READY', 'EMPTY'):
+            continue
+        if session not in (day.get('T'), day.get('U')):
+            continue
+        d = day['D']
+        entry_day = day['T'] == session
+        codes = {r['code'] for r in day['rows']}
+        report = read(out / 'exits' / (d + '.json')) or {}
+        rows = report.get('rows', [])
+        by_code = {r['code']: r for r in rows}
+        if (any(report.get(k) != day[k] for k in ('D', 'T', 'U'))
+                or report.get('as_of', '') < session or report.get('ranking_status') != day['status']
+                or report.get('exit_clock') != policy_for_exit_date(day['U'])
+                or len(rows) != len(codes) or set(by_code) != codes
+                or not all(processed_row(r, entry_day, day['U']) for r in rows)):
+            return False, f'{d} full-pool results incomplete for {session}'
+        if entry_day and not t_close_delivered(out, day, session, codes, by_code):
+            return False, f'{d} T close incomplete for {session}'
+        if entry_day and not promotion_delivered(out, day, session, by_code):
+            return False, f'{d} T promotion incomplete for {session}'
+
+        top = {r['profit_rank']: r['code'] for r in day['rows'] if r['profit_rank'] <= 10}
+        for account in accounts:
+            rank = account['rank']
+            orders = [t for t in account.get('trades', []) if t.get('D') == d]
+            if rank not in top and not orders:
+                continue
+            if rank not in top or len(orders) != 1 or not order_matches_result(orders[0], by_code[top[rank]], day, rank):
+                return False, f'{d} paper rank {rank} does not match full-pool result for {session}'
+    return True, 'published and reconciled'
+
 
 def receipt(out, d):
     day = read(out / 'days' / (d+'.json'))
@@ -59,7 +171,7 @@ def receipt(out, d):
         if any(o.get('rank')!=rank or o.get('planned_exit_clock')!=policy_for_exit_date(u) or o.get('freeze',{}).get('model_version')!=day['model_version']
                or o.get('freeze',{}).get('frozen_at')!=day['frozen_at'] for o in orders):
             return False,'paper nomination receipt mismatch'
-    return True,'published and reconciled'
+    return prior_sessions_receipt(out, d, accounts)
 
 def decision(now, flags, out, requested=''):
     now=now.astimezone(s.BJ); today=now.strftime('%Y%m%d'); clock=now.time()
