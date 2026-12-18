@@ -1,7 +1,7 @@
 {
-  "signal_date": "20261217",
-  "reason": "No run for 20261217 by 20:15 Beijing. The 04:24 scan 49896427916 checked 20261216 only. Verified the recovered 36-stock pool, SSE calendar, input hashes and all 31 maturity and rollover minute files.",
+  "signal_date": "20261218",
+  "reason": "No run for 20261218 by 20:15 Beijing. The 01:18 run 50112028665 checked 20261217 only. Verified recovered 36-stock pool, SSE calendar, input hashes and all 24 maturity minute files.",
   "original_run_id": null,
-  "archive_run_id": 50051987803,
-  "archive_commit": "710e73dddf464f630dc86707a8bf022bb8aed849"
+  "archive_run_id": 50293265409,
+  "archive_commit": "710747bedd272a11b1ed22c2abef78fe87e9c048"
 }
