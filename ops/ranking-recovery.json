@@ -1,7 +1,7 @@
 {
-  "signal_date": "20261218",
-  "reason": "No run for 20261218 by 20:15 Beijing. The 01:18 run 50112028665 checked 20261217 only. Verified recovered 36-stock pool, SSE calendar, input hashes and all 24 maturity minute files.",
+  "signal_date": "20261221",
+  "reason": "No cascade run for 20261221 by 20:15 Beijing. Last watch ran at 17:11 outside the window. Verified SSE calendar, 64-stock pool, all five input hashes, 36 T receipts and 36 U minute files.",
   "original_run_id": null,
-  "archive_run_id": 50293265409,
-  "archive_commit": "710747bedd272a11b1ed22c2abef78fe87e9c048"
+  "archive_run_id": 50788070474,
+  "archive_commit": "01c80501e0761a28bb423634059363ccc65c72c4"
 }
