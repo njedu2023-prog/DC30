@@ -1,7 +1,7 @@
 {
-  "signal_date": "20261222",
-  "reason": "No evening cascade run by 20:15 Beijing. Run 50890906487 reconciled 20261221 only. Verified SSE calendar, 19-stock pool, five input hashes and T/U coverage. Preserve blocked and unknown daily evidence as recorded.",
+  "signal_date": "20261223",
+  "reason": "No evening cascade run by 20:15 Beijing. Run 51131762620 checked 20261222 only. Verified SSE calendar, 25-stock pool, five input hashes and T/U coverage. Keep past frozen records and unresolved evidence.",
   "original_run_id": null,
-  "archive_run_id": 51043009506,
-  "archive_commit": "683fd794466306499e1e062e5f0afcc24b31708c"
+  "archive_run_id": 51323806833,
+  "archive_commit": "c67b1e304ebaca935ccb4d85f742fa711cc274fd"
 }
