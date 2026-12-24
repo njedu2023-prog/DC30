@@ -56,6 +56,8 @@ jobs:
     if: github.repository == 'njedu2023-prog/DC30' && github.ref == 'refs/heads/main' && !inputs.verify_only
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    outputs:
+      study_date: ${{ steps.verified.outputs.study_date }}
     env:
       PYTHONDONTWRITEBYTECODE: '1'
     steps:
@@ -83,6 +85,7 @@ jobs:
           import base64, datetime, json, os, re, subprocess
           e=os.environ
           allowed=e['EVENT'] in ('schedule','workflow_dispatch')
+          study_only=False
           d=e.get('EXPECTED','')
           if e['EVENT']=='push':
               match=re.fullmatch(r'dc30-recover: ([0-9]{8})',e.get('MESSAGE','').splitlines()[0] if e.get('MESSAGE') else '')
@@ -92,11 +95,21 @@ jobs:
                   marker=json.loads(base64.b64decode(encoded))
                   d=match.group(1)
                   if marker.get('signal_date')!=d: raise ValueError('mismatched recovery request')
-                  allowed=True
+                  scope=marker.get('scope','ranking')
+                  if scope not in ('ranking','exit_study'): raise ValueError('invalid recovery scope')
+                  study_only=scope=='exit_study'
+                  allowed=not study_only
+                  if study_only:
+                      from pathlib import Path
+                      idx=Path('docs/data/exit-study/index.json')
+                      if idx.is_file() and json.loads(idx.read_bytes()).get('as_of')==d:
+                          print(d,'exit study already current')
+                          study_only=False
           if d:
               if not re.fullmatch('[0-9]{8}',d):raise ValueError('invalid signal date')
               datetime.datetime.strptime(d,'%Y%m%d')
           with open(e['GITHUB_OUTPUT'],'a') as f:
+              f.write('study_only='+str(study_only).lower()+'\n')
               f.write('eligible='+('yes' if allowed else 'no')+'\nrequested='+d+'\n')
           PYCODE
       - name: Read independent minute evidence from the same repository
@@ -143,7 +156,18 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: python -m cascade.publish
       - name: Confirm frozen lists and paper nominations
-        if: steps.guard.outputs.action == 'run'
+        id: verified
+        if: steps.guard.outputs.action == 'run' || steps.route.outputs.study_only == 'true'
         env:
-          SIGNAL_DATE: ${{ steps.guard.outputs.signal_date }}
-        run: python -m cascade.schedule_guard verify --requested "$SIGNAL_DATE"
+          SIGNAL_DATE: ${{ steps.guard.outputs.signal_date || steps.route.outputs.requested }}
+        run: |
+          set -euo pipefail
+          python -B -m cascade.schedule_guard verify --requested "$SIGNAL_DATE"
+          echo "study_date=$SIGNAL_DATE" >> "$GITHUB_OUTPUT"
+
+  study:
+    needs: rank
+    if: needs.rank.result == 'success' && needs.rank.outputs.study_date != ''
+    uses: ./.github/workflows/exit_study.yml
+    with:
+      signal_date: ${{ needs.rank.outputs.study_date }}

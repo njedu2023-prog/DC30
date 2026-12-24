@@ -1,9 +1,10 @@
 name: DC30 profit exit research
 on:
-  workflow_run:
-    workflows: ["DC30 daily rankings and paper ledger"]
-    types: [completed]
-    branches: [main]
+  workflow_call:
+    inputs:
+      signal_date:
+        type: string
+        required: true
   workflow_dispatch:
   push:
     branches: [main]
@@ -15,38 +16,10 @@ concurrency:
   group: dc30-profit-exit-study
   cancel-in-progress: false
 jobs:
-  published:
+  observe:
     if: >-
       github.repository == 'njedu2023-prog/DC30' && github.ref == 'refs/heads/main' &&
-      (github.event_name != 'push' || !startsWith(github.event.head_commit.message, 'dc30-recover: ')) &&
-      (github.event_name != 'workflow_run' ||
-      (github.event.workflow_run.conclusion == 'success' &&
-       github.event.workflow_run.display_title != 'DC30 receipt check' &&
-      (github.event.workflow_run.event != 'push' || startsWith(github.event.workflow_run.head_commit.message, 'dc30-recover: '))))
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions:
-      actions: read
-    outputs:
-      ready: ${{ steps.check.outputs.ready }}
-    steps:
-      - id: check
-        env:
-          GH_TOKEN: ${{ github.token }}
-          RUN_ID: ${{ github.event.workflow_run.id }}
-          ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
-        run: |
-          set -euo pipefail
-          ready=true
-          if [[ -n "$RUN_ID" ]]; then
-            ready=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID/attempts/$ATTEMPT/jobs" \
-              --jq 'any(.jobs[].steps[]?; .name == "Publish derived JSON to DC30" and .conclusion == "success")')
-          fi
-          echo "ready=$ready" >> "$GITHUB_OUTPUT"
-
-  observe:
-    needs: published
-    if: needs.published.outputs.ready == 'true'
+      (inputs.signal_date != '' || github.event_name != 'push' || !startsWith(github.event.head_commit.message, 'dc30-recover: '))
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -57,6 +30,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Recheck the frozen date on the published branch
+        if: inputs.signal_date != ''
+        env:
+          SIGNAL_DATE: ${{ inputs.signal_date }}
+        run: python -B -m cascade.schedule_guard verify --requested "$SIGNAL_DATE"
       - run: python -m unittest discover -s tests -p 'test_cascade_exit_study.py'
       - uses: actions/checkout@v4
         with:
@@ -78,6 +56,33 @@ jobs:
           sparse-checkout: data/dc30_exit_archive
       - name: Record full-pool outcomes without scoring or settling accounts
         run: python -m cascade.exit_study --upstream upstream --archive minutes
+      - name: Check the research date and cohort coverage
+        env:
+          SIGNAL_DATE: ${{ inputs.signal_date }}
+        run: |
+          python -B - <<'PY'
+          import json, os
+          from pathlib import Path
+          from cascade.daily import LAUNCH
+          root = Path('docs/data')
+          study = json.loads((root / 'exit-study/index.json').read_bytes())
+          training = json.loads((root / 'forward-training/index.json').read_bytes())
+          expected = os.environ.get('SIGNAL_DATE') or training['as_of']
+          if study['as_of'] != expected or training['as_of'] != expected:
+              raise ValueError('stale exit study')
+          days = [row['D'] for row in study['days']]
+          eligible = set()
+          for item in training['days']:
+              date = item['D']
+              if date < LAUNCH:
+                  continue
+              day = json.loads((root / 'days' / (date + '.json')).read_bytes())
+              if day['forward'] and day['status'] in ('READY', 'EMPTY'):
+                  eligible.add(date)
+          if len(days) != len(set(days)) or expected not in days or set(days) != eligible:
+              raise ValueError('missing or duplicated study date')
+          print('Verified exit study', study['as_of'], len(days), 'cohorts')
+          PY
       - name: Publish research data only
         env:
           GH_TOKEN: ${{ github.token }}
