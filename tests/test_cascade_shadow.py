@@ -34,6 +34,23 @@ def fixture():
                  archive_sha=arc.head,upstream_sha=main.head,rows=[dict(code=c,name=c,inputs=x.copy()) for c in codes])
     return day,feature,main,arc,mod
 
+def baseline_review():
+    """Limit historical assertions to the two settled cohorts they exercise.
+
+    During publication, newer cohorts can have labels beyond the last exit
+    study. The full production review must still reject that mixed snapshot.
+    """
+    read = ft.read
+    def historical_read(path):
+        doc = read(path)
+        if path == DATA / 'exit-study/index.json':
+            doc['days'] = [row for row in doc['days'] if row['D'] in ('20261207', '20261208')]
+        return doc
+
+    with patch.object(ft, 'read', historical_read):
+        return review.build(DATA)
+
+
 class ShadowTests(unittest.TestCase):
     def test_preauction_freeze_full_pool_and_training_windows(self):
         args=fixture();day,f,*_=args;before=copy.deepcopy((day,f))
@@ -69,14 +86,49 @@ class ShadowTests(unittest.TestCase):
         self.assertEqual(review.measure([row('NO_FILL',None)])['seat_mean'],0)
         self.assertEqual(review.budget_share(dict(price=10,vol=20000,amount=200000)),.5)
         self.assertIsNone(review.budget_share(dict(price=10,vol=20000,amount=200)))
+    def test_complete_review_respects_published_cutoff(self):
+        study = ft.read(DATA / 'exit-study/index.json')
+        labels = {r['D']: r for r in ft.read(DATA / 'forward-training/index.json')['days']}
+        ahead = False
+        for day in study['days']:
+            rev = labels[day['D']]['revisions'][-1]
+            lab = ft.read(DATA / 'forward-training' / rev['path'])
+            self.assertEqual(ft.digest(lab['rows']), rev['rows_sha256'])
+            self.assertEqual(lab['as_of'], rev['as_of'])
+            ahead |= lab['as_of'] > study['as_of']
+        if ahead:
+            with self.assertRaisesRegex(ValueError, 'label cutoff or digest mismatch'):
+                review.build(DATA)
+        else:
+            result = review.build(DATA)
+            self.assertEqual([r['D'] for r in result['days']], [r['D'] for r in study['days']])
+
+    def test_review_rejects_future_labels_and_invalid_digests(self):
+        # The same failure can occur between ranking and research commits.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            day = dict(D='20261207', T='20261208', U='20261209')
+            save(root / 'days/20261207.json', day)
+            obs = dict(day, frozen_hash=ft.digest(day), as_of=day['U'])
+            save(root / 'exit-study/obs.json', obs)
+            save(root / 'exit-study/index.json', dict(as_of=day['U'], days=[
+                dict(D=day['D'], revisions=[dict(path='obs.json', sha256=ft.digest(obs))])]))
+            save(root / 'forward-training/index.json', dict(days=[
+                dict(D=day['D'], revisions=[dict(path='lab.json', rows_sha256=ft.digest([]))])]))
+            for cutoff, rows in [('20261210', []), (day['U'], [dict(code='600001.SH')])]:
+                with self.subTest(cutoff=cutoff):
+                    save(root / 'forward-training/lab.json', dict(day, as_of=cutoff, rows=rows))
+                    with self.assertRaisesRegex(ValueError, 'label cutoff or digest mismatch'):
+                        review.build(root)
+
     def test_baseline_dates_have_no_invented_shadow(self):
-        j=review.build(DATA); days={v['D']:v for v in j['days']}
+        j=baseline_review(); days={v['D']:v for v in j['days']}
         self.assertAlmostEqual(days['20261208']['groups']['official']['10']['seat_mean'],-.011537,places=5)
         self.assertNotIn('shadow',days['20261208']['groups']);self.assertEqual(days['20261208']['groups']['official']['10']['auction_known'],10)
         self.assertTrue(ALLOWED.fullmatch('docs/data/shadow-ranks/20261211.json'))
         self.assertFalse(ALLOWED.fullmatch('docs/data/shadow-ranks/misc.json'))
     def test_historical_replay_and_official_selection_are_distinguishable(self):
-        data = review.build(DATA)
+        data = baseline_review()
         day = next(d for d in data['days'] if d['D'] == '20261207')
         self.assertEqual(day['origins']['rank4'], 'official')
         self.assertEqual(day['origins']['original057'], 'replay')
