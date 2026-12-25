@@ -1,0 +1,182 @@
+{
+  "schema": "dc30.forward-loss.freeze.v1",
+  "D": "20261225",
+  "T": "20261228",
+  "U": "20261229",
+  "calendar_status": "CONFIRMED_SOURCE_TRADE_CAL",
+  "created_at": "2026-12-26T04:50:25+08:00",
+  "source_repo": "njedu2023-prog/a-share-top3-data",
+  "source_head": "af368e3d3be39fbcf72339946d2c2c791c95362c",
+  "archive_head": "ee662e5e1fdb786df37be85318cc6d7df42b12f5",
+  "pool_size": 16,
+  "timing": "PRE_ENTRY",
+  "model": "dc30-vwap-residual-v1",
+  "model_sha256": "87d59eef1c393959b2376de25fed6177b133bf1a8732d216b49f5d7add0941ae",
+  "baseline_folds_sha256": "e0382291eb28dc6c0d7b896d8db09552133c243fae0a2b3d27bfca4b02962742",
+  "cost": 0.0045,
+  "planned_exit_clock": "10:19",
+  "exit_timezone": "Asia/Shanghai",
+  "first_exit_bar_end": "10:20",
+  "rows": [
+    {
+      "ts_code": "002439.SZ",
+      "name": "启明星辰",
+      "new_rank": 1,
+      "new_score": 0.003216848383502411,
+      "old_rank": 14,
+      "old_score": 0.06368826816144318,
+      "promotion_rank": 12,
+      "promotion_score": 0.1241555608750751
+    },
+    {
+      "ts_code": "600120.SH",
+      "name": "浙江东方",
+      "new_rank": 2,
+      "new_score": 0.0003765787912421185,
+      "old_rank": 7,
+      "old_score": 0.08186564741484226,
+      "promotion_rank": 13,
+      "promotion_score": 0.12202816701020106
+    },
+    {
+      "ts_code": "603232.SH",
+      "name": "格尔软件",
+      "new_rank": 3,
+      "new_score": -0.0005099202305234238,
+      "old_rank": 12,
+      "old_score": 0.07317383880902671,
+      "promotion_rank": 16,
+      "promotion_score": 0.1006739292076134
+    },
+    {
+      "ts_code": "002474.SZ",
+      "name": "榕基软件",
+      "new_rank": 4,
+      "new_score": -0.0008189333034435515,
+      "old_rank": 8,
+      "old_score": 0.07802804433288797,
+      "promotion_rank": 8,
+      "promotion_score": 0.18384338345626913
+    },
+    {
+      "ts_code": "002645.SZ",
+      "name": "华宏科技",
+      "new_rank": 5,
+      "new_score": -0.0010033894971756387,
+      "old_rank": 2,
+      "old_score": 0.09979250626412707,
+      "promotion_rank": 11,
+      "promotion_score": 0.13602167432952927
+    },
+    {
+      "ts_code": "002882.SZ",
+      "name": "金龙羽",
+      "new_rank": 6,
+      "new_score": -0.002281057220290466,
+      "old_rank": 1,
+      "old_score": 0.10588741904543182,
+      "promotion_rank": 14,
+      "promotion_score": 0.11415255952062384
+    },
+    {
+      "ts_code": "600152.SH",
+      "name": "维科技术",
+      "new_rank": 7,
+      "new_score": -0.002764186874881454,
+      "old_rank": 3,
+      "old_score": 0.09826072947180098,
+      "promotion_rank": 15,
+      "promotion_score": 0.11179617726746727
+    },
+    {
+      "ts_code": "600058.SH",
+      "name": "五矿发展",
+      "new_rank": 8,
+      "new_score": -0.005383628126952075,
+      "old_rank": 4,
+      "old_score": 0.09125970246494443,
+      "promotion_rank": 5,
+      "promotion_score": 0.21315647423857903
+    },
+    {
+      "ts_code": "603906.SH",
+      "name": "龙蟠科技",
+      "new_rank": 9,
+      "new_score": -0.005394134176427172,
+      "old_rank": 5,
+      "old_score": 0.08418028021609394,
+      "promotion_rank": 10,
+      "promotion_score": 0.1647846683202633
+    },
+    {
+      "ts_code": "002235.SZ",
+      "name": "安妮股份",
+      "new_rank": 10,
+      "new_score": -0.005486690667406593,
+      "old_rank": 9,
+      "old_score": 0.07713143646153105,
+      "promotion_rank": 9,
+      "promotion_score": 0.16911225790851597
+    },
+    {
+      "ts_code": "600392.SH",
+      "name": "盛和资源",
+      "new_rank": 11,
+      "new_score": -0.005776740432226481,
+      "old_rank": 10,
+      "old_score": 0.07409616702252025,
+      "promotion_rank": 6,
+      "promotion_score": 0.20797273599607877
+    },
+    {
+      "ts_code": "002702.SZ",
+      "name": "海欣食品",
+      "new_rank": 12,
+      "new_score": -0.0075448181095766524,
+      "old_rank": 11,
+      "old_score": 0.07340809244536364,
+      "promotion_rank": 7,
+      "promotion_score": 0.1964240807097549
+    },
+    {
+      "ts_code": "002889.SZ",
+      "name": "东方嘉盛",
+      "new_rank": 13,
+      "new_score": -0.010400987172335143,
+      "old_rank": 16,
+      "old_score": 0.05712349038562291,
+      "promotion_rank": 4,
+      "promotion_score": 0.21844424958051856
+    },
+    {
+      "ts_code": "600868.SH",
+      "name": "梅雁吉祥",
+      "new_rank": 14,
+      "new_score": -0.01073591551609751,
+      "old_rank": 15,
+      "old_score": 0.06241040035498635,
+      "promotion_rank": 2,
+      "promotion_score": 0.23051853144713147
+    },
+    {
+      "ts_code": "603138.SH",
+      "name": "海量数据",
+      "new_rank": 15,
+      "new_score": -0.010912305196994519,
+      "old_rank": 13,
+      "old_score": 0.0674596927807402,
+      "promotion_rank": 1,
+      "promotion_score": 0.23706978588198185
+    },
+    {
+      "ts_code": "002012.SZ",
+      "name": "凯恩股份",
+      "new_rank": 16,
+      "new_score": -0.011005415297148002,
+      "old_rank": 6,
+      "old_score": 0.08290554560377146,
+      "promotion_rank": 3,
+      "promotion_score": 0.2210164040818796
+    }
+  ]
+}
