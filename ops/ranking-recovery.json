@@ -1,8 +1,8 @@
 {
-  "signal_date": "20261224",
-  "scope": "exit_study",
-  "reason": "The verified ranking and paper ledger are current. No downstream research run exists and the exit study is still dated 20261223. Refresh research only.",
-  "original_run_id": 51577620439,
-  "archive_run_id": 51575094790,
-  "archive_commit": "350670c248aee9fb24a2858b1a9888426a48ca65"
+  "signal_date": "20261225",
+  "scope": "ranking",
+  "reason": "No evening run at 20:15 Beijing. Run 51638324132 verified 20261224 only. Confirmed SSE calendar, 16-stock pool, five input hashes and T/U evidence. Keep both blocked exits deferred.",
+  "original_run_id": null,
+  "archive_run_id": 51776450153,
+  "archive_commit": "ee662e5e1fdb786df37be85318cc6d7df42b12f5"
 }
