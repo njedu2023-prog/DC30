@@ -23,8 +23,10 @@ on:
       - '.github/workflows/cascade.yml'
       - 'ops/ranking-recovery.json'
   schedule:
-    # 19:30 Asia/Shanghai. The verified exchange calendar handles holidays.
-    - cron: '30,52 19 * * 1-5'
+    # Codex may dispatch at 19:30 Asia/Shanghai. The verified exchange calendar handles holidays.
+    - cron: '37,52 19 * * 1-5'
+      timezone: 'Asia/Shanghai'
+    - cron: '52 21 * * 1-5'
       timezone: 'Asia/Shanghai'
 permissions:
   contents: write
