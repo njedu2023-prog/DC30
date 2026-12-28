@@ -1,8 +1,9 @@
 {
-  "signal_date": "20261225",
+  "signal_date": "20261228",
   "scope": "ranking",
-  "reason": "No evening run at 20:15 Beijing. Run 51638324132 verified 20261224 only. Confirmed SSE calendar, 16-stock pool, five input hashes and T/U evidence. Keep both blocked exits deferred.",
+  "verify_only": false,
+  "reason": "Codex 19:30 primary delivery. No dated delivery, active run or prior request. SSE calendar, 35-stock pool, five input hashes, T/U and deferred coverage checked.",
   "original_run_id": null,
-  "archive_run_id": 51776450153,
-  "archive_commit": "ee662e5e1fdb786df37be85318cc6d7df42b12f5"
+  "archive_run_id": 52282815507,
+  "archive_commit": "d29699933c240da866e4c93fb5adf5db2a99b1c2"
 }
