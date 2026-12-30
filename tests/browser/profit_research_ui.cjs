@@ -28,7 +28,7 @@ function makeFixture(base) {
   const sample=base.days.flatMap(d=>d.rows)[0]||{},bd=base.days[0]||{};
   const day=(D,T,U,status,rows)=>({...bd,D,T,U,status,forward:status==='READY',model_version:base.model.id,rows:rows.length===1?rows.map(r=>({...r,promotion_rank:1})):rows});
   const a=Array.from({length:12},(_,i)=>candidate('600'+String(i+1).padStart(3,'0')+'.SH',i+1,(i===0||i===2)?'SETTLED':i===1?'NO_FILL':'PENDING',i===0?.0234:i===2?0:null,sample));
-  return {...base,as_of:'20261222',days:[day('20261130','20261201','20261202','READY',[candidate('600101.SH',1,'SETTLED',-.01,sample)]),
+  return {...base,mx04s_replay:undefined,as_of:'20261222',days:[day('20261130','20261201','20261202','READY',[candidate('600101.SH',1,'SETTLED',-.01,sample)]),
     day('20261204','20261207','20261208','READY',[...a].reverse()),
     day('20261201','20261202','20261203','BACKTEST',[candidate('600999.SH',1,'SETTLED',-.18,sample)])]};
 }
@@ -133,6 +133,12 @@ async function launch() {
     await mx.locator('#version').selectOption('SD01');
     assert.equal(await mx.locator('#evidenceScore').innerText(),'盈利分');
     assert.doesNotMatch(await mxFirst.innerText(),/稳健席/);
+    await mx.locator('#version').selectOption('SD01@MX04-S');
+    assert.equal((await download(mx)).evidence[0].code,sourceDay.rows.find(r=>r.promotion_rank===1).code);
+    assert.equal(await mx.locator('#dualCount').innerText(),'0 / 1 期');
+    assert.equal(await mx.locator('#dualMx').innerText(),'—');
+    await mx.locator('#dualSizes [data-size="1"]').click();
+    assert.equal((await download(mx)).dual_comparison.mx04s_origin,'official');
     await compact(mx);await mx.close();
     console.log('PASS MX04-S model default, seat details, export and historical SD01 selection');
     // A refresh may add a new frozen date while a historical D and top-three slice are open.
@@ -274,6 +280,60 @@ async function launch() {
       assert.match(await evidence.innerText(),/实际模拟退出　2026-12-10/);
       assert.equal((await refreshing.request.get(await evidence.getByText('最终退出证据').getAttribute('href'))).status(),200);
       await refreshing.close();console.log('PASS final deferred exit refresh, mature days, daily exclusions, user filters');
+    }
+    if(base.mx04s_replay){
+      const both=await browser.newPage({viewport:{width:1350,height:920}});both.setDefaultTimeout(8000);
+      const jsErrors=[];both.on('pageerror',e=>jsErrors.push(String(e)));
+      await both.goto(url+'?scope=replay');
+      await both.locator('#dualCompare').waitFor();
+      assert.equal(await both.locator('#version').inputValue(),'MX04-S');
+      const replayJson=await download(both);
+      assert.equal(replayJson.scope,'BACKTEST');
+      assert.equal(replayJson.evidence.length,413);
+      assert.equal(replayJson.signal_dates.length,12);
+      assert.equal(replayJson.dual_comparison.sd01_origin,'official');
+      assert.equal(replayJson.dual_comparison.mx04s_origin,'replay');
+      assert.equal(replayJson.dual_comparison.size,3);
+      assert.equal(replayJson.evidence[0].official_version,'SD01');
+      assert.match(await both.locator('#scopeNote').innerText(),/事后复算/);
+      await both.locator('#evidenceBody .eDetail > summary').first().click();
+      await both.locator('#evidenceBody .eDetail').first().getByText('查看逐项输入').waitFor();
+      assert.match(await both.locator('#evidenceBody .eDetail').first().innerText(),/正式榜版本.*SD01/);
+      for(const w of [1350,375]){
+        await both.setViewportSize({width:w,height:940});await both.evaluate(()=>window.scrollTo(0,0));
+        await compact(both);
+        if(process.env.LAB_SCREENSHOT_DIR)await both.screenshot({path:path.join(process.env.LAB_SCREENSHOT_DIR,'replay-'+w+'.png')});
+      }
+      await both.locator('#dualDetails summary').click();
+      assert.equal(await both.locator('#dualRows tr').count(),12);
+      for(const n of [1,10,3]){
+        await both.locator('#dualSizes [data-size="'+n+'"]').click();
+        const stats=(await download(both)).dual_comparison;
+        assert.equal(stats.size,n);
+        assert.equal(await both.locator('#dualCount').innerText(),stats.matched+' / 12 期');
+        for(const [id,v] of [['dualMx',stats.mx04s.pnl_cny],['dualSd',stats.sd01.pnl_cny],['dualDelta',stats.difference_cny]]){
+          assert.equal(Number((await both.locator('#'+id).innerText()).replaceAll(',','')),v);
+        }
+      }
+      await both.locator('#version').selectOption('SD01@MX04-S');
+      const control=await download(both);
+      assert.equal(control.evidence.length,413);
+      assert.equal(control.evidence[0].code,allDays.find(d=>d.D==='20261229').rows.find(r=>r.profit_rank===1).code);
+      await both.locator('.precise summary').click();await both.locator('#to').fill('2026-12-14');
+      assert.equal((await download(both)).dual_comparison.days,1);
+      await both.locator('#forward').click();
+      await both.locator('#resetFilters').click();
+      const current=await download(both);
+      assert.equal(current.scope,'READY');
+      assert.equal(current.evidence.length,allDays.filter(d=>d.status==='READY').reduce((n,d)=>n+d.rows.length,0));
+      assert.equal(current.evidence.some(r=>r.ranking_origin==='replay'),false);
+      await both.locator('#openReplay').click();assert.equal(await both.locator('#version').inputValue(),'MX04-S');
+      assert.equal((await download(both)).evidence.length,413);
+      await both.locator('#shadow-date').selectOption('20261229');
+      assert.match(await both.locator('#shadow-results').innerText(),/MX04-S.*历史回放/);
+      assert.equal(await both.locator('#shadow-replay-file').isVisible(),true);
+      assert.deepEqual(jsErrors,[]);await both.close();
+      console.log('PASS actual dual replay, paired controls, daily details, export, mobile and forward isolation');
     }
     const live=await browser.newPage();await live.goto(url);await live.locator('#rankBody tr').first().waitFor();
     await live.locator('#resetFilters').click();

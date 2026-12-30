@@ -161,6 +161,53 @@ class ShadowTests(unittest.TestCase):
     def test_mx04s_preserves_sd01_comparison_but_does_not_average_reference_scores(self):
         self._check_frozen_review(True)
 
+    def test_mx04s_replay_updates_by_code_without_changing_forward_results(self):
+        # Use a single frozen SD01 day. Vary only the observation revision in memory.
+        d = model.SD01_START
+        idx_path = DATA / 'exit-study/index.json'
+        study = ft.read(idx_path)
+        study['days'] = [v for v in study['days'] if v['D'] == d]
+        revision = study['days'][0]['revisions'][-1]
+        obs_path = idx_path.parent / revision['path']
+        obs = ft.read(obs_path)
+        obs['rows'].reverse()
+        first, second, third = review.load_replays(DATA)[d]['rows'][:3]
+        codes = {r['code']:r for r in obs['rows']}
+        codes[first['code']].update(final_status='SETTLED', filled_net=.12)
+        codes[second['code']].update(final_status='NO_FILL', filled_net=None)
+        codes[third['code']].update(final_status='DEFERRED', filled_net=None)
+        read = ft.read
+        def historical_read(path):
+            if path == idx_path:
+                revision['sha256'] = ft.digest(obs)
+                return study
+            if path == obs_path:
+                return obs
+            return read(path)
+
+        with patch.object(ft, 'read', historical_read):
+            detail, old_detail = {}, {}
+            with patch.object(review, 'load_replays', return_value={}):
+                baseline = review.build(DATA, save_detail=old_detail.__setitem__)
+            result = review.build(DATA, save_detail=detail.__setitem__)
+            self.assertEqual(detail, old_detail)
+            self.assertEqual(result['cumulative']['forward'], baseline['cumulative']['forward'])
+            day, = result['days']
+            self.assertEqual(day['origins']['sd01'], 'official')
+            self.assertEqual(day['origins']['mx04s'], 'replay')
+            self.assertEqual(day['replay_path'], 'mx04s-replay.json')
+            group = day['groups']['mx04s']['3']
+            self.assertIsNone(group['seat_mean'])
+            self.assertEqual((group['closed'],group['no_fill'],group['holding']), (1,1,1))
+            self.assertEqual(group['closed_sum'], .12)
+            self.assertIsNone(group['predicted_mean'])
+            codes[third['code']].update(final_status='SETTLED', filled_net=-.03)
+            refreshed = review.build(DATA)
+            replay = refreshed['cumulative']['replay']['3']['mx04s']
+            self.assertEqual((replay['days'], replay['known']), (1,3))
+            self.assertAlmostEqual(replay['realized_equal_budget_cny'], 9000)
+            self.assertEqual(refreshed['paired_mx04s']['3']['days'], 0)
+
     def _check_frozen_review(self, mx04s):
         day, feature, main, _, mod = fixture()
         if mx04s:

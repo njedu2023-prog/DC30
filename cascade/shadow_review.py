@@ -1,4 +1,4 @@
-"""Compare frozen nominations and explicitly labeled historical 057 replays against the latest verified outcomes."""
+"""Compare frozen nominations and separate historical replays against the latest verified outcomes."""
 import math
 import datetime as dt
 from pathlib import Path
@@ -6,6 +6,7 @@ from statistics import mean, median
 
 from . import forward_training as ft, model as m, shadow
 from .daily import save
+from .mx04s_replay import FILE as MX04S_REPLAY_FILE, load_replays
 from .source import BJ
 
 BUDGET = 100_000
@@ -124,6 +125,7 @@ def build(data, *, save_detail=None):
     ex=data/'exit-study'; training=data/'forward-training'
     idx=ft.read(ex/'index.json'); labels={v['D']:v for v in ft.read(training/'index.json')['days']}
     model = m.load_model()
+    replays = load_replays(data)
     days=[]
     for e in idx['days']:
         d=e['D']; day=ft.read(data/'days'/(d+'.json'))
@@ -214,7 +216,17 @@ def build(data, *, save_detail=None):
                 **({'sd01_sha256':m.SD01_SHA256} if 'sd01' in ranks else {}),
                 **({'mx04s_sha256':m.MX04S_SHA256} if mx04s else {}),
                 rows=list(detail.values())))
-        # Never backfill deployed versions. Older detail files remain byte-identical.
+        # The replay has its own file. Keep it out of the original comparison
+        # receipts, and join the current final exits by code on every refresh.
+        if d in replays:
+            replay = replays[d]
+            if (day['model_version'] != m.SD01_ID or replay['frozen_list_sha256'] != obs['frozen_hash']
+                    or replay['feature_sha256'] != labels[d]['feature_sha256']):
+                raise ValueError('MX04-S replay does not match exit evidence')
+            ordered = rank_rows(replay['rows'], 'profit_rank')
+            item['replay_path'] = MX04S_REPLAY_FILE
+            item['origins']['mx04s'] = 'replay'
+            item['groups']['mx04s'] = {str(n): measure([evaluated(r) for r in ordered[:n]]) for n in SIZES}
         item['origins'].setdefault('mx04s', 'unavailable')
         item['origins'].setdefault('sd01', 'unavailable')
         days.append(item)

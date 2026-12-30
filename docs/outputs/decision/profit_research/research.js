@@ -11,7 +11,7 @@ const percent=(x,sign=true)=>finite(x)?(x>0&&sign?"+":"")+(x*100).toFixed(2)+"%"
 const nameOf={SETTLED:"已结算",PENDING:"未到期",NO_FILL:"未成交",DEFERRED:"到期受限",ENTRY_UNKNOWN:"买入待核",EXIT_UNKNOWN:"退出待核",CALENDAR_PENDING:"日期待核",UNKNOWN:"待核验"};
 const reasons={MINUTE_GAP:"缺少退出分钟行情",OPEN_LIMIT_UP:"开盘涨停",T_OPEN_LIMIT_UP:"开盘涨停",NO_CANDIDATE:"当日无该名次"};
 const statusLabel=k=>nameOf[k]||"待核验", isSettled=r=>r.status==="SETTLED"&&finite(r.net_return);
-const dateKey=v=>v.replaceAll("-",""), infoDate=(id)=>dateKey($(id).value),stateWord=()=>scope==="READY"?"正式前瞻":"历史回放";
+const dateKey=v=>v.replaceAll("-",""), infoDate=(id)=>dateKey($(id).value),stateWord=()=>selectedControl()?controlName():scope==="READY"?"正式前瞻":"历史回放";
 const repo="https://github.com/njedu2023-prog/DC30",artifact=repo+"/blob/main/cascade/artifacts/frozen-model.json";
 function link(title,url){const a=mk("a",title);a.href=url;return a;}
 function links(...a){const n=mk("div",undefined,"linkBar");n.append(...a);return n;}
@@ -91,37 +91,113 @@ async function init(){
  }catch{missingMonths.push(/^\d{6}$/.test(file?.month)?file.month:"月份不明");}}}
  await Promise.all(Array.from({length:Math.min(4,slices.length)},loadArchives));missing=missingMonths;dataset=base;days=[...indexed.values()].sort((a,b)=>b.D.localeCompare(a.D));
  const start=days.filter(d=>d.status==="READY").at(-1)?.D;txt("asOf",(start?"正式名单自 "+date(start)+" 起 · ":"")+"数据截至 "+date(base.as_of));$("asOf").parentElement.classList.add("loaded");
- const notices=[];if(fallbackUsed)notices.push("最新仓库数据读取失败，已回退到本站静态快照。请核对数据日期。");
+ const notices=[];await preparePairs(base,indexed,notices);if(fallbackUsed)notices.push("最新仓库数据读取失败，已回退到本站静态快照。请核对数据日期。");
  if(missing.length)notices.push("部分月度归档未能核验（"+[...new Set(missing)].sort().join("、")+"），统计与导出仅涵盖已读取的日期。");
  if(unverifiedDigest)notices.push("此浏览器无法校验归档 SHA-256 指纹。");
  $("loadState").hidden=!notices.length;txt("loadState",notices.join(" "));
  $("exportJson").disabled=false;const release=base.model.official_profit_release;
  const deployed=deployedModel(base);
- const versions=[...new Set([deployed?.id,release?.id,...days.map(d=>d.model_version)].filter(Boolean))];
- opt($("version"),versions.map(v=>[v,modelName(v)+(v===deployed?.id?"（当前出榜模型）":"")]),"全部版本");
- for(const option of $("version").options)option.classList.toggle("current-version",option.value===deployed?.id);
+ if(firstLoad&&requestedScope==="replay")scope="BACKTEST";
+ versionOptions();
  if(firstLoad){
-  const initial=[deployed?.id,release?.id].find(v=>v&&days.some(d=>d.status==="READY"&&d.model_version===v));
+  const initial=scope==="BACKTEST"?(replay.length?mx04s:""):[deployed?.id,release?.id].find(v=>v&&days.some(d=>d.status==="READY"&&d.model_version===v));
   if(initial)$("version").value=initial;
  }
  modelView();draw(!firstLoad);
  }catch(e){$("loadState").hidden=false;txt("loadState",(dataset?"本次更新失败，当前数据截至 "+date(dataset.as_of)+"。":"研究数据暂不可用。")+(e.message||"请稍后刷新")+"。");}
 }
 const deployedModel=({model})=>model.deployed_profit_release||model.mx04s_release||model.sd01_release||model.official_profit_release;
-function inScope(){return days.filter(d=>d.status===scope&&(!$("version").value||d.model_version===$("version").value));}
+const dual=window.DC30Pair, control="SD01@MX04-S";
+let replay=[],forwardPair=[],reference={READY:[],BACKTEST:[]},pairedReport=null,pairSize=3;
+const selectedControl=()=>$("version").value===control;
+const shownModel=()=>selectedControl()?sd01:$("version").value;
+const controlName=()=>scope==="BACKTEST"?"SD01 同期原榜":"SD01 同期前瞻对照";
+const originLabel={replay:"事后回放",prospective:"竞价前对照",historical_control:"同期原榜"};
+const requestedScope=new URLSearchParams(location.search).get("scope");
+async function preparePairs(base,indexed,notices){
+ replay=[];forwardPair=[];reference={READY:[],BACKTEST:[]};
+ const file=base.mx04s_replay;
+ if(file)try{
+  if(file.path!=="mx04s-replay.json"||!/^[a-f0-9]{64}$/.test(file.sha256))throw Error();
+  const raw=archivedMonths.get(file.sha256)||await read(file.path,file.sha256);
+  const back=dual.replayDays(raw,base.model,indexed);
+  reference.BACKTEST=dual.comparisonDays(back);replay=back;
+  if(!unverifiedDigest)archivedMonths.set(file.sha256,raw);
+ }catch{notices.push("MX04-S 回放名册或原榜暂未核验，历史对照暂不可用。");}
+ try{
+  const live=dual.forwardDays(days);
+  reference.READY=dual.comparisonDays(live);forwardPair=live;
+ }catch{notices.push("SD01 同期名次不完整，前瞻对照暂不可用。");}
+}
+function versionOptions(){
+ const deployed=deployedModel(dataset);
+ const listed=scope==="READY"?[deployed?.id,dataset.model.official_profit_release?.id,...days.map(d=>d.model_version)]:
+   [...replay,...days.filter(d=>d.status==="BACKTEST")].map(d=>d.model_version);
+ const options=[...new Set(listed.filter(Boolean))].map(v=>[v,modelName(v)+(v===deployed?.id?(scope==="READY"?"（当前出榜模型）":"（事后回放）"):"")]);
+ if(reference[scope].length)options.splice(1,0,[control,controlName()]);
+ opt($("version"),options,scope==="READY"?"全部正式版本":"全部回放版本");
+ for(const option of $("version").options)option.classList.toggle("current-version",option.value===deployed?.id);
+}
+function inScope(){
+ if(selectedControl())return reference[scope];
+ const version=$("version").value;
+ const list=days.filter(d=>d.status===scope&&(!version||d.model_version===version));
+ if(scope==="BACKTEST"&&(!version||version===mx04s))return [...list,...replay].sort((a,b)=>b.D.localeCompare(a.D));
+ return list;
+}
+function switchScope(next){
+ if(scope===next)return;
+ scope=next;clear();versionOptions();
+ const url=new URL(location.href);
+ if(next==="BACKTEST")url.searchParams.set("scope","replay");else url.searchParams.delete("scope");
+ history.replaceState(null,"",url);
+ if((scope==="BACKTEST"&&replay.length)||(scope==="READY"&&forwardPair.length))$("version").value=mx04s;
+ draw();
+}
+function drawPair(){
+ const selected=new Set(curDays.map(d=>d.D));
+ const matches=(scope==="READY"?forwardPair:replay).filter(d=>selected.has(d.D));
+ const host=$("dualCompare");
+ host.hidden=!matches.length;pairedReport=null;
+ if(!matches.length)return;
+ const s=dual.stats(matches,pairSize,stakeCny);
+ pairedReport={...s,scope,mx04s_origin:scope==="READY"?"official":"replay",sd01_origin:scope==="READY"?"prospective":"official"};
+ for(const button of $("dualSizes").children)button.setAttribute("aria-pressed",String(+button.dataset.size===pairSize));
+ const title={1:"第一名",3:"前三",10:"前十"}[pairSize];
+ txt("dualKind",(scope==="READY"?"竞价前冻结":"历史回放")+" · "+title);
+ for(const [id,v] of [["dualMx",s.mx04s.pnl_cny],["dualSd",s.sd01.pnl_cny],["dualDelta",s.difference_cny]]){
+  txt(id,money(v));$(id).className=direction(v);
+ }
+ txt("dualCount",s.matched+" / "+s.days+" 期");
+ const rows=$("dualRows");rows.replaceChildren();
+ for(const d of s.daily){
+  const tr=mk("tr");
+  add(tr,mk("td",date(d.D)),...[d.mx04s.pnl_cny,d.sd01.pnl_cny,d.difference_cny].map(v=>mk("td",money(v),direction(v))),
+      mk("td",d.complete?"已纳入":"待结 "+d.mx04s.pending+" / "+d.sd01.pending+" 席"));
+  rows.append(tr);
+ }
+}
+for(const button of $("dualSizes").children)button.onclick=()=>{pairSize=+button.dataset.size;drawPair();};
+$("openReplay").onclick=()=>switchScope("BACKTEST");
 function periodOptions(){const scoped=inScope(),uniq=a=>[...new Set(a)].sort().reverse();
  opt($("year"),uniq(scoped.map(d=>d.D.slice(0,4))).map(v=>[v,v]),"全部年份");
  const y=$("year").value;opt($("month"),uniq(scoped.filter(d=>!y||d.D.startsWith(y)).map(d=>d.D.slice(0,6))).map(v=>[v,v.slice(0,4)+"-"+v.slice(4)]),"全部月份");}
 function draw(keepPage=false){if(!dataset)return;periodOptions();const a=infoDate("from"),b=infoDate("to"),y=$("year").value,m=$("month").value;
  curDays=inScope().filter(d=>(!y||d.D.startsWith(y))&&(!m||d.D.startsWith(m))&&(!a||d.D>=a)&&(!b||d.D<=b));
- allRows=curDays.flatMap(d=>d.rows.map(row=>({...row,D:d.D,T:d.T,U:d.U,kind:d.status,model_version:d.model_version,final_exit_path:d.final_exit_path}))).sort((a,b)=>b.D.localeCompare(a.D)||a.profit_rank-b.profit_rank);
+ allRows=curDays.flatMap(d=>d.rows.map(row=>({...row,D:d.D,T:d.T,U:d.U,kind:d.status,model_version:d.model_version,official_version:d.official_version,ranking_origin:d.ranking_origin,final_exit_path:d.final_exit_path}))).sort((a,b)=>b.D.localeCompare(a.D)||a.profit_rank-b.profit_rank);
  $("forward").setAttribute("aria-pressed",String(scope==="READY"));$("replay").setAttribute("aria-pressed",String(scope==="BACKTEST"));
  const deployed=deployedModel(dataset);
- txt("modelStart",deployed&&$("version").value===deployed.id?"· "+date(deployed.effective_from)+" 起":"");
+ txt("modelStart",scope==="READY"&&deployed&&($("version").value===deployed.id||selectedControl())?"· "+date(deployed.effective_from)+" 起":"");
  const waiting=deployed?.id===mx04s&&!days.some(d=>d.status==="READY"&&d.model_version===mx04s);
  const hasMX=curDays.some(d=>d.model_version===mx04s);
- txt("scopeLabel",stateWord());txt("scopeNote",a&&b&&a>b?"起始日期晚于截至日期，请调整区间。":(scope==="READY"?"仅统计正式冻结榜单。":"按历史榜单回放，表现单独计算。")+" 当前范围 "+curDays.length+" 个信号日。");
- if(waiting)$("scopeNote").append(" MX04-S 自 D "+date(deployed.effective_from)+" 起启用，首份正式名单尚未冻结。");
+ let note="仅统计正式冻结榜单。";
+ if(scope==="BACKTEST")note=selectedControl()?"SD01 为同期实际冻结的原榜，用于核对 MX04-S 历史回放。":
+   hasMX?"MX04-S 使用当日归档事后复算，与同期 SD01 原榜共用退出结果。回放不计入正式前瞻。":"按历史榜单回放，表现单独计算。";
+ else if(selectedControl())note="仅统计 MX04-S 启用后与其同时冻结的 SD01 全池对照。";
+ txt("scopeLabel",stateWord());txt("scopeNote",a&&b&&a>b?"起始日期晚于截至日期，请调整区间。":note+" 当前范围 "+curDays.length+" 个信号日。");
+ if(waiting&&scope==="READY")$("scopeNote").append(" MX04-S 自 D "+date(deployed.effective_from)+" 起启用，首份正式名单尚未冻结。");
+ $("openReplay").hidden=scope!=="READY"||!replay.length;
+ txt("openReplay","查看 MX04-S 历史回放（"+replay.length+" 期） →");
  txt("evidenceScore",hasMX?(curDays.every(d=>d.model_version===mx04s)?"参考分":"盈利分 / 参考分"):"盈利分");
  $("evidenceBasis").hidden=!hasMX;
  txt("evidenceBasis","MX04-S · "+mx04sBasis);
@@ -129,7 +205,7 @@ function draw(keepPage=false){if(!dataset)return;periodOptions();const a=infoDat
  const coverage=$("dayCoverage");coverage.replaceChildren();const cal=mk("div",undefined,"days");
  for(const d of curDays){const n=d.rows.filter(isSettled).length,button=mk("button",date(d.D));button.type="button";button.append(mk("small",d.rows.length+" 只 · 已结算 "+n));button.onclick=()=>{$("evidenceDay").value=d.D;pg=1;drawEvidence();location.hash="evidence";};cal.append(button);}if(!curDays.length)cal.append("当前区间没有该类记录。");coverage.append(cal);
  opt($("evidenceDay"),curDays.map(d=>[d.D,date(d.D)]),"全部信号日");
- rankingTable();drawComparison();
+ rankingTable();drawPair();drawComparison();
  const statuses=[...new Set(allRows.map(r=>r.status||"UNKNOWN"))].sort(),ns=[...new Set(allRows.map(r=>r.profit_rank))].sort((a,b)=>a-b);
  opt($("rowStatus"),statuses.map(k=>[k,statusLabel(k)]),"全部状态");opt($("rankFilter"),ns.map(n=>[n,"盈"+n]),"全部名次");if(keepPage!==true)pg=1;drawEvidence();
 }
@@ -299,7 +375,7 @@ const filesByDay=new Map();
 const fieldNames={d_gap:"开盘缺口",opens:"开板次数",first:"首次封板时点",last:"最后封板时点",seal_ratio:"封单比例",turnover:"换手",log_amount:"对数成交额",vol_ratio5:"5日量比",vol_ratio20:"20日量比",amount_ratio5:"5日额比",amount_ratio20:"20日额比",bias5:"5日乖离率",bias10:"10日乖离率",bias20:"20日乖离率",bias30:"30日乖离率",bias60:"60日乖离率",macd_dif_pct:"MACD 快慢线差值",macd_dea_pct:"MACD 信号线",macd_hist_pct:"MACD 柱值",kdj_j:"KDJ 的 J 值"};
 function sampleFile(path){if(!filesByDay.has(path)){filesByDay.set(path,read("forward-training/"+path).catch(e=>{filesByDay.delete(path);throw e;}));}return filesByDay.get(path);}
 function addForwardEvidence(details,r){
- if(r.kind!=="READY")return;
+ if(r.kind!=="READY"&&!r.ranking_origin)return;
  const note=mk("p","展开后读取 D 日输入和最新核验结果。","caption");details.append(note);
  details.addEventListener("toggle",async()=>{
  if(!details.open||note.dataset.done)return;
@@ -308,12 +384,12 @@ function addForwardEvidence(details,r){
  note.dataset.done="yes";
  const rev=day.revisions.at(-1);
  const [ff,ll]=await Promise.allSettled([day.feature_path?sampleFile(day.feature_path):Promise.resolve(null),sampleFile(rev.path)]);
- const f=ff.value,l=ll.value,fr=f?.D===r.D&&f.schema==="dc30.forward.features.v1"&&f.model_version===r.model_version?f.rows.find(x=>x.code===r.code):null;
+ const f=ff.value,l=ll.value,fr=f?.D===r.D&&f.schema==="dc30.forward.features.v1"&&f.model_version===(r.official_version||r.model_version)?f.rows.find(x=>x.code===r.code):null;
  const result=l?.D===r.D&&l.schema==="dc30.forward.labels.v1"&&l.rows_sha256===rev.rows_sha256?l.rows.find(x=>x.code===r.code):null;
  note.textContent=fr?("D 日"+(day.origin==="at_freeze"?"出榜时采集":"按原版本重建")+" · 行业 "+(fr.context?.industry||"未知")+" · 原始输入有值 "+Object.values(fr.inputs||{}).filter(finite).length+" / "+Object.keys(fr.inputs||{}).length):"D 日输入暂不可核验。";
  if(fr?.prediction){
   const basis=r.model_version===rank4?"原盈利排名 "+(fr.prediction.base_profit_rank??"—")+" · 盈4修正 "+percent(fr.prediction.rank4_score_adjustment):modelName(r.model_version)+(r.model_version===mx04s?" · 参考分 ":" · 盈利分 ")+percent(r.profit_score);
-  details.append(mk("p",basis+" · 正式排名 "+r.profit_rank));
+  details.append(mk("p",basis+" · "+(originLabel[r.ranking_origin]||"正式")+"排名 "+r.profit_rank));
  }
  if(result){details.append(mk("p","T 收盘晋级 "+(result.promoted===true?"已封二板":result.promoted===false?"未封二板":"待核验")+" · T 日涨跌 "+percent(result.t_close_change)+" · 计划退出日席位净收益 "+percent(result.seat_net_return)));}
  else details.append(mk("p","逐股结果版本暂不可核验。"));
@@ -324,12 +400,14 @@ function evidenceDetails(r){
  const d=mk("details",undefined,"eDetail");d.append(mk("summary","查看"));
  if(r.model_version===mx04s)d.append(mk("p",mx04sDetail(r)),mk("p","SD01 对照 · "+sd01Legs(r)));
  if(r.model_version===sd01)d.append(mk("p",sd01Legs(r)));
- const fields=[["正式榜版本",r.model_version],["T 竞价日",date(r.T)],["计划退出日",date(r.U)],["买入价",finite(r.buy_price)?r.buy_price.toFixed(2):"待核验"],["卖出价",finite(r.sell_price)?r.sell_price.toFixed(2):"待核验"],["分钟线结束",r.bar_end||"待核验"]];
+ if(r.ranking_origin)d.append(mk("p",modelName(r.model_version)+" · "+originLabel[r.ranking_origin]+(r.mx04s_profit_rank?" · MX04-S 盈"+r.mx04s_profit_rank:"")));
+ const fields=[["正式榜版本",r.official_version||r.model_version],["T 竞价日",date(r.T)],["计划退出日",date(r.U)],["买入价",finite(r.buy_price)?r.buy_price.toFixed(2):"待核验"],["卖出价",finite(r.sell_price)?r.sell_price.toFixed(2):"待核验"],["分钟线结束",r.bar_end||"待核验"]];
  if(r.sell_date)fields.push(["实际模拟退出",date(r.sell_date)+" "+(r.sell_time||"")]);
  if(r.maturity_status)fields.push(["计划退出日状态",statusLabel(r.maturity_status)]);
  if(r.reason)fields.push(["依据",reasons[r.reason]||r.reason]);for(const [key,v] of fields)d.append(mk("p",key+"　"+v));
- add(d,links(link("信号日榜单",new URL("days/"+r.D+".json",root)),link("计划退出日证据",new URL("exits/"+r.D+".json",root))));
+ add(d,links(link("信号日原榜",new URL("days/"+r.D+".json",root)),link("计划退出日证据",new URL("exits/"+r.D+".json",root))));
  if(typeof r.final_exit_path==="string"&&new RegExp("^exit-study/"+r.D+"-[a-f0-9]{20}\\.json$").test(r.final_exit_path))d.append(link("最终退出证据",new URL(r.final_exit_path,root)));
+ if(r.kind==="BACKTEST"&&r.ranking_origin)d.append(link("下载 MX04-S 回放名次",new URL("mx04s-replay.json",root)));
  addForwardEvidence(d,r);return d;
 }
 function drawEvidence(){if(!dataset)return;const word=$("query").value.trim().toLowerCase(),status=$("rowStatus").value,rank=$("rankFilter").value;
@@ -389,13 +467,13 @@ function modelView(){
  if(m.source_repo==="njedu2023-prog/a-share-top3-data"&&/^[a-f0-9]{40}$/i.test(m.source_sha||""))source.append(link("最近冻结榜训练数据版本","https://github.com/"+m.source_repo+"/tree/"+m.source_sha));add(host,dl,source,mk("p","本页展示已发布的模型与证据，不会触发训练、升级或下单。","muted"));
 }
 function exportData(){if(!dataset)return;
- const payload={schema:"dc30.profit-research.export.v1",as_of:dataset.as_of,scope,filters:{model_version:$("version").value,year:$("year").value,month:$("month").value,from:infoDate("from"),to:infoDate("to"),query:$("query").value,rank:$("rankFilter").value,status:$("rowStatus").value,evidence_day:$("evidenceDay").value},archive_months_unavailable:missing,used_pages_fallback:fallbackUsed,archive_digest_unavailable:unverifiedDigest,
- signal_dates:curDays.map(d=>d.D),ranks,rank_summary:rankSummary,comparison:pair,evidence:visibleRows,model:dataset.model};
+ const payload={schema:"dc30.profit-research.export.v1",as_of:dataset.as_of,scope,dual_comparison:pairedReport,filters:{model_version:shownModel(),paired_control:selectedControl(),year:$("year").value,month:$("month").value,from:infoDate("from"),to:infoDate("to"),query:$("query").value,rank:$("rankFilter").value,status:$("rowStatus").value,evidence_day:$("evidenceDay").value},archive_months_unavailable:missing,used_pages_fallback:fallbackUsed,archive_digest_unavailable:unverifiedDigest,
+ signal_dates:curDays.map(d=>d.D),ranks,rank_summary:rankSummary,comparison:pair,evidence:visibleRows,model:dataset.model,mx04s_replay:scope==="BACKTEST"?dataset.mx04s_replay:undefined};
  const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json;charset=utf-8"}),url=URL.createObjectURL(blob),anchor=link("下载",url);anchor.download="DC30-盈利研究-"+scope+"-"+(dataset.as_of||"数据")+".json";document.body.append(anchor);anchor.click();anchor.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
 }
 function clear(){for(const id of ["version","year","month","from","to","query","rowStatus","rankFilter","evidenceDay"])$(id).value="";pg=1;}
-$("forward").onclick=()=>{if(scope!=="READY"){scope="READY";clear();draw();}};
-$("replay").onclick=()=>{if(scope!=="BACKTEST"){scope="BACKTEST";clear();draw();}};
+$("forward").onclick=()=>switchScope("READY");
+$("replay").onclick=()=>switchScope("BACKTEST");
 $("resetFilters").onclick=()=>{clear();draw();};
 $("latestMonth").onclick=()=>{const latest=inScope()[0];if(latest){$("year").value="";periodOptions();$("from").value="";$("to").value="";$("month").value=latest.D.slice(0,6);draw();}};
 for(const id of ["version","year","month","from","to"])$(id).onchange=draw;
@@ -545,6 +623,13 @@ async function loadExitStudy(){
 function drawExitStudy(){
  if(!exitStudy||!dataset)return;
  const keys=new Set(curDays.map(d=>d.D)),sel=$("studyDay"),host=$("studyResult");
+ const official=scope==="READY"&&!selectedControl();
+ $("studyHistory").closest(".actions").hidden=!official;
+ $("studyPeriod").hidden=!official||$("studyHistory").getAttribute("aria-pressed")!=="true";
+ if(!official){
+  sel.replaceChildren();sel.disabled=true;host.replaceChildren();
+  txt("studyStatus","这里仅跟踪当日正式榜。"+stateWord()+"的退出结果见上方排名表现和下方逐股证据。");return;
+ }
  const ds=exitStudy.days.filter(d=>scope==="READY"&&keys.has(d.D)).sort((a,b)=>b.D.localeCompare(a.D));
  const old=sel.value;sel.replaceChildren(...ds.map(d=>new Option(date(d.D),d.D)));
  const d=ds.find(x=>x.D===old)||ds.find(x=>x.U&&x.U<=exitStudy.as_of)||ds[0];

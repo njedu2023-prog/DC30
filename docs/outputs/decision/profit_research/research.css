@@ -150,3 +150,32 @@ main.frame{padding-top:0}
  .rankStats>div{padding-inline:6px}
  .rankStats small{font-size:10.5px}
 }
+
+/* Matched dates stay separate from the ten individual rank totals. */
+.scopeLine,.dualHead,.dualHead>div:first-child{display:flex;gap:6px 12px;align-items:center;flex-wrap:wrap}
+.scopeLine{margin-top:4px}
+.filters .scopeLine #scopeNote{margin:0}
+.filters #openReplay{border:0;padding:3px 0;color:var(--green);font-weight:650;font-size:13px;min-height:28px}
+#openReplay:hover{text-decoration:underline}
+#dualCompare{border:1px solid #dae5e0;border-radius:9px;padding:12px 16px;margin:0 0 15px;background:white}
+.dualHead{justify-content:space-between}
+.dualHead h3{margin:0;font-size:15px}
+#dualSizes{display:flex;gap:0;border:1px solid #d3e1db;border-radius:7px;overflow:hidden}
+#dualSizes button{border:0;border-radius:0;min-height:28px;font-size:12px;padding:4px 13px}
+#dualSizes [aria-pressed=true]{color:#fff;background:#23654f}
+.dualTotals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px 14px;margin-top:8px}
+.dualTotals span{display:block;font-size:12px;color:var(--muted)}
+.dualTotals strong{font-size:19px;font-weight:680;overflow-wrap:anywhere}
+#dualDetails{margin-top:6px;font-size:13px}
+#dualDetails .scroll{max-height:260px;margin-top:8px}
+@media(max-width:800px){
+ .dualTotals{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #dualCompare{padding:10px 12px}
+ .dualTotals strong{font-size:16px}
+}
+@media(max-width:570px){
+ #dualSizes{width:100%}
+ #dualSizes button{flex:1;min-height:33px}
+ .dualHead h3{font-size:14px}
+ .dualTotals span{font-size:11px}
+}

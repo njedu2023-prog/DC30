@@ -92,11 +92,15 @@
     const expected=d&&/^\d{8}$/.test(d.D)?"exit-study/comparisons/"+d.D+".json":null;
     stocks.hidden=!expected||d.comparison_path!==expected;
     if(stocks.hidden)stocks.removeAttribute("href");else stocks.href=(live?raw:local)+expected;
+    const replay=id("replay-file");
+    replay.hidden=!(d?.origins?.mx04s==="replay"&&d.replay_path==="mx04s-replay.json");
+    if(replay.hidden)replay.removeAttribute("href");else replay.href=(live?raw:local)+d.replay_path;
     files.hidden=d?.status!=="frozen";
     if(!files.hidden) files.href=(live?raw:local)+"shadow-ranks/"+d.D+".json";
     else files.removeAttribute("href");
     if(!d){id("state").textContent="尚无冻结名单。";id("coverage").textContent="";return;}
     id("state").textContent="结果核验截至 "+date(data.as_of)+" · 单源候选版自 "+date(data.start)+" 起前瞻采集。";
+    if(!replay.hidden)id("state").append(" 当日正式榜为 SD01，MX04-S 由当日输入事后复算，仅计入历史回放。");
     const rows=[];
     for(const k of Object.keys(titles)) {
       const v=(d.groups[k]||((d.official_version?d.official_version===versionIds[k]:k==="rank4")?d.groups.official:null))?.[n];

@@ -6,6 +6,7 @@ from itertools import groupby
 from pathlib import Path
 
 from .forward_training import digest
+from . import mx04s_replay
 from .model_metrics import ModelMetrics
 from .exits import SCHEMA as EXIT_SCHEMA, scheduled_clock
 from src.dc30.exit_policy import CURRENT_EXIT_CLOCK
@@ -207,6 +208,11 @@ def refresh_research(days, model, as_of, out, *, save, promotion=None):
     latest = next((d for d in reversed(days) if d['status'] != 'DATA_PENDING'), {})
     index = dict(schema=SCHEMA, as_of=as_of, simulation_only=True,
                  model=model_card(model, latest.get('D'), latest.get('model_version')), days=[], archives=[])
+    # Ranks only. The page joins them to the latest settled results by D and code.
+    # Never pass a replay through the formal coverage, model metrics or ledger.
+    replay = out / mx04s_replay.FILE
+    if replay.is_file():
+        index['mx04s_replay'] = dict(path=replay.name, sha256=mx04s_replay.FILE_SHA256)
     study_dir = out/'exit-study'
     study_idx = study_dir/'index.json'
     studies = {d['D']:d for d in json.loads(study_idx.read_bytes())['days']} if study_idx.is_file() else {}

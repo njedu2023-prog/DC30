@@ -2,8 +2,8 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light">
-<title>DC30 · 盈利模型研究台</title><link rel="stylesheet" href="research.css?v=rank-pnl-20261218"><script defer src="../../../cascade-common.js?v=mx04s-20261230"></script><script defer src="research.js?v=mx04s-20261230"></script>
-<script defer src="shadow.js?v=mx04s-20261230"></script>
+<title>DC30 · 盈利模型研究台</title><link rel="stylesheet" href="research.css?v=dual1"><script defer src="../../../cascade-common.js?v=mx04s-20261230"></script><script defer src="dual.js?v=dual1"></script><script defer src="research.js?v=dual1"></script>
+<script defer src="shadow.js?v=dual1"></script>
 </head>
 <body><a class="skip" href="#overview">跳到研究概览</a>
 <header class="labHead">
@@ -31,7 +31,8 @@
 <div class="filterbar"><div class="sampleGroup"><small>样本范围</small><span role="group" aria-label="研究样本" class="seg"><button type="button" id="forward" aria-pressed="true">正式前瞻</button><button type="button" id="replay" aria-pressed="false">历史回放</button></span></div>
 <label class="versionField"><span>盈利模型 <small id="modelStart"></small></span><select id="version" aria-label="盈利模型版本"><option value="">全部版本</option></select></label><label>年份<select id="year" aria-label="研究年份"><option value="">全部年份</option></select></label><label>月份<select id="month" aria-label="研究月份"><option value="">全部月份</option></select></label>
 <details class="precise"><summary>自选日期</summary><div><label>起始 <input id="from" type="date"></label><label>截至 <input id="to" type="date"></label></div></details>
-<button id="exportJson" type="button" disabled>↓ 导出 JSON</button></div><p id="scopeNote" class="caption" role="status"></p></section>
+<button id="exportJson" type="button" disabled>↓ 导出 JSON</button></div><div class="scopeLine"><p id="scopeNote" class="caption" role="status"></p>
+<button type="button" id="openReplay" hidden>查看 MX04-S 历史回放 →</button></div></section>
 <section class="panel" id="performance" aria-labelledby="rankTitle">
   <div class="heading">
     <div><h2 id="rankTitle">盈利排名研究表现</h2><span class="tag">每注 10 万元 · 模拟扣费后</span></div>
@@ -43,6 +44,26 @@
     <div><span>成交胜率</span><strong id="rankWin">—</strong><small id="rankWins"></small></div>
     <div><span>平均每笔净收益</span><strong id="rankMean">—</strong><small id="rankMeanMoney"></small></div>
   </div>
+  <section id="dualCompare" aria-labelledby="dualTitle" hidden>
+    <div class="dualHead">
+      <div><h3 id="dualTitle">MX04-S 与 SD01 同日对照</h3><span class="tag" id="dualKind"></span></div>
+      <div class="seg" id="dualSizes" role="group" aria-label="双模型对照名次">
+        <button type="button" data-size="1" aria-pressed="false">第一名</button>
+        <button type="button" data-size="3" aria-pressed="true">前三</button>
+        <button type="button" data-size="10" aria-pressed="false">前十</button>
+      </div>
+    </div>
+    <div class="dualTotals" aria-live="polite">
+      <div><span>MX04-S 累计盈亏（元）</span><strong id="dualMx">—</strong></div>
+      <div><span>SD01 累计盈亏（元）</span><strong id="dualSd">—</strong></div>
+      <div><span>差额（MX04-S 减 SD01）</span><strong id="dualDelta">—</strong></div>
+      <div><span>双方已结清 / 同期名单</span><strong id="dualCount">—</strong></div>
+    </div>
+    <details id="dualDetails"><summary>逐日盈亏与纳入日期</summary>
+      <p class="caption">每注模拟 10 万元，按最终扣费收益折算。双方所选名次都结清才计入差额，确认未买按 0 元计。全池其余股票待结不影响本项。股票不足所选数量时按当天实际席位统计。</p>
+      <div class="scroll"><table><thead><tr><th>D 信号日</th><th>MX04-S（元）</th><th>SD01（元）</th><th>差额（元）</th><th>状态</th></tr></thead><tbody id="dualRows"></tbody></table></div>
+    </details>
+  </section>
   <div class="scroll rankScroll" role="region" aria-label="排名表现，可横向滑动" tabindex="0">
     <table aria-describedby="rankBasis">
       <thead><tr><th>盈利排名</th><th class="moneyHead"><div class="pnlValue"><span class="axisLabels" aria-hidden="true"><span class="down">亏损</span><span class="up">盈利</span></span><span>累计净盈亏（元）</span></div></th><th>入选</th><th>已结算</th><th>胜率</th><th>平均扣费收益</th><th>中位收益</th><th>最差单笔</th><th>未买</th><th>待结</th></tr></thead>
@@ -67,7 +88,7 @@
 <div id="shadow-daily-panel"><div id="shadow-results"></div>
 <details class="strip"><summary>输入覆盖与统计口径</summary><p id="shadow-coverage" class="caption"></p>
 <p class="caption">各版本使用同一信号日、同一全池、同一退出规则，往返扣费 0.45%。成交净收益只计已买入并退出的交易。席位净收益把确认未买记零，持仓或待核保留为空。相对全池取两者席位净收益之差。竞价占比以每席 10 万元除以该股 T 日竞价总金额，仅衡量资金规模，不能证明排队成交。</p></details>
-<div class="linkBar"><a href="../../../data/exit-study/shadow-comparison.json">下载同日对照</a><a id="shadow-comparison-file" hidden>查看同日逐股对照</a><a id="shadow-file" hidden>查看逐股冻结记录</a><a href="../../../data/shadow-window-preview.json">查看 12 月 10 日指标复核</a></div>
+<div class="linkBar"><a href="../../../data/exit-study/shadow-comparison.json">下载同日对照</a><a id="shadow-replay-file" hidden>下载 MX04-S 回放名次</a><a id="shadow-comparison-file" hidden>查看同日逐股对照</a><a id="shadow-file" hidden>查看逐股冻结记录</a><a href="../../../data/shadow-window-preview.json">查看 12 月 10 日指标复核</a></div>
 </div>
 <div id="shadow-history-panel" hidden>
 <h3>各模型跨期累计</h3>
