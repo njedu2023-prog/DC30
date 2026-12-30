@@ -8,6 +8,8 @@ from . import forward_training as ft
 from .daily import prove, save
 from .ledger import _advance, _enter, date8
 from .exits import scheduled_clock
+from .model import MX04S_ID
+from .profit_research import MX04S_COLS
 from .quotes import SourceQuotes, _bars
 from .source import BJ, PREFIX, REPO, Source
 
@@ -55,6 +57,8 @@ def final_exit(q,t,u,code,clock,asof):
 def observation(day,r,e,q,main,arc,asof):
     t,u,c=day['T'],day['U'],r['code']
     out={k:r.get(k) for k in ('code','name','profit_rank','base_profit_rank','promotion_rank','profit_score','promotion_probability')}
+    if day.get('model_version') == MX04S_ID:
+        out.update({k:r[k] for k in MX04S_COLS})
     out.update(maturity_status=e['status'],maturity_reason=e['reason'],maturity_net=e.get('net_return'),
                final_status=e['status'],reason=e['reason'],exit_date=e.get('sell_date'),exit_time=e.get('sell_time'),
                exit_price=e.get('sell_price'),filled_net=e.get('net_return'),seat_net=e.get('net_return'),
@@ -124,6 +128,8 @@ def history_snapshot(doc, rev, day):
     for r in rows:
         if any(r[col] != ranks[r['code']][col] for col in SETS.values() if col):
             raise ValueError('exit history frozen rank mismatch')
+        if day['model_version'] == MX04S_ID and any(r[k] != ranks[r['code']][k] for k in MX04S_COLS):
+            raise ValueError('exit history MX04-S comparison mismatch')
         state = r['final_status']
         if state == 'SETTLED':
             sell = r['exit_date']

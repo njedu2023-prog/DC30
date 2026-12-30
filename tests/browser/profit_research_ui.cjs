@@ -111,6 +111,30 @@ async function launch() {
       await page.locator('#resetFilters').click();assert.equal((await download(page)).evidence.length,13);
       await compact(page);assert.deepEqual(errors,[]);await page.close();console.log('PASS evidence scope, ranking order, per-stock/status/rank/month/date filters, JSON download at '+width+'px');
     }
+    // An MX04-S list carries role assignments and the independent SD01 comparison.
+    const mx=await browser.newPage({viewport:{width:375,height:820}});mx.setDefaultTimeout(6000);
+    const report=structuredClone(sample), release=report.model.mx04s_release;
+    const sourceDay=report.days.find(d=>d.status==='READY');
+    report.as_of='20261230';
+    report.days=[{...sourceDay,D:'20261230',model_version:release.id,T:'20261231',U:'20270104',
+      rows:sourceDay.rows.map(r=>({...r,mx04s_role:release.roles[r.profit_rank-1]||null,
+        mx04s_score_source:'MX02-C',mx04s_c_rank:r.profit_rank,sd01_profit_rank:r.promotion_rank,sd01_profit_score:r.profit_score}))},
+      {...sourceDay,model_version:'SD01'}];
+    report.archives=[];report.model.id=release.id;report.model.official_profit_release=release;
+    await mx.route('**/'+rootData+'*',r=>r.fulfill({json:report}));await mx.goto(url);
+    const mxFirst=mx.locator('#evidenceBody tr').first();await mxFirst.waitFor();
+    assert.equal(await mx.locator('#version').inputValue(),'MX04-S');
+    assert.equal(await mx.locator('#evidenceScore').innerText(),'参考分');
+    assert.match(await mxFirst.innerText(),/盈1 · 稳健席/);
+    await mxFirst.locator('.eDetail > summary').click();
+    assert.match(await mxFirst.innerText(),/MX02-C.*SD01 对照/);
+    assert.doesNotMatch(await mx.locator('#featureList').innerText(),/MX04-S.*岭回归/);
+    assert.equal((await download(mx)).evidence[0].mx04s_role,'稳健席');
+    await mx.locator('#version').selectOption('SD01');
+    assert.equal(await mx.locator('#evidenceScore').innerText(),'盈利分');
+    assert.doesNotMatch(await mxFirst.innerText(),/稳健席/);
+    await compact(mx);await mx.close();
+    console.log('PASS MX04-S model default, seat details, export and historical SD01 selection');
     // A refresh may add a new frozen date while a historical D and top-three slice are open.
     const comp=await browser.newPage();
     const compData=JSON.parse(fs.readFileSync(path.join(docs,'data/exit-study/shadow-comparison.json')));
@@ -132,11 +156,11 @@ async function launch() {
     assert.equal(await dates.isVisible(),false);
     const toolbar=comp.locator('#shadow .shadow-controls');
     const currentLabel=comp.locator('#shadow-release');
-    assert.match(await currentLabel.innerText(),/当前出榜模型.*SD01/);
-    assert.equal(await comp.locator('#version .current-version').getAttribute('value'),'SD01');
+    assert.match(await currentLabel.innerText(),/当前出榜模型.*MX04-S/);
+    assert.equal(await comp.locator('#version .current-version').getAttribute('value'),'MX04-S');
     assert.match(await comp.locator('#modelInfo').innerText(),/SD01[\s\S]+413 项[\s\S]+10:19/);
-    assert.match(await currentLabel.innerText(),/2026-12-14/);
-    await comp.locator('#shadow-totals tbody tr').filter({hasText:'SD01'}).first().locator('.model-current').waitFor();
+    assert.match(await currentLabel.innerText(),/2026-12-30/);
+    await comp.locator('#shadow-totals tbody tr').filter({hasText:'MX04-S'}).first().locator('.model-current').waitFor();
     assert.equal(await totalRow.locator('.model-current').count(),0);
     for(const width of [1280,375]){
       await comp.setViewportSize({width,height:850});
@@ -161,7 +185,9 @@ async function launch() {
 
     await historyMode.click();
     assert.equal(await panel.isVisible(),true);
-    assert.equal(await panel.locator('table').first().locator('tbody tr').count(),5);
+    assert.equal(await panel.locator('table').first().locator('tbody tr').count(),6);
+    await panel.getByRole('cell',{name:/MX04-S.*暂无排名/}).waitFor();
+    assert.match(await panel.innerText(),/MX04-S 与 SD01 竞价前冻结对照/);
     await panel.getByRole('cell',{name:/SD01.*暂无排名/}).waitFor();
     await dates.selectOption('20261208');await size.selectOption('3');
     await historyMode.click();

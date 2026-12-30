@@ -8,7 +8,8 @@ import re
 from . import source as s
 from .daily import prove
 from .ledger import SCHEMA as LEDGER_SCHEMA, FUNDING
-from .model import date, SD01_START, SD01_ID, SD01_SHA256
+from .model import date, SD01_START, SD01_ID, SD01_SHA256, MX04S_START, MX04S_ID, MX04S_SHA256, mx04s_release
+from . import forward_training as ft
 from src.dc30.exit_policy import exit_evidence_matches, policy_for_exit_date
 
 def read(path):
@@ -143,13 +144,34 @@ def receipt(out, d):
         raise ValueError('invalid frozen date, pool or provenance; preserve evidence and investigate')
     prove(rows,d)
     if d >= SD01_START:
-        if (day['model_version'] != SD01_ID or day.get('model_sha256') != SD01_SHA256
+        upgraded = d >= MX04S_START
+        if (day['model_version'] != (MX04S_ID if upgraded else SD01_ID)
+                or day.get('model_sha256') != (MX04S_SHA256 if upgraded else SD01_SHA256)
                 or day.get('sd01_minute_count') != sum(r.get('sd01_minute_available') is True for r in rows)):
             return False,'SD01 release or minute coverage mismatch'
         if any(not all(k in r for k in ('sd01_t','sd01_night','sd01_morning','sd01_minute_available',
                                         'original057_profit_rank','rank4_profit_rank')) or
-               abs(r['sd01_t']+r['sd01_night']+r['sd01_morning']-.0045-r['profit_score']) > 1e-12 for r in rows):
+               abs(r['sd01_t']+r['sd01_night']+r['sd01_morning']-.0045-r['sd01_profit_score' if upgraded else 'profit_score']) > 1e-12 for r in rows):
             return False,'SD01 leg or comparison mismatch'
+        if upgraded:
+            meta = mx04s_release()
+            feature = read(out/'forward-training'/'features'/(d+'.json')) or {}
+            history = ft.recent_pools(out, d, t)[1] if rows else []
+            if (day.get('sd01_sha256') != SD01_SHA256 or day.get('mx04s_history') != history
+                    or feature.get('mx04s_history') != history or feature.get('sd01_sha256') != SD01_SHA256
+                    or feature.get('model_sha256') != MX04S_SHA256 or feature.get('model_version') != MX04S_ID
+                    or feature.get('frozen_list_sha256') != ft.digest(day)):
+                return False,'MX04-S provenance mismatch'
+            ranks = list(range(1,len(rows)+1))
+            if any(sorted(r[key] for r in rows)!=ranks for key in ('sd01_profit_rank','mx04s_c_rank')):
+                return False,'MX04-S comparison ranks incomplete'
+            for r in rows:
+                rank = r['profit_rank']
+                expected_role = meta['roles'][rank-1] if rank <= 3 <= len(rows) else None
+                if (r.get('mx04s_role') != expected_role or r.get('mx04s_score_source') not in ('SD01','MX02-C')
+                        or (rank<=6 and r['mx04s_c_rank']>6)
+                        or (rank>6 and r['mx04s_c_rank']!=rank)):
+                    return False,'MX04-S role or original rank mismatch'
     if (read(out/'latest.json') != day or d not in (read(out/'history.json') or {}).get('dates',[])):
         return False,'missing current index or latest pointer'
     exits = read(out/'exits'/(d+'.json')) or {}

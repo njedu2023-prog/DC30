@@ -78,7 +78,8 @@ def paired_summary(days, names):
             values = [g['seat_mean'] for g in groups]
             versions[key] = dict(seat_mean=mean(values) if values else None, worst_day=min(values, default=None),
                 excess=mean(v-d['pool']['seat_mean'] for v,d in zip(values,common)) if values else None,
-                prediction_gap=mean(g['predicted_mean']-g['seat_mean'] for g in groups) if values else None)
+                prediction_gap=mean(g['predicted_mean']-g['seat_mean'] for g in groups)
+                if values and all(g['predicted_mean'] is not None for g in groups) else None)
         result[size] = dict(days=len(common), versions=versions)
     return result
 
@@ -94,7 +95,7 @@ def cumulative_summary(days):
         result[scope] = {}
         for size in map(str, SIZES):
             versions = {}
-            for key in ('base', 'rank4', 'original057', 'sd01', 'shadow'):
+            for key in ('base', 'rank4', 'original057', 'sd01', 'mx04s', 'shadow'):
                 samples = [(day, day['groups'][key][size]) for day in days
                            if day['origins'].get(key) in origins]
                 row = {col: sum(group[col] for _, group in samples) for col in counts}
@@ -148,12 +149,21 @@ def build(data, *, save_detail=None):
                     origins=dict(base='prospective',rank4='official',original057='unavailable',shadow='unavailable'))
         ranks={'base':(day['rows'],'base_profit_rank','base_profit_score'),
                'official':(day['rows'],'profit_rank','profit_score')}
-        if day['model_version'] in (m.SD01_ID, m.ORIGINAL_057_ID):
+        mx04s = day['model_version'] == m.MX04S_ID
+        if mx04s or day['model_version'] in (m.SD01_ID, m.ORIGINAL_057_ID):
             item['origins']['rank4']='prospective'
             ranks['rank4']=(day['rows'],'rank4_profit_rank','rank4_profit_score')
-            if day['model_version'] == m.SD01_ID:
-                item['origins'].update(sd01='official',original057='prospective')
-                ranks['sd01']=ranks['official']
+            if mx04s or day['model_version'] == m.SD01_ID:
+                item['origins']['original057']='prospective'
+                if mx04s:
+                    if day.get('model_sha256') != m.MX04S_SHA256 or day.get('sd01_sha256') != m.SD01_SHA256:
+                        raise ValueError('MX04-S model identity mismatch')
+                    item['origins'].update(mx04s='official',sd01='prospective')
+                    ranks['mx04s']=ranks['official']
+                    ranks['sd01']=(day['rows'],'sd01_profit_rank','sd01_profit_score')
+                else:
+                    item['origins']['sd01']='official'
+                    ranks['sd01']=ranks['official']
                 ranks['original057']=(day['rows'],'original057_profit_rank','original057_profit_score')
             else:
                 item['origins']['original057']='official'
@@ -169,6 +179,8 @@ def build(data, *, save_detail=None):
             sh=ft.read(path)
             if (sh['D']!=d or sh['frozen_list_sha256']!=ft.digest(day) or sh['feature_sha256']!=labels[d]['feature_sha256']
                 or not dt.datetime.fromisoformat(day['frozen_at'])<=dt.datetime.fromisoformat(sh['frozen_at'])<dt.datetime.strptime(day['T']+'0915','%Y%m%d%H%M').replace(tzinfo=BJ)
+                or (mx04s and (sh.get('official_version')!=m.MX04S_ID or sh.get('official_model_sha256')!=m.MX04S_SHA256
+                              or sh.get('sd01_sha256')!=m.SD01_SHA256))
                 or sh['source_sha']!=day['upstream_sha'] or sh['calendar_sha']!=day['archive_sha']
                 or sh['version']!=shadow.VERSION or sh['origin']!='prospective' or d<shadow.START
                 or {r['code'] for r in sh['rows']}!=codes or len(sh['rows'])!=len(codes)):
@@ -178,7 +190,11 @@ def build(data, *, save_detail=None):
             item.update(status='frozen',coverage=sh['coverage'],original_coverage=sh['original_coverage'],frozen_at=sh['frozen_at'])
         for k,(cohort,field,score) in ranks.items():
             ordered=rank_rows(cohort,field)
-            item['groups'][k]={str(n):measure([evaluated(r,r[score]) for r in ordered[:n]]) for n in SIZES}
+            # Reference scores omit the role objective and mix MX02-C with SD01.
+            # Keep them in frozen detail only, never as a forecast of net return.
+            reference = mx04s and k in ('official','mx04s')
+            item['groups'][k]={str(n):measure([evaluated(r,None if reference else r[score]) for r in ordered[:n]])
+                               for n in SIZES}
         item['comparison_path'] = f'exit-study/comparisons/{d}.json'
         if save_detail:
             detail = {r['code']:dict(code=r['code'], name=r['name'], rankings={},
@@ -187,22 +203,28 @@ def build(data, *, save_detail=None):
             for key,(cohort,field,score) in ranks.items():
                 if key != 'official':
                     for r in cohort:
-                        detail[r['code']]['rankings'][key] = dict(rank=r[field], score=r[score])
+                        entry = dict(rank=r[field], score=r[score])
+                        if key == 'mx04s':
+                            entry.update(role=r['mx04s_role'], score_source=r['mx04s_score_source'], c_rank=r['mx04s_c_rank'])
+                        detail[r['code']]['rankings'][key] = entry
             save_detail(data/item['comparison_path'], dict(D=d, T=day['T'], U=day['U'],
-                exit_clock=item['exit_clock'], official_version=day['model_version'], origins=item['origins'],
+                exit_clock=item['exit_clock'], official_version=day['model_version'], origins=item['origins'].copy(),
                 as_of=obs['as_of'], frozen_list_sha256=obs['frozen_hash'], feature_sha256=labels[d].get('feature_sha256'),
                 original057_sha256=m.ORIGINAL_057_SHA256, outcome_path=final['path'],
                 **({'sd01_sha256':m.SD01_SHA256} if 'sd01' in ranks else {}),
+                **({'mx04s_sha256':m.MX04S_SHA256} if mx04s else {}),
                 rows=list(detail.values())))
-        # No SD01 backfill. Older detail files remain byte-identical.
+        # Never backfill deployed versions. Older detail files remain byte-identical.
+        item['origins'].setdefault('mx04s', 'unavailable')
         item['origins'].setdefault('sd01', 'unavailable')
         days.append(item)
     paired=paired_summary(days,('base','rank4','shadow','official'))
     return dict(schema='dc30.shadow-review.v2',version=shadow.VERSION,start=shadow.START,
-                deployed_profit_release=dict(id=m.SD01_ID,effective_from=m.SD01_START,sha256=m.SD01_SHA256),
+                deployed_profit_release=dict(id=m.MX04S_ID,effective_from=m.MX04S_START,sha256=m.MX04S_SHA256),
                 original057_start=m.ORIGINAL_057_START, original057_sha256=m.ORIGINAL_057_SHA256,
                 as_of=idx['as_of'],budget_cny=BUDGET,days=days,paired=paired,
                 paired_057=paired_summary(days,('original057','rank4')),
+                paired_mx04s=paired_summary(days,('mx04s','sd01')),
                 paired_sd01=paired_summary(days,('sd01','original057')), cumulative=cumulative_summary(days))
 
 

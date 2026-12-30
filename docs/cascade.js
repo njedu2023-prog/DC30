@@ -1,7 +1,7 @@
 /* Ranking homepage. Account data is loaded only by the two standalone account pages. */
 "use strict";
 (()=>{
-const {$,el,set,visible,datere,date,num,pct,direction,cell,msg,opts,read}=window.DC30View;
+const {$,el,set,visible,datere,date,num,pct,direction,cell,msg,opts,read,mx04s,mx04sStart,mx04sBasis,mx04sDetail}=window.DC30View;
 let day=null,dates=[],latestD=null,sort="profit",outcomeSort=null,stats=null,industries=new Map(),tCloses=null,requestId=0,exitBook=null,exitMode="loading",expanded=false;
 function legacy(){
  const u=new URL(location.href), key=u.hash;
@@ -171,13 +171,16 @@ const observedResults=()=>new Map((stats?.daily?.find(s=>s.D===day?.D)?.observat
 const promotionLabel=observed=>observed===true?"已封二板":observed===false?"未封二板":"待核验";
 function downloadRows(){
  const rows=visibleRows();if(!day||!rows.length)return;
- const headers=["D 信号日","T 竞价买入日","T+1 退出日","代码","名称","行业","盈利名次","盈利分（预计净收益）","晋级名次","晋级概率","T 日收盘晋级","T 日涨跌","T+1 退出收益率","退出状态","到期数据截至"];
+ const isMX=day.model_version===mx04s;
+ const headers=["D 信号日","T 竞价买入日","T+1 退出日","代码","名称","行业","盈利名次",isMX?"参考分（不含席位分工）":"盈利分（预计净收益）","晋级名次","晋级概率","T 日收盘晋级","T 日涨跌","T+1 退出收益率","退出状态","到期数据截至"];
+ if(isMX)headers.push("模型版本","席位分工","参考分来源","MX02-C 名次","SD01 对照名次","SD01 预计净收益");
  const observed=observedResults();
  // Numeric percentages are produced from verified numbers; text cells cannot become spreadsheet formulas.
  const safeText=v=>{const x=String(v??"");return /^[\s]*[=+@-]/.test(x)?"'"+x:x;};
  const lines=[headers,...rows.map(r=>{
   const {value,label}=resultFor(r.code);
-  return [date(day.D),date(day.T||exitBook?.T),date(day.U||exitBook?.U),safeText(r.code),safeText(r.name),safeText(industryFor(r.code)),r.profit_rank,pct(r.profit_score),r.promotion_rank,pct(r.promotion_probability),promotionLabel(observed.get(r.code)),tChange(r.code).label,num(value)?pct(value):"",num(value)?"已核验":exitBook?.byCode.get(r.code)?.status==="PENDING"?"待退出":label,exitBook?date(exitBook.as_of):""];
+  return [date(day.D),date(day.T||exitBook?.T),date(day.U||exitBook?.U),safeText(r.code),safeText(r.name),safeText(industryFor(r.code)),r.profit_rank,pct(r.profit_score),r.promotion_rank,pct(r.promotion_probability),promotionLabel(observed.get(r.code)),tChange(r.code).label,num(value)?pct(value):"",num(value)?"已核验":exitBook?.byCode.get(r.code)?.status==="PENDING"?"待退出":label,exitBook?date(exitBook.as_of):"",
+    ...(isMX?[mx04s,safeText(r.mx04s_role),safeText(r.mx04s_score_source),safeText(r.mx04s_c_rank),safeText(r.sd01_profit_rank),pct(r.sd01_profit_score)]:[])];
  })];
  const csv=lines.map(fields=>fields.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(",")).join("\r\n");
  const url=URL.createObjectURL(new Blob(["\uFEFF",csv,"\r\n"],{type:"text/csv;charset=utf-8"})),a=el("a");
@@ -202,10 +205,14 @@ function drawRank(){
   const inline=el("span",r.code),name=el("span",r.name||"名称未提供");
   inline.className="inlineCode";name.className="stock";
   stock.append(inline," ",name);window.DC30View.markDualTopTen(stock,r.profit_rank,r.promotion_rank);
+  if(day.model_version===mx04s&&r.mx04s_role){
+   const role=el("span",r.mx04s_role);role.className="mxRole";stock.append(role);
+  }
   cell(tr,industryFor(r.code)).className="industryCol industry";
   const mobileScore=badge(tr,r.profit_rank,"profitBadge","盈利",r.profit_score,true);
   const value=cell(tr,pct(r.profit_score,true));direction(value,r.profit_score);value.classList.add("metricCol","estimatedProfit");
   if(day.model_version===window.DC30View.sd01)value.title=mobileScore.title=window.DC30View.sd01Legs(r);
+  if(day.model_version===mx04s)value.title=mobileScore.title=mx04sDetail(r);
   badge(tr,r.promotion_rank,"promotionBadge","晋级",r.promotion_probability,false);
   cell(tr,pct(r.promotion_probability)).className="metricCol";
   const obs=observed.get(r.code),result=cell(tr);result.className="resultCol";result.append(truth(promotionLabel(obs),obs==null?"pending":obs?"final":"neutral"));
@@ -239,15 +246,20 @@ function paint(d=null){
  const curr=day?.D||d;updateDates(curr);set("rankDate","D 日 "+date(curr));
  const version=day?.model_version, filled=version===window.DC30View.original057;
  set("rankModel",version?"盈利模型 · "+window.DC30View.modelName(version):"");visible("rankModel",!!version);
- const isSD01=version===window.DC30View.sd01;
+ const isSD01=version===window.DC30View.sd01,isMX=version===mx04s;
+ $("rankModel").classList.toggle("mx04s",isMX);
  $("rankModel").classList.toggle("sd01",isSD01);
- if(isSD01&&day.rows.length){
+ if((isSD01||isMX)&&day.rows.length){
   const n=day.sd01_minute_count;
   $("rankModel").append(" · D 日分钟覆盖 "+(Number.isInteger(n)&&n>=0&&n<=day.rows.length?n+"/"+day.rows.length:"待核验"));
  }
- const meaning=isSD01?"SD01 按 D 日信息预测 T 买入至收盘、隔夜和次日开盘至 10:19 的收益，合计扣除 0.45% 成本。D 日分钟数据不全时保留缺值。":filled?"盈利分表示模拟买入后预计扣费净收益，训练退出时点为 13:01。":"盈利分表示模型预计的席位净收益。";
+ const meaning=isMX?mx04sBasis:isSD01?"SD01 按 D 日信息预测 T 买入至收盘、隔夜和次日开盘至 10:19 的收益，合计扣除 0.45% 成本。D 日分钟数据不全时保留缺值。":filled?"盈利分表示模拟买入后预计扣费净收益，训练退出时点为 13:01。":"盈利分表示模型预计的席位净收益。";
  set("profitBasis","完整首板晋级与盈利排序。"+meaning);
+ $("profitHeading").replaceChildren(isMX?"参考分 ":"盈利分 ",el("small",isMX?"不含席位分工":"预计净收益"));
  $("profitHeading").title=meaning;
+ const roles=day?.rows.length>=3?"盈1 稳健席 · 盈2 综合席 · 盈3 大赢家席。":"不足三只，保留 MX02-C 原序。";
+ const preview=isSD01&&curr===latestD&&curr<mx04sStart;
+ msg("mxNotes",isMX&&day.rows.length?roles+meaning:preview?"MX04-S 三席分工模型自 D "+date(mx04sStart)+" 起启用，当前显示最近冻结的 SD01 名单。":"");
  const stamp=day?.frozen_at&&new Date(day.frozen_at);
  const showStamp=stamp instanceof Date&&Number.isFinite(stamp.getTime())&&day.status==="READY";
  set("freezeTime",showStamp?"冻结 "+beijingMinute(stamp):"");visible("freezeTime",showStamp);

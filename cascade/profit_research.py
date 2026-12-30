@@ -11,12 +11,14 @@ from .exits import SCHEMA as EXIT_SCHEMA, scheduled_clock
 from src.dc30.exit_policy import CURRENT_EXIT_CLOCK
 from .ledger import CODE, date8
 from .model import (SOURCE, R4_SHA256, ORIGINAL_057_ID, ORIGINAL_057_SHA256, ORIGINAL_057_START,
-                    SD01_ID, SD01_START, sd01_release, original_057_release, rank4_release)
+                    MX04S_ID, MX04S_START, mx04s_release, SD01_ID, SD01_START, sd01_release,
+                    original_057_release, rank4_release)
 
 SCHEMA = 'dc30.profit-research.v1'
 MONTH_SCHEMA = 'dc30.profit-research.month.v1'
 OUTCOME = {'SETTLED', 'PENDING', 'NO_FILL', 'ENTRY_UNKNOWN', 'EXIT_UNKNOWN', 'DEFERRED', 'CALENDAR_PENDING'}
 RANK_COLS = ('code', 'name', 'profit_rank', 'promotion_rank', 'profit_score', 'promotion_probability')
+MX04S_COLS = ('mx04s_role', 'mx04s_c_rank', 'mx04s_score_source', 'sd01_profit_rank', 'sd01_profit_score')
 EXIT_COLS = ('status', 'net_return', 'reason', 'buy_price', 'sell_price', 'sell_time', 'bar_end', 'sell_date')
 
 
@@ -43,11 +45,13 @@ def model_card(model, signal_date=None, frozen_version=None):
                        training_rows=frozen['train_closed'], training_days=frozen['train_signal_days'],
                        training_end=frozen['training_last_possible_label'], fit_exit_clock=frozen['clock'],
                        target='filled_net_return')
-    deployed = sd01_release()
+    deployed = mx04s_release()
+    sd01 = sd01_release()
+    use_mx04s = frozen_version == MX04S_ID if frozen_version else bool(signal_date and signal_date >= MX04S_START)
     use_sd01 = frozen_version == SD01_ID if frozen_version else bool(signal_date and signal_date >= SD01_START)
     use_057 = frozen_version == ORIGINAL_057_ID if frozen_version else bool(signal_date and signal_date >= ORIGINAL_057_START)
     version = previous['id'] if signal_date and signal_date >= previous['effective_from'] else model['model_id']
-    card = dict(deployed_profit_release=deployed, sd01_release=deployed,
+    card = dict(deployed_profit_release=deployed, mx04s_release=deployed, sd01_release=sd01,
                 official_profit_release=conditional if use_057 else previous, original_057_release=conditional,
                 rank4_release=previous, base_id=model['model_id'], base_effective_from=model['effective_from'],
                 base_artifact_sha256=model['_artifact_sha256'], id=version, features=list(ridge['features']),
@@ -59,14 +63,15 @@ def model_card(model, signal_date=None, frozen_version=None):
                 promotion_fit_rows=fold['train_n'], promotion_calibration_rows=fold['calibration_n'],
                 promotion_trees=len(h['trees']), ridge_alpha=ridge['alpha'], source_repo=model['source']['repo'],
                 source_sha=model['source']['commit'], artifact_sha256=model['_artifact_sha256'])
-    if use_sd01:
-        # The three regressors have distinct labels and row counts. Do not reuse Ridge's
-        # training totals or imply the mixed-source weights came from one upstream SHA.
-        card.update(id=SD01_ID, official_profit_release=deployed, features=[],
-                    effective_from=deployed['effective_from'], training_end=deployed['training_last_possible_label'],
-                    profit_training_rows=None, profit_training_days=deployed['training_days'], verified_sells=None,
-                    verified_no_fills=None, exit_clock=deployed['clock'], ridge_alpha=None,
-                    source_repo=None, source_sha=None, artifact_sha256=deployed['sha256'])
+    if use_mx04s or use_sd01:
+        # Both releases have their own mixed-history provenance. SD01 has three label counts.
+        active = deployed if use_mx04s else sd01
+        card.update(id=active['id'], official_profit_release=active, features=[],
+                    effective_from=active['effective_from'], training_end=active['training_last_possible_label'],
+                    profit_training_rows=active['training_rows'] if use_mx04s else None,
+                    profit_training_days=active['training_days'], verified_sells=None, verified_no_fills=None,
+                    exit_clock=active['clock'], ridge_alpha=None, source_repo=None, source_sha=None,
+                    artifact_sha256=active['sha256'])
     elif use_057:
         card.update(id=conditional['id'], features=list(frozen['ridge']['features']),
                     effective_from=conditional['effective_from'], training_end=conditional['training_end'],
@@ -111,8 +116,14 @@ def merge_day(day, evidence, as_of):
     codes = {r['code'] for r in roster}
     n = len(roster)
     check(codes == set(outcomes) and len(evidence['rows']) == len(outcomes) == n, 'incomplete or duplicate stock set')
-    for k in ('profit_rank','promotion_rank'):
-        check(all(type(r[k]) is int for r in roster) and sorted(r[k] for r in roster) == list(range(1,n+1)), 'broken ranks')
+    mx04s = day['model_version'] == MX04S_ID
+    if mx04s:
+        release = mx04s_release()
+        check(day.get('model_sha256') == release['sha256'] and day.get('sd01_sha256') == release['sd01_sha256'],
+              'MX04-S frozen model mismatch')
+    extra_ranks = ('sd01_profit_rank','mx04s_c_rank') if mx04s else ()
+    for k in ('profit_rank','promotion_rank',*extra_ranks):
+        check(all(type(r.get(k)) is int for r in roster) and sorted(r[k] for r in roster) == list(range(1,n+1)), 'broken ranks')
     for r in sorted(roster, key=lambda x:x['profit_rank']):
         check(CODE.fullmatch(r['code']) and number(r['profit_score']) and number(r['promotion_probability'])
               and 0 <= r['promotion_probability'] <= 1, 'invalid stock or scoring data')
@@ -124,10 +135,17 @@ def merge_day(day, evidence, as_of):
                   and number(ex['buy_price']) and number(ex['sell_price']) and min(ex['buy_price'],ex['sell_price'])>0,
                   'missing due-day settlement evidence')
         merged = {**{k:r[k] for k in RANK_COLS}, **{k:ex.get(k) for k in EXIT_COLS}}
-        if day['model_version'] == SD01_ID:
+        if mx04s:
+            rank = r['profit_rank']
+            role = release['roles'][rank-1] if n >= 3 and rank <= 3 else None
+            check('mx04s_role' in r and r['mx04s_role'] == role and r.get('mx04s_score_source') in ('MX02-C','SD01'),
+                  'MX04-S role or score source mismatch')
+            merged.update({k:r[k] for k in MX04S_COLS})
+        if mx04s or day['model_version'] == SD01_ID:
             legs = ('sd01_t', 'sd01_night', 'sd01_morning')
             check(all(number(r.get(k)) for k in legs), 'missing SD01 component')
-            check(math.isclose(sum(r[k] for k in legs) - 0.0045, r['profit_score'], abs_tol=1e-12),
+            sd01_score = r['sd01_profit_score'] if mx04s else r['profit_score']
+            check(number(sd01_score) and math.isclose(sum(r[k] for k in legs) - 0.0045, sd01_score, abs_tol=1e-12),
                   'SD01 score does not match frozen components')
             merged.update({k:r[k] for k in (*legs, 'sd01_minute_available')})
         out['rows'].append(merged)

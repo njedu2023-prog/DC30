@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>DC30 · 模型与数据</title><link rel="stylesheet" href="./cascade.css?v=split1"><link rel="stylesheet" href="./models.css?v=sd01-20261214">
-<script defer src="./cascade-common.js?v=sd01-20261214"></script><script defer src="./models.js?v=sd01-20261214"></script></head>
+<title>DC30 · 模型与数据</title><link rel="stylesheet" href="./cascade.css?v=split1"><link rel="stylesheet" href="./models.css?v=mx04s-20261230">
+<script defer src="./cascade-common.js?v=mx04s-20261230"></script><script defer src="./models.js?v=mx04s-20261230"></script></head>
 <body class="archivePage"><a class="skip" href="#training">跳到模型概览</a>
 <header><div class="wrap head"><h1>DC30 <span class="slash">/</span> 模型与数据</h1><a class="backHome" id="back" href="./index.html">← 返回双榜</a></div></header>
 <main class="wrap"><nav class="workspace" aria-label="页面导航"><a href="./index.html#rankings">名单与两项排序</a><a href="./accounts.html">盈利累计统计</a><a href="./promotion.html">晋级累计统计</a><a href="./ledger.html">模拟账本</a><a href="./models.html" class="active" aria-current="page">模型与数据</a><a href="./outputs/decision/profit_research/">盈利模型研究台 ↗</a></nav>
@@ -9,7 +9,7 @@
 <section id="training" aria-labelledby="overviewTitle"><div class="intro"><div><h2 id="overviewTitle">双模型表现</h2><p>按当前出榜模型的正式名单统计已核验的模拟结果。</p><p id="scheduledRelease" hidden></p></div>
 <div class="stamp"><span id="release"></span><span id="asof">读取中…</span></div></div>
 <div class="modelGrid">
-<article class="modelCard profit"><div class="cardHead"><div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 18h16M6 14l4-4 3 2 5-6m-4 0h4v4"/></svg></div><div><h3>盈利模型</h3><p id="profitFit">预计扣费净收益</p></div><a href="./outputs/decision/profit_research/">逐股研究 ↗</a></div>
+<article class="modelCard profit"><div class="cardHead"><div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 18h16M6 14l4-4 3 2 5-6m-4 0h4v4"/></svg></div><div><h3>盈利模型</h3><p id="profitFit">读取盈利模型中</p></div><a href="./outputs/decision/profit_research/">逐股研究 ↗</a></div>
 <div class="reading"><span>盈利前十平均净收益</span><strong id="profitValue">—</strong><small id="profitNote"></small></div>
 <dl class="secondary"><div><dt>平仓胜率</dt><dd id="winRate">—</dd></div><div><dt>前十相对全池收益差</dt><dd id="spread">—</dd></div></dl></article>
 <article class="modelCard promotion"><div class="cardHead"><div class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 18V14m6 4V10m6 8V5M4 20h16"/></svg></div><div><h3>晋级模型</h3><p>梯度提升 · Platt 概率校准</p></div><a href="./promotion.html">分名次表现 ↗</a></div>

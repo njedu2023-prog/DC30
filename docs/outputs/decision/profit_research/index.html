@@ -2,8 +2,8 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light">
-<title>DC30 · 盈利模型研究台</title><link rel="stylesheet" href="research.css?v=rank-pnl-20261218"><script defer src="../../../cascade-common.js?v=sd01-20261214"></script><script defer src="research.js?v=rank-pnl-20261218"></script>
-<script defer src="shadow.js?v=sd01-20261214"></script>
+<title>DC30 · 盈利模型研究台</title><link rel="stylesheet" href="research.css?v=rank-pnl-20261218"><script defer src="../../../cascade-common.js?v=mx04s-20261230"></script><script defer src="research.js?v=mx04s-20261230"></script>
+<script defer src="shadow.js?v=mx04s-20261230"></script>
 </head>
 <body><a class="skip" href="#overview">跳到研究概览</a>
 <header class="labHead">
@@ -78,7 +78,8 @@
 <section class="panel" id="evidence"><div class="heading"><h2>逐日逐股证据</h2><a href="#performance">↑ 返回排名表现</a></div>
 <div class="filterbar"><label>D 信号日<select id="evidenceDay"><option value="">全部信号日</option></select></label><label>状态 <select id="rowStatus"><option value="">全部状态</option></select></label><label>盈利排名 <select id="rankFilter"><option value="">全部名次</option></select></label>
 <label>股票 <input id="query" type="search" placeholder="名称或代码"></label><span class="muted">搜索、状态和名次仅筛选明细</span></div>
-<div class="scroll" role="region" aria-label="逐股证据，可横向滑动" tabindex="0"><table><thead><tr><th>D 信号日</th><th>代码 · 名称</th><th>盈利名次</th><th>盈利分</th><th>晋级名次</th><th>晋级概率</th><th>退出状态</th><th>最终退出净收益</th><th>每注盈亏（元）</th><th>核验明细</th></tr></thead><tbody id="evidenceBody"></tbody></table></div>
+<p id="evidenceBasis" class="caption" hidden></p>
+<div class="scroll" role="region" aria-label="逐股证据，可横向滑动" tabindex="0"><table><thead><tr><th>D 信号日</th><th>代码 · 名称</th><th>盈利名次</th><th id="evidenceScore">盈利分</th><th>晋级名次</th><th>晋级概率</th><th>退出状态</th><th>最终退出净收益</th><th>每注盈亏（元）</th><th>核验明细</th></tr></thead><tbody id="evidenceBody"></tbody></table></div>
 <div class="pager"><span id="pagerInfo" role="status"></span><button id="previous" aria-label="上一页">‹</button><button id="next" aria-label="下一页">›</button></div></section>
 <div class="metrics" id="metrics" aria-label="所选区间概览"></div>
 <div class="overviewGrid"><section class="panel"><h2>训练准备度 <span class="tag">全部正式前瞻</span></h2><div id="progress" class="progressGrid">正在读取采集记录…</div><p id="readyNote" class="caption"></p>

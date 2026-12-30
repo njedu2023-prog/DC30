@@ -33,6 +33,21 @@ class StudyTests(unittest.TestCase):
             self.assertAlmostEqual(v['high_from_entry'],.2)
             write(a,keys[0],['09:31:00'],11)
             self.assertEqual(s.minute_stats(t,C,10,a,b)['status'],'CONFLICT_OR_INVALID')
+    def test_mx04s_exit_preserves_frozen_role_and_sd01_before_entry(self):
+        row=dict(code=C,profit_rank=1,base_profit_rank=7,promotion_rank=2,mx04s_role='稳健席',mx04s_c_rank=4,
+                 mx04s_score_source='MX02-C',sd01_profit_rank=10,sd01_profit_score=.04)
+        day=dict(D='20261230',T='20261231',U='20270104',model_version=s.MX04S_ID,rows=[row])
+        result=s.observation(day,row,dict(status='PENDING',reason='AWAITING_ENTRY_DAY'),None,None,None,day['D'])
+        self.assertIsNone(result['filled_net'])
+        for key in s.MX04S_COLS:
+            self.assertEqual(result[key],row[key])
+        stamp='2026-12-30T20:00:00+08:00'
+        doc=dict(D=day['D'],T=day['T'],U=day['U'],schema=s.VERSION,model=s.MX04S_ID,rows=[result],
+                 upstream=s.REPO,as_of=day['D'],observed_at=stamp,simulation_only=True,frozen_hash=digest(day))
+        result.update(mx04s_role='大赢家席')
+        with self.assertRaisesRegex(ValueError,'MX04-S comparison'):
+            s.history_snapshot(doc,dict(as_of=day['D'],observed_at=stamp,sha256=digest(doc)),day)
+
     def test_rolled_net_after_cost_only_when_demonstrated(self):
         q=BookQuotes();n=Decimal
         q.x['20261209',C]=dict(state='BLOCKED',suspended=True,reason='HALTED')

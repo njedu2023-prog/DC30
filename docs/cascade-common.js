@@ -31,6 +31,25 @@ async function read(file) {
   const data=await res.json();return {data,base};
 }
 
+const mx04s="MX04-S",mx04sStart="20261230";
+const mx04sManifest="https://github.com/njedu2023-prog/DC30/blob/main/cascade/artifacts/mx04s/manifest.json";
+const mx04sBasis="参考分来自 MX02-C 或 SD01，未计入席位分工。请按冻结名次查看，分数不代表最终预计收益，名次不构成交易指令。";
+function mx04sDetail(r){
+  return [r.mx04s_role,"MX02-C 第 "+(r.mx04s_c_rank??"—")+" 名","参考分来源 "+(r.mx04s_score_source||"待核验"),
+    "SD01 对照第 "+(r.sd01_profit_rank??"—")+" 名 · "+pct(r.sd01_profit_score,true)].filter(Boolean).join(" · ");
+}
+function mx04sFacts(r){
+  return [
+    ["生效信号日",date(r.effective_from)],
+    ["全池排名",r.formula||"待核验"],
+    ["分数口径",mx04sBasis],
+    ["模拟退出","T+1 "+r.clock+" 发出指令，核验结束于 "+r.bar_end+" 的分钟线，往返成本 "+pct(r.round_trip_cost)+"。"],
+    ["训练标签截止",date(r.training_last_possible_label)],
+    ["训练样本",num(r.training_days)&&num(r.training_rows)?r.training_days+" 个信号日 · "+r.training_rows.toLocaleString("zh-CN")+" 条":"待核验"],
+    ["训练来源",r.training_source||"待核验"],
+    ["每日上游",r.daily_source||"待核验"]
+  ];
+}
 const sd01="SD01";
 const sd01Manifest="https://github.com/njedu2023-prog/DC30/blob/main/cascade/artifacts/sd01/manifest.json";
 function sd01Legs(r){
@@ -56,7 +75,7 @@ const original057="+0.57/20261211";
 const rank4="dc30-firstboard-rank4-residual-1301-v2-20261207";
 const baseModel="dc30-firstboard-hgb-platt-ridge-1301-v1-20261201";
 function modelName(version){
-  return version===sd01?"SD01 三段收益模型":version===original057?"原版 057":version===rank4?"盈4修正版":version===baseModel?"基础双榜":version||"版本待核验";
+  return version===mx04s?"MX04-S 三席分工模型":version===sd01?"SD01 三段收益模型":version===original057?"原版 057":version===rank4?"盈4修正版":version===baseModel?"基础双榜":version||"版本待核验";
 }
 function markDualTopTen(host,profit,promotion){
   if([profit,promotion].every(n=>Number.isInteger(n)&&n>=1&&n<=10)){
@@ -67,5 +86,5 @@ function markDualTopTen(host,profit,promotion){
   }
   return host;
 }
-return {$,el,set,visible,datere,date,num,fixed,pct,direction,cell,msg,opts,order,read,markDualTopTen,modelName,sd01,sd01Manifest,sd01Legs,sd01Facts,original057,rank4,baseModel};
+return {$,el,set,visible,datere,date,num,fixed,pct,direction,cell,msg,opts,order,read,markDualTopTen,modelName,mx04s,mx04sStart,mx04sManifest,mx04sBasis,mx04sDetail,mx04sFacts,sd01,sd01Manifest,sd01Legs,sd01Facts,original057,rank4,baseModel};
 })());

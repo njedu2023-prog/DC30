@@ -234,11 +234,41 @@ const candidate={...day,D:"20261214",T:"20261215",U:"20261216",exit_clock:"10:19
 await sd.route("**/data/latest.json*",r=>r.fulfill({json:candidate}));
 await sd.goto(origin);await waitForRows(sd,10);
 assert.match(await sd.locator("#rankModel").innerText(),/SD01.*分钟覆盖 16\/17/);
+assert.match(await sd.locator("#mxNotes").innerText(),/MX04-S.*2026-12-30.*SD01/);
 assert.match(await sd.locator("#rankBody td.estimatedProfit").first().getAttribute("title"),/隔夜 .*10:19 .*D 日分钟输入缺失/);
 await sd.locator("#datePicker").selectOption(day.D);
 await sd.locator("#rankModel").filter({hasText:"test"}).waitFor();
 assert.doesNotMatch(await sd.locator("#rankModel").innerText(),/SD01|分钟覆盖/);
 await sd.close();console.log("PASS SD01 forecast and legacy list isolation");
+const roles=["稳健席","综合席","大赢家席"];
+const mxDay={...candidate,D:"20261230",T:"20261231",U:"20270104",model_version:"MX04-S",
+ rows:candidate.rows.map(r=>({...r,mx04s_role:roles[r.profit_rank-1]||null,mx04s_c_rank:r.profit_rank,
+   mx04s_score_source:r.profit_rank<=6?"MX02-C":"SD01",sd01_profit_rank:r.promotion_rank,sd01_profit_score:r.profit_score}))};
+for(const width of [1280,375]){
+ const mx=await browser.newPage({viewport:{width,height:780}});mx.setDefaultTimeout(7000);
+ await mx.route("**/data/latest.json*",r=>r.fulfill({json:mxDay}));
+ await mx.goto(origin);await waitForRows(mx,10);
+ assert.match(await mx.locator("#rankModel").innerText(),/MX04-S.*三席分工/);
+ assert.match(await mx.locator("#mxNotes").innerText(),/盈1 稳健席.*参考分/);
+ assert.match(await mx.locator("#profitHeading").textContent(),/参考分/);
+ assert.deepEqual(await mx.locator("#rankBody .mxRole").allTextContents(),roles);
+ assert.match(await mx.locator("#rankBody td.estimatedProfit").first().getAttribute("title"),/MX02-C.*SD01 对照/);
+ await showFullPool(mx,17);
+ assert.deepEqual(await mx.locator("#rankBody .profitBadge").allTextContents(),Array.from({length:17},(_,i)=>String(i+1)));
+ assert.ok(await mx.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+ const [out]=await Promise.all([mx.waitForEvent("download"),mx.locator("#downloadRows").click()]);
+ const csv=fs.readFileSync(await out.path(),"utf8");
+ assert.match(csv,/参考分来源.*SD01 对照名次/);assert.match(csv,/"MX04-S","稳健席","MX02-C"/);
+ await mx.locator("#byPromo").click();await showFullPool(mx,17);
+ assert.deepEqual(await mx.locator("#rankBody .mxRole").allTextContents(),roles.slice().reverse());
+ await mx.locator("#datePicker").selectOption(day.D);
+ await mx.locator("#rankModel").filter({hasText:"test"}).waitFor();
+ assert.equal(await mx.locator("#mxNotes").isVisible(),false);
+ assert.match(await mx.locator("#profitHeading").textContent(),/预计净收益/);
+ assert.equal(await mx.locator("#rankBody .mxRole").count(),0);
+ await mx.close();
+}
+console.log("PASS MX04-S roles, complete pool, score source, CSV export and version switch");
 const race=await browser.newPage();race.setDefaultTimeout(7000);await race.goto(origin);
 await race.locator("#datePicker option[value='"+historyDay.D+"']").waitFor({state:"attached"});
 await staleExitResponse(race);
@@ -274,16 +304,16 @@ if(fs.existsSync(path.join(root,"data","latest.json"))){
  await q.locator("#modelLink").click(); await q.locator("#asof").filter({hasText:"统计截至"}).waitFor();
  assert.ok(await q.locator("#profitMetrics tr").count()>0);
  assert.ok(await q.locator("#versions tr").count()>=2);
- assert.match(await q.locator("#profitFit").innerText(),/SD01.*三段/);
+ assert.match(await q.locator("#profitFit").innerText(),/MX04-S.*三席/);
  assert.equal(await q.locator(".archive details[open]").count(),0);
  const profile=JSON.parse(fs.readFileSync(path.join(root,"data","model-profile.json"),"utf8"));
- assert.equal(profile.model.deployed_profit_release.id,"SD01");
- assert.match(await q.locator("#versions .activeModel").textContent(),/SD01.*当前出榜模型/);
- const ev=profile.evidence.find(z=>z.scope==="forward"&&z.version==="SD01");
+ assert.equal(profile.model.deployed_profit_release.id,"MX04-S");
+ assert.match(await q.locator("#versions .activeModel").textContent(),/MX04-S.*当前出榜模型/);
+ const ev=profile.evidence.find(z=>z.scope==="forward"&&z.version==="MX04-S");
  if(!ev)assert.equal(await q.locator("#profitValue").innerText(),"暂无样本");
  if(ev){assert.equal(await q.locator("#profitValue").innerText(),ev.mean==null?"待核验":(ev.mean>0?"+":"")+(ev.mean*100).toFixed(2)+"%");
   assert.equal(await q.locator("#promoValue").innerText(),ev.promo10_known?(ev.promo10_hits/ev.promo10_known*100).toFixed(2)+"%":"待核验");}
- await q.locator("#fitArchive summary").click();assert.match(await q.locator("#profitFacts").innerText(),/413 项[\s\S]+10:19[\s\S]+标签截止[\s\S]+2026-09-30/);
+ await q.locator("#fitArchive summary").click();assert.match(await q.locator("#profitFacts").innerText(),/稳健席[\s\S]+10:19[\s\S]+标签截止[\s\S]+2026-09-30/);
  await q.locator("#fitArchive summary").click();await q.locator("#sourceArchive summary").click();
  await q.locator("#selected").filter({hasText:snap.model_version}).waitFor();
  await q.goto(origin+"/?d="+snap.D+"#method");await q.waitForURL("**/models.html?d="+snap.D);

@@ -22,7 +22,7 @@ def _next_weekday(d):
     while day.weekday()>=5:day+=timedelta(days=1)
     return day.strftime("%Y%m%d")
 
-def _signals(days,quotes,as_of):
+def _signals(days,quotes,as_of,visible_at=None):
     ready=[];seen=set();skipped=[]
     for day in sorted(days,key=lambda d:d["D"]):
         d=day["D"];date8(d)
@@ -45,7 +45,11 @@ def _signals(days,quotes,as_of):
             if not valid:raise ValueError()
         except (ValueError,TypeError,KeyError,AttributeError):
             skipped.append({"D":d,"reason":"MISSING_OR_LATE_FORWARD_FREEZE"});continue
-        if local.date()>date8(as_of):continue
+        # A pre-auction recovery may freeze D after midnight. Only nominations
+        # are visible at that time. Quotes and simulated fills stay capped at D.
+        if visible_at is None:
+            if local.date()>date8(as_of):continue
+        elif local>visible_at:continue
         rows=day["rows"];ranks=[r["profit_rank"] for r in rows]
         if any(type(r) is not int for r in ranks) or sorted(ranks)!=list(range(1,len(rows)+1)):
             raise ValueError("profit nominations must be full contiguous ranks")
@@ -111,10 +115,10 @@ def _advance(pos,quotes,day):
              sell_price=float(ex["price"]),reference_multiplier=float(pos["factor"]),pnl=money(pnl),
              net_return=float(pnl/nom),cost=money(nom*COST))
 
-def build_ledger(days,quotes,as_of):
+def build_ledger(days,quotes,as_of,*,visible_at=None):
     """Allocate a separate fixed budget on entry day. Never recycle cash between tickets."""
     date8(as_of)
-    signals,skips=_signals(days,quotes,as_of)
+    signals,skips=_signals(days,quotes,as_of,visible_at)
     accts=[]
     for rank in range(1,11):
         cash=real=funded=Dec(0);positions={};trades=[];hist=[];pending={}

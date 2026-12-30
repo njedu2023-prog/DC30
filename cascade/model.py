@@ -9,6 +9,7 @@ import math
 import re
 from datetime import datetime
 from pathlib import Path
+from . import mx04s
 
 ROOT = Path(__file__).resolve().parent
 SOURCE = "njedu2023-prog/a-share-top3-data"
@@ -136,6 +137,9 @@ R4_SHA256 = "bb51ff7386182853794df7c4d137470d2fa6f38aa5307772655f727d4d589e30"
 R4_INPUTS = ("opens", "first", "seal_ratio", "turnover", "amount_ratio5", "bias5", "bias20", "d_gap")
 
 
+MX04S_ID = mx04s.VERSION
+MX04S_START = "20261230"
+MX04S_SHA256 = mx04s.MANIFEST_SHA256
 SD01_START = "20261214"
 SD01_ID = "SD01"
 SD01_SHA256 = "5d6d932ebc02949a8b8e169c4f9f76db8c0d76ea5c9079a290017a5331a759b1"
@@ -187,8 +191,20 @@ def sd01_release():
     return dict(meta, sha256=SD01_SHA256, artifact_path=path)
 
 
+def mx04s_release():
+    meta = mx04s.verify()
+    check(meta["sha256"] == MX04S_SHA256 and meta["sd01_sha256"] == SD01_SHA256
+          and meta["daily_source"] == SOURCE and meta["effective_from"] == MX04S_START
+          and meta["previous_sessions"] == 5 and meta["clock"] == "10:19"
+          and meta["bar_end"] == "10:20" and date(meta["frozen_cut"]) <= MX04S_START,
+          "MX04-S release contract mismatch")
+    return meta
+
+
 def version_for_day(model, signal_date):
-    if date(signal_date) >= SD01_START:
+    if date(signal_date) >= MX04S_START:
+        return mx04s_release()["id"]
+    if signal_date >= SD01_START:
         return sd01_release()["id"]
     return rank4_release(model)["version"] if signal_date >= R4_START else model["model_id"]
 
@@ -274,8 +290,9 @@ def _sd01_predictions(meta, codes, inputs):
             for c, (t, n, a), y, r, ok in zip(codes, scores, net, order, available, strict=True)}
 
 
-def score(model, candidates, signal_date, *, sd01_inputs=None):
+def score(model, candidates, signal_date, *, sd01_inputs=None, recent_codes=None):
     """Only the official scores nominate the ten paper accounts. Keep all comparison scores."""
+    candidates = list(candidates)
     rows = _score_legacy(model, candidates, signal_date)
     if signal_date < SD01_START or not rows:
         return rows
@@ -283,4 +300,17 @@ def score(model, candidates, signal_date, *, sd01_inputs=None):
     for r in rows:
         r.update(original057_profit_score=r['profit_score'], original057_profit_rank=r['profit_rank'],
                  **result[r['code']])
+    if signal_date >= MX04S_START:
+        mx04s_release()
+        by_code = {c['ts_code']: c for c in candidates}
+        data = [dict(code=r['code'], name=r['name'], inputs=by_code[r['code']]['f'],
+                     context=by_code[r['code']]['context'], prediction=r) for r in rows]
+        ranked = mx04s.score(signal_date, data, recent_codes)
+        check(ranked.keys() == by_code.keys(), "MX04-S incomplete ranking")
+        for row in rows:
+            update = ranked[row['code']]
+            check(row['profit_rank'] == update['sd01_profit_rank']
+                  and abs(row['profit_score'] - update['sd01_profit_score']) < 1e-12,
+                  'MX04-S SD01 comparison mismatch')
+            row.update(update)
     return sorted(rows, key=lambda r: r['profit_rank'])

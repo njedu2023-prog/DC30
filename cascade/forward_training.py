@@ -28,6 +28,28 @@ def immutable(path, obj, save):
     else:save(path,obj)
 
 
+def recent_pools(out, d, t):
+    """Read only membership of the five immediately preceding D pools, never labels."""
+    paths = sorted(p for p in (Path(out)/'days').glob('????????.json') if p.stem < d)[-5:]
+    s.require(len(paths)==5, 'MX04-S 缺前五个交易日名册')
+    codes = set()
+    trail = []
+    for path in reversed(paths):
+        prior = read(path)
+        rows = prior['rows']
+        roster = sorted(r['code'] for r in rows)
+        s.require(prior['D']==path.stem and prior.get('upstream_repository')==s.REPO
+                  and prior['status'] in ('READY','EMPTY','BACKTEST')
+                  and (prior.get('T'),prior.get('U'))==(d,t)
+                  and len(set(roster))==len(roster)==prior.get('pool_size')
+                  and (prior['status']=='BACKTEST' or bool(rows)==(prior['status']=='READY')),
+                  'MX04-S 历史首板池不完整或交易日不连续 '+path.stem)
+        codes.update(roster)
+        trail.append(dict(D=path.stem, size=len(roster), roster_sha256=digest(roster)))
+        t,d=d,path.stem
+    return codes, list(reversed(trail))
+
+
 def freeze(day, candidates, context, model, captured_at, origin, out, save):
     """Preserve the exact pre-imputation vector and original decision, for the whole roster."""
     if not day['forward'] or day['status'] not in ('READY','EMPTY'):raise ValueError('not a forward freeze')
@@ -50,7 +72,11 @@ def freeze(day, candidates, context, model, captured_at, origin, out, save):
              rank4_sha256=m.R4_SHA256 if day['D']>=m.R4_START else None,
              upstream_repository=s.REPO,upstream_sha=day['upstream_sha'],archive_sha=day['archive_sha'],
              frozen_list_sha256=digest(day),pool_sha256=day['source_pool_digest'],context=context,rows=rows)
-    if day['model_version'] == m.SD01_ID:
+    if day['model_version'] == m.MX04S_ID:
+        obj.update(base_model_sha256=model['_artifact_sha256'], model_sha256=m.MX04S_SHA256,
+                   sd01_sha256=m.SD01_SHA256, original057_sha256=m.ORIGINAL_057_SHA256,
+                   mx04s_history=day['mx04s_history'])
+    elif day['model_version'] == m.SD01_ID:
         obj.update(base_model_sha256=model['_artifact_sha256'], model_sha256=m.SD01_SHA256,
                    original057_sha256=m.ORIGINAL_057_SHA256)
     elif day['model_version'] == m.ORIGINAL_057_ID:
@@ -163,14 +189,19 @@ def reconstruct(day, source, archive, out, recorded_at, save):
     pins=read(Path(out)/'feature-vintages.json')
     ctx={};d=day['D'];model=m.load_model()
     candidates,_=s.candidates(source,archive,d,{k:v for k,v in pins.items() if k<d},research=ctx,
-                              extensions=day['model_version']==m.SD01_ID)
+                              extensions=day['model_version'] in (m.SD01_ID,m.MX04S_ID))
     sd01_inputs = {}
-    if day['model_version'] == m.SD01_ID and candidates:
+    codes = None
+    if day['model_version'] == m.MX04S_ID and candidates:
+        codes, history = recent_pools(out, d, day['T'])
+        if history != day['mx04s_history']:
+            raise ValueError('MX04-S history does not reproduce the frozen pools')
+    if day['model_version'] in (m.SD01_ID,m.MX04S_ID) and candidates:
         from . import sd01_features
         sd01_inputs = sd01_features.build(source, archive, d, candidates)
         m.archive_sd01_inputs(candidates, sd01_inputs)
     if (hashlib.sha256(archive.read(f'{s.PREFIX}/pools/{d}.json')).hexdigest()!=day['source_pool_digest']
-        or day['model_version']!=m.version_for_day(model,d) or m.score(model,candidates,d,sd01_inputs=sd01_inputs)!=day['rows']):
+        or day['model_version']!=m.version_for_day(model,d) or m.score(model,candidates,d,sd01_inputs=sd01_inputs,recent_codes=codes)!=day['rows']):
         raise ValueError('reconstruction does not reproduce the entire frozen ranking')
     stamp=read(path)['recorded_at'] if path.exists() else recorded_at
     freeze(day,candidates,ctx,model,stamp,'pinned_reconstruction',out,save)

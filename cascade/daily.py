@@ -82,11 +82,19 @@ def build(source,archive,out,now=None,*,expected_date=None):
             if d >= m.SD01_START and rows:
                 from . import sd01_features
                 vectors = sd01_features.build(source, archive, d, rows)
-            ranked = prove(m.score(model, rows, d, sd01_inputs=vectors), d)
+            recent, history = None, []
+            if d >= m.MX04S_START and rows:
+                recent, history = ft.recent_pools(out, d, t)
+                s.require(all(s.p.pos(r['context'].get('low')) and s.p.pos(r['context'].get('close'))
+                              and r['context']['low'] <= r['context']['close'] for r in rows),
+                          'MX04-S 缺有效 D 日价格')
+            ranked = prove(m.score(model, rows, d, sd01_inputs=vectors, recent_codes=recent), d)
             if d >= m.SD01_START:
                 m.archive_sd01_inputs(rows, vectors)
                 day.update(model_sha256=m.SD01_SHA256,
                            sd01_minute_count=sum(r['sd01_minute_available'] for r in ranked))
+                if d >= m.MX04S_START:
+                    day.update(model_sha256=m.MX04S_SHA256, sd01_sha256=m.SD01_SHA256, mx04s_history=history)
                 if day['sd01_minute_count'] < len(ranked):
                     print(f"::warning::SD01 {d} minute data {day['sd01_minute_count']}/{len(ranked)}. Missing inputs preserved.")
             stamp=dt.datetime.now(s.BJ) if live_clock else now
@@ -120,9 +128,9 @@ def build(source,archive,out,now=None,*,expected_date=None):
     save(key,pins)
     all_days=[days[d] for d in sorted(days)]; save(out/'latest.json',days[D]);save(out/'history.json',dict(dates=sorted(days,reverse=True)))
     # Morning/evening scheduling never exposes future closes or unobserved fills.
-    as_of=today if now.time()>=dt.time(15) else (now.date()-dt.timedelta(days=1)).strftime('%Y%m%d')
+    as_of=D  # Last eligible trading session, including recovery across holidays.
     quotes=SourceQuotes(source,archive)
-    book=build_ledger(all_days,quotes,as_of=as_of)
+    book=build_ledger(all_days,quotes,as_of=as_of,visible_at=dt.datetime.now(s.BJ) if live_clock else now)
     book.update(upstream_sha=source.head,archive_sha=archive.head,simulation_only=True,updated_at=now.isoformat(timespec='seconds'))
     verification=promotion(all_days,source,as_of)
     save(out/'ledger.json',book);save(out/'promotion.json',verification)

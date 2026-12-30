@@ -13,14 +13,18 @@ VERSION = 'single-source-ridge-windows-v1'
 def calculate(day, feature, main, archive, model):
     d = day['D']
     official = day['model_version']
-    expected_hash = {m.SD01_ID: m.SD01_SHA256, m.ORIGINAL_057_ID: m.ORIGINAL_057_SHA256}.get(
-        official, model['_artifact_sha256'])
+    expected_hash = {
+        m.MX04S_ID: m.MX04S_SHA256, m.SD01_ID: m.SD01_SHA256, m.ORIGINAL_057_ID: m.ORIGINAL_057_SHA256,
+    }.get(official, model['_artifact_sha256'])
     if not (day['forward'] and day['status'] in ('READY', 'EMPTY')
             and feature['origin'] == 'at_freeze' and feature['frozen_list_sha256'] == ft.digest(day)
             and feature['model_sha256'] == expected_hash
-            and (official not in (m.SD01_ID, m.ORIGINAL_057_ID)
+            and (official not in (m.MX04S_ID, m.SD01_ID, m.ORIGINAL_057_ID)
                  or (feature.get('model_version') == official and feature.get('base_model_sha256') == model['_artifact_sha256']))
-            and (official != m.SD01_ID or feature.get('original057_sha256') == m.ORIGINAL_057_SHA256)
+            and (official not in (m.MX04S_ID, m.SD01_ID) or feature.get('original057_sha256') == m.ORIGINAL_057_SHA256)
+            and (official != m.MX04S_ID or (day.get('model_sha256') == m.MX04S_SHA256
+                 and feature.get('sd01_sha256') == day.get('sd01_sha256') == m.SD01_SHA256
+                 and feature.get('mx04s_history') == day['mx04s_history']))
             and feature['upstream_repository'] == s.REPO and feature['upstream_sha'] == main.head
             and feature['archive_sha'] == day['archive_sha']):
         raise ValueError('unmatched frozen inputs')
@@ -69,8 +73,10 @@ def calculate(day, feature, main, archive, model):
                 daily_blobs=blobs,frozen_list_sha256=ft.digest(day),feature_sha256=ft.digest(feature),
                 original_coverage={k:sum(r['inputs'][k] is not None for r in feature['rows']) for k in FIELDS},
                 coverage={k:sum(r['inputs'][k] is not None for r in rows) for k in FIELDS},rows=rows)
-    if official in (m.SD01_ID, m.ORIGINAL_057_ID):
+    if official in (m.MX04S_ID, m.SD01_ID, m.ORIGINAL_057_ID):
         snapshot['official_model_sha256'] = feature['model_sha256']
+    if official == m.MX04S_ID:
+        snapshot['sd01_sha256'] = feature['sd01_sha256']
     return snapshot
 
 

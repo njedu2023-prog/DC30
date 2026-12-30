@@ -53,7 +53,13 @@ class Research(unittest.TestCase):
         active = r.model_card(bundle,'20261214')
         self.assertEqual(historical['official_profit_release'], active['rank4_release'])
         self.assertEqual(historical['id'], active['rank4_release']['id'])
-        self.assertEqual(historical['deployed_profit_release'], active['official_profit_release'])
+        upgraded = r.model_card(bundle, model.MX04S_START)
+        self.assertEqual(historical['deployed_profit_release'], upgraded['official_profit_release'])
+        self.assertEqual(upgraded['id'], model.MX04S_ID)
+        self.assertEqual(upgraded['artifact_sha256'], model.MX04S_SHA256)
+        self.assertEqual(upgraded['sd01_release'], active['official_profit_release'])
+        self.assertEqual(upgraded['mx04s_release'], upgraded['official_profit_release'])
+        self.assertEqual(r.model_card(bundle, model.MX04S_START, model.SD01_ID), active)
         self.assertEqual(active['id'], 'SD01')
         self.assertEqual(active['artifact_sha256'], model.SD01_SHA256)
         self.assertEqual(active['base_artifact_sha256'], historical['artifact_sha256'])
@@ -85,6 +91,28 @@ class Research(unittest.TestCase):
         day['rows'][0]['profit_score'] -= .0045
         with self.assertRaisesRegex(ValueError, 'SD01 score'):
             r.merge_day(day, ex, day['U'])
+
+    def test_mx04s_reference_scores_are_distinct_from_sd01_and_do_not_rerank(self):
+        day, ex = fixtures()
+        day.update(D=model.MX04S_START,T='20261231',U='20270104',model_version=model.MX04S_ID,exit_clock='10:19',
+                   model_sha256=model.MX04S_SHA256,sd01_sha256=model.SD01_SHA256)
+        ex.update(D=day['D'],T=day['T'],U=day['U'],as_of=day['U'],exit_clock='10:19')
+        ex['rows'][1].update(sell_date=day['U'],sell_time='10:19:00',bar_end='10:20:00')
+        day['rows'].append(dict(day['rows'][0],code='600003.SH',profit_rank=3,promotion_rank=3))
+        ex['rows'].append(dict(ex['rows'][0],code='600003.SH'))
+        for i, row in enumerate(day['rows']):
+            row.update(sd01_t=.01*i,sd01_night=.01,sd01_morning=-.0055,sd01_minute_available=True,
+                       sd01_profit_rank=3-i,sd01_profit_score=.01*i,mx04s_role=['稳健席','综合席','大赢家席'][i],
+                       mx04s_c_rank=3-i,mx04s_score_source='MX02-C',profit_score=.05*i)
+        merged = r.merge_day(day, ex, day['U'])
+        self.assertEqual([v['mx04s_role'] for v in merged['rows']], ['稳健席','综合席','大赢家席'])
+        self.assertEqual([v['sd01_profit_rank'] for v in merged['rows']], [3,2,1])
+        self.assertEqual([v['profit_score'] for v in merged['rows']], [0,.05,.1])
+        for change in (dict(mx04s_role=None),dict(mx04s_c_rank=1),dict(sd01_profit_score=.09)):
+            wrong = copy.deepcopy(day)
+            wrong['rows'][0].update(change)
+            with self.assertRaises(ValueError):
+                r.merge_day(wrong, ex, day['U'])
 
     def test_rolled_exit_reaches_historical_month_and_coverage_after_verification(self):
         from cascade.forward_training import digest

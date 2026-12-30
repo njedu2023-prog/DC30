@@ -1,0 +1,31 @@
+{
+  "schema": "dc30.mx04s.v1",
+  "id": "MX04-S",
+  "name": "MX04-S 三席分工模型",
+  "training_source": "原研究冻结权重，曾使用本地混合历史（含离线行情、Tushare 补档和开盘价代理）。每日只读 a-share-top3-data 及其 DC30 冻结档案。",
+  "daily_source": "njedu2023-prog/a-share-top3-data",
+  "training_last_possible_label": "20260930",
+  "last_training_signal": "20260928",
+  "training_days": 906,
+  "training_rows": 36186,
+  "role_training_rows": 5436,
+  "clock": "10:19",
+  "bar_end": "10:20",
+  "round_trip_cost": 0.0045,
+  "frozen_cut": "20261001",
+  "formula": "四路各取前六并集，按 MX02-C 打分，取其前六进行三席分工。前三依次为稳健席、综合席、大赢家席，余下按 C 原序。分数为提名股 C 估计或未提名股 SD01 估计，不含角色奖励。少于三只时按 C 原序，不分配角色。",
+  "roles": [
+    "稳健席",
+    "综合席",
+    "大赢家席"
+  ],
+  "previous_sessions": 5,
+  "sd01_sha256": "5d6d932ebc02949a8b8e169c4f9f76db8c0d76ea5c9079a290017a5331a759b1",
+  "frozen_mx02_sha256": "414d01fcfb061d9ec2de1948d60a49be6744dd0b1d90b55dd13209280875e061",
+  "frozen_mx04_sha256": "93dab8f0e80f927bb428556921ac121129c8a7ca3844d179f7a1a56975cc5053",
+  "files": {
+    "weights.json": "ac2bf5af320f553cb1fbdb9b4d6bf7b62b543d66241f5bb13d76d621065b798e",
+    "top3.cbm": "3360a29ea74b89e7719e665e00abd906d42ea5462e99cd563a1a28299a12628a"
+  },
+  "effective_from": "20261230"
+}
