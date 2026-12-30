@@ -1,9 +1,9 @@
 {
-  "signal_date": "20261229",
+  "signal_date": "20261230",
   "scope": "ranking",
   "verify_only": false,
-  "reason": "Codex 19:30 primary delivery. No dated delivery, active run or prior request. SSE calendar, 45-stock pool, five input hashes, T/U and deferred coverage checked.",
+  "reason": "Codex primary delivery after 19:30. No dated delivery, active run or prior request. SSE calendar, 31-stock pool, five input hashes, T/U and deferred coverage checked.",
   "original_run_id": null,
-  "archive_run_id": 52509098903,
-  "archive_commit": "7dd691f65077ffd9f7b0a40778793106f1f671da"
+  "archive_run_id": 52738112614,
+  "archive_commit": "106379f4ba2bbcee319e5b0c7e1bcf6b8b3eb3cd"
 }
