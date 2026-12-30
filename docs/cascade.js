@@ -69,12 +69,27 @@ function checkedIndustries(v,ranked){
  }
  return byCode;
 }
+let heat = null;
+function locateIndustry(name){
+ expanded=true;
+ drawRank();
+ const matches=[...$("rankBody").querySelectorAll(".industryCol button")].filter(btn=>btn.dataset.industry===name);
+ if(!matches.length)return;
+ matches[0].focus({preventScroll:true});
+ matches[0].scrollIntoView({block:"center",inline:"nearest"});
+ const rows=matches.map(btn=>btn.closest("tr"));
+ rows.forEach(row=>row.classList.add("dc-heat-match"));
+ setTimeout(()=>rows.forEach(row=>row.classList.remove("dc-heat-match")),3200);
+}
 async function loadIndustries(ranked,id){
- if(!ranked.rows.length)return;
+ if(ranked.status==="DATA_PENDING")return;
+ let market=null;
  try{
   const {data}=await read("industries/"+ranked.D+".json");if(id!==requestId)return;
   industries=checkedIndustries(data,ranked);
+  market=data.heat;
  }catch{if(id!==requestId)return;industries=new Map();}
+ heat=window.DC30Heat?.attach(market,ranked,locateIndustry);
  drawRank();
 }
 async function loadTCloses(ranked,id){
@@ -174,13 +189,15 @@ function downloadRows(){
  const isMX=day.model_version===mx04s;
  const headers=["D 信号日","T 竞价买入日","T+1 退出日","代码","名称","行业","盈利名次",isMX?"参考分（不含席位分工）":"盈利分（预计净收益）","晋级名次","晋级概率","T 日收盘晋级","T 日涨跌","T+1 退出收益率","退出状态","到期数据截至"];
  if(isMX)headers.push("模型版本","席位分工","参考分来源","MX02-C 名次","SD01 对照名次","SD01 预计净收益");
+ headers.push("涨停行业","行业热度分值","行业涨停家数");
  const observed=observedResults();
  // Numeric percentages are produced from verified numbers; text cells cannot become spreadsheet formulas.
  const safeText=v=>{const x=String(v??"");return /^[\s]*[=+@-]/.test(x)?"'"+x:x;};
  const lines=[headers,...rows.map(r=>{
-  const {value,label}=resultFor(r.code);
+  const {value,label}=resultFor(r.code),sector=heat?.item(r.code);
   return [date(day.D),date(day.T||exitBook?.T),date(day.U||exitBook?.U),safeText(r.code),safeText(r.name),safeText(industryFor(r.code)),r.profit_rank,pct(r.profit_score),r.promotion_rank,pct(r.promotion_probability),promotionLabel(observed.get(r.code)),tChange(r.code).label,num(value)?pct(value):"",num(value)?"已核验":exitBook?.byCode.get(r.code)?.status==="PENDING"?"待退出":label,exitBook?date(exitBook.as_of):"",
-    ...(isMX?[mx04s,safeText(r.mx04s_role),safeText(r.mx04s_score_source),safeText(r.mx04s_c_rank),safeText(r.sd01_profit_rank),pct(r.sd01_profit_score)]:[])];
+    ...(isMX?[mx04s,safeText(r.mx04s_role),safeText(r.mx04s_score_source),safeText(r.mx04s_c_rank),safeText(r.sd01_profit_rank),pct(r.sd01_profit_score)]:[]),
+    safeText(sector?.name),sector?.score??"",sector?.up??""];
  })];
  const csv=lines.map(fields=>fields.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(",")).join("\r\n");
  const url=URL.createObjectURL(new Blob(["\uFEFF",csv,"\r\n"],{type:"text/csv;charset=utf-8"})),a=el("a");
@@ -208,7 +225,14 @@ function drawRank(){
   if(day.model_version===mx04s&&r.mx04s_role){
    const role=el("span",r.mx04s_role);role.className="mxRole";stock.append(role);
   }
-  cell(tr,industryFor(r.code)).className="industryCol industry";
+  const industry=cell(tr);industry.className="industryCol industry";
+  if(heat){
+   industry.append(heat.chip(r.code));
+   industry.title="基础行业 · "+industryFor(r.code);
+  }else{
+   industry.textContent=industryFor(r.code);
+   industry.title="基础行业 · 涨停行业热度待核验";
+  }
   const mobileScore=badge(tr,r.profit_rank,"profitBadge","盈利",r.profit_score,true);
   const value=cell(tr,pct(r.profit_score,true));direction(value,r.profit_score);value.classList.add("metricCol","estimatedProfit");
   if(day.model_version===window.DC30View.sd01)value.title=mobileScore.title=window.DC30View.sd01Legs(r);
@@ -271,6 +295,7 @@ function paint(d=null){
  $("modelLink").href="./models.html"+(datere.test(curr)?"?d="+curr:"");nav(curr);drawRank();
 }
 async function loadDay(d,wantLatest){
+ heat=null;window.DC30Heat?.reset();
  const id=++requestId;expanded=false;outcomeSort=null;day=null;industries=new Map();tCloses=null;exitBook=null;exitMode="loading";paint(d);set("summaryTitle","正在读取榜单");msg("rankEmpty","正在读取榜单…");
  if(d&&!datere.test(d)){summaryState("failure");set("summaryTitle","无效的历史日期");msg("rankEmpty","请选择历史日期或刷新最新名单。");return;}
  try{const out=await read(wantLatest||!d?"latest.json":"days/"+d+".json");if(id!==requestId)return;const x=validDay(out.data,d||null);day=x;if(wantLatest||!d)latestD=x.D;paint(d);void loadExits(x,id);void loadIndustries(x,id);void loadTCloses(x,id);}

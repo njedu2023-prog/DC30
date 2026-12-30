@@ -3,7 +3,10 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light"><meta name="theme-color" content="#172421">
-<title>DC30 · 每日首板名单</title><link rel="stylesheet" href="./home.css?v=mx04s-20261230"><script defer src="./cascade-common.js?v=mx04s-20261230"></script><script defer src="./cascade.js?v=mx04s-20261230"></script>
+<title>DC30 · 每日首板名单</title><link rel="stylesheet" href="./home.css?v=mx04s-20261230"><script defer src="./cascade-common.js?v=mx04s-20261230"></script>
+<link rel="stylesheet" href="./industry-heat.css?v=heat-20261231">
+<script defer src="./industry-heat.js?v=heat-20261231"></script>
+<script defer src="./cascade.js?v=heat-20261231"></script>
 </head>
 <body class="compact-dashboard">
 <a class="skip" href="#rankings">跳到晋级榜与盈利排序</a>
@@ -19,10 +22,11 @@
 <section id="rankings" aria-labelledby="rankingTitle"><div class="panel rankPanel">
 <div class="panelHead rankHead"><div class="titleRow"><h2 id="rankingTitle">1→2 · 首板双榜</h2><span id="rankDate"></span><small id="freezeTime" hidden></small><small id="rankModel" hidden></small></div></div>
 <p id="mxNotes" hidden></p>
-<div class="toolbar rankTools"><div class="buttons" role="group" aria-label="排列方式"><button class="sort" id="byProfit" aria-pressed="true">按盈利排序</button><button class="sort" id="byPromo" aria-pressed="false">按晋级排序</button></div>
+<div class="toolbar rankTools"><div class="buttons" role="group" aria-label="排列方式"><button class="sort" id="byProfit" aria-pressed="true">按盈利排序</button><button class="sort" id="byPromo" aria-pressed="false">按晋级排序</button>
+<button id="heatOpen" type="button" class="dc-heat-open" aria-haspopup="dialog" aria-controls="heatDialog" disabled><span class="dc-heat-icon" aria-hidden="true"><i></i><i></i><i></i><i></i></span>行业热力图</button></div>
 <div class="filters"><span class="badge" id="status" role="status">正在读取</span><button id="downloadRows" type="button" title="下载当前显示的榜单" disabled>下载 CSV</button></div></div>
 <div class="scroll" tabindex="0" aria-label="当日首板双榜"><table id="rankTable"><caption id="profitBasis" class="sr">完整首板晋级与盈利排序。</caption><thead><tr>
-<th scope="col" class="codeCol">代码</th><th scope="col" class="nameCol"><span class="deskText">股票</span><span class="phoneText">代码 · 名称</span></th><th scope="col" class="industryCol">行业</th>
+<th scope="col" class="codeCol">代码</th><th scope="col" class="nameCol"><span class="deskText">股票</span><span class="phoneText">代码 · 名称</span></th><th scope="col" class="industryCol" title="按当日行业涨停家数相对最高值计算。点击分值查看行业明细。">行业热度分值</th>
 <th scope="col" class="rankCol"><span class="deskText">盈利名次</span><span class="phoneText">盈 · 分</span></th><th scope="col" class="metricCol" id="profitHeading">盈利分 <small>预计净收益</small></th>
 <th scope="col" class="rankCol"><span class="deskText">晋级名次</span><span class="phoneText">晋 · 率</span></th><th scope="col" class="metricCol">晋级概率</th>
 <th scope="col" class="resultCol"><span class="deskText">T 日收盘晋级</span><span class="phoneText">T结果</span></th><th scope="col" class="tCloseCol" title="T 日收盘价相对行情前收盘参考价的涨跌幅"><span>T 日涨跌</span> <span id="closeShares" class="outcomeShares"><span class="shareEmpty">（—）</span><span class="sharePair" hidden>（<button type="button" class="up" aria-controls="rankBody" aria-pressed="false"></button> / <button type="button" class="down" aria-controls="rankBody" aria-pressed="false"></button>）</span></span> <span id="closeDate" class="outcomeDate" title="T 日收盘日期"></span></th><th scope="col" class="exitCol" title="T+1 退出收益率，未到期显示计划退出日期，已结算显示扣费净收益率"><span class="deskText">T+1 退出收益率</span><span class="phoneText">T+1收益</span> <span id="exitShares" class="outcomeShares"><span class="shareEmpty">（—）</span><span class="sharePair" hidden>（<button type="button" class="up" aria-controls="rankBody" aria-pressed="false"></button> / <button type="button" class="down" aria-controls="rankBody" aria-pressed="false"></button>）</span></span> <span id="exitDate" class="outcomeDate" title="T+1 计划退出日期"></span></th></tr></thead><tbody id="rankBody"></tbody></table></div>
@@ -30,4 +34,44 @@
 <p id="exitNote" class="tableNote" hidden></p>
 <div class="empty" id="rankEmpty" role="status">正在读取数据</div></div></section>
 <footer>DC30 首板量化研究 · 历史回放与影子账户均为模拟结果。排名仅供研究，不能证明实际委托成交或未来盈利。</footer>
-</main></body></html>
+</main>
+<dialog id="heatDialog" aria-labelledby="heatTitle">
+  <div class="dh-top">
+    <span class="dc-heat-icon" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    <strong id="heatTitle">行业热力图</strong><span class="dh-date" id="heatDate"></span>
+    <button type="button" id="heatClose" class="dh-close" aria-label="关闭行业热力图" autofocus>×</button>
+  </div>
+  <div class="dh-body">
+    <div class="dh-empty" id="heatMissing" hidden>当日涨停池待核验，暂无行业热度。</div>
+    <div id="heatContent">
+      <div class="dh-stats">
+        <div><span>市场涨停总数</span><b id="heatTotal"></b><small>家</small></div>
+        <div><span id="heatChainLabel">其中连板</span><b id="heatChain"></b><small>家</small></div>
+        <div><span>覆盖行业</span><b id="heatCount"></b><small>个</small></div>
+      </div>
+      <div id="heatPending" hidden></div>
+      <div class="dh-line">
+        <strong>行业涨停家数</strong>
+        <div class="dh-tabs" role="group" aria-label="行业范围">
+          <button id="heatAll" type="button">全部行业</button>
+          <button id="heatListed" type="button">仅看榜内</button>
+        </div>
+        <span class="dh-range" id="heatHint"></span>
+        <div class="dh-pages" id="heatPages">
+          <button type="button" id="heatPrev" aria-label="上一组行业">‹</button>
+          <span id="heatPage" aria-live="polite"></span>
+          <button type="button" id="heatNext" aria-label="下一组行业">›</button>
+        </div>
+      </div>
+      <div class="dh-map" id="heatGrid"></div>
+      <div class="dh-detail" id="heatDetails" aria-live="polite"></div>
+    </div>
+    <details class="dh-info"><summary>统计口径与热度分</summary>
+      按 D 日上游收盘涨停清单的行业分类统计，每只股票只计一次。连板已包含在涨停总数中。
+      热度分＝行业涨停家数 ÷ 当日最多行业涨停家数 × 100，四舍五入，涨停行业最低 1 分。
+      仅看榜内筛选 DC30 完整首板名单涉及的行业，家数与分值仍按全市场计算。
+      近 5 个交易日各按当日最高值计算，无涨停记 0，缺数据留空。热度不参与排名。
+    </details>
+  </div>
+</dialog>
+</body></html>

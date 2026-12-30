@@ -11,10 +11,10 @@ from urllib.request import urlopen
 
 from . import source as s
 from .ledger import date8
+from .industry_heat import observation, prior_point
 
 
-def _stock_basic(source, sha, d):
-    key = s.rawkey(d, "stock_basic")
+def _read_at(source, sha, key):
     if sha == source.head:
         return source.read(key) if key in source.index else None
     try:
@@ -31,7 +31,7 @@ def _stock_basic(source, sha, d):
 
 
 def _matches(report, d, sha, codes):
-    if not isinstance(report, dict) or set(report) != {"D", "upstream_sha", "source_blob", "rows"}:
+    if not isinstance(report, dict) or set(report) - {"heat"} != {"D", "upstream_sha", "source_blob", "rows"}:
         return False
     if report["D"] != d or report["upstream_sha"] != sha:
         return False
@@ -58,7 +58,7 @@ def build_report(day, source, previous=None):
         raise ValueError("duplicate stock in frozen list")
     if _matches(previous, d, sha, codes):
         return previous
-    raw = _stock_basic(source, sha, d) if codes else None
+    raw = _read_at(source, sha, s.rawkey(d, "stock_basic")) if codes else None
     blob = None
     found = {}
     if raw is not None:
@@ -74,12 +74,41 @@ def build_report(day, source, previous=None):
 
 
 def refresh_industries(days, source, out, save):
+    if not days:
+        return
+    days = sorted(days, key=lambda day: day["D"])
+    # daily.build includes pending sessions. Do not skip them to manufacture
+    # five observations. Warm up the first chart from its own source revision.
+    start = days[0]["D"]
+    before = sorted({k.split("/")[3] for k in source.index
+                     if re.fullmatch(r"data/raw/[0-9]{4}/[0-9]{8}/daily.csv", k)
+                     and k.split("/")[3] < start})[-4:]
+    recent = list(before)
+    snapshots = {}
     for day in days:
+        d = day["D"]
+        date8(d)
+        prior = recent[-4:]
+        recent.append(d)
         if day["status"] not in {"READY", "EMPTY", "BACKTEST"}:
             continue
-        date8(day["D"])
-        file = Path(out) / "industries" / (day["D"] + ".json")
+        file = Path(out) / "industries" / (d + ".json")
         previous = json.loads(file.read_bytes()) if file.exists() else None
-        updated = build_report(day, source, previous)
-        if updated is not previous:
+        report = build_report(day, source, previous)
+        heat = report["heat"] if "heat" in report else observation(day, _read_at, source)
+        snapshots[d] = heat
+        if heat:
+            if "prior" not in heat:
+                for old in prior:
+                    if old in before and old not in snapshots:
+                        seed = dict(D=old, upstream_sha=days[0]["upstream_sha"], rows=[])
+                        snapshots[old] = observation(seed, _read_at, source)
+            names = {r["name"] for r in heat["sectors"]}
+            # Retain warm-up points when the checkout no longer includes those sessions.
+            warm = [r for r in heat.get("prior", []) if r["D"] < start]
+            points = warm or [prior_point(old, snapshots.get(old), names) for old in prior if old < start]
+            points.extend(prior_point(old, snapshots.get(old), names) for old in prior if old >= start)
+            heat = dict(heat, prior=points[-4:])
+        updated = dict(report, heat=heat)
+        if updated != previous:
             save(file, updated)

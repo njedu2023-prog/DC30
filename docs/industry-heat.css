@@ -1,0 +1,173 @@
+.dc-heat-icon {
+  display:inline-grid; flex:none; grid-template-columns:1fr 1fr; gap:1.5px; width:1.14em; height:1.14em;
+}
+.dc-heat-icon i { background:linear-gradient(145deg,#ff6a51,#ed1717); border-radius:22% }
+.dc-heat-icon i:nth-child(2) { opacity:.77 }
+.dc-heat-icon i:nth-child(3) { opacity:.86 }
+#rankings .dc-heat-open {
+  display:inline-flex; align-items:center; gap:7px; margin-left:10px; position:relative;
+  color:#066b54; font-weight:650; white-space:nowrap;
+}
+#rankings .dc-heat-open::before {
+  content:""; position:absolute; left:-10px; height:70%; width:1px; background:#cfddd9;
+}
+#rankings .dc-heat-badge {
+  display:inline-flex; align-items:center; gap:4px; vertical-align:middle; white-space:nowrap;
+  margin:0; padding:0; border:0; border-radius:0; background:transparent; box-shadow:none;
+  font:inherit; color:var(--ink); min-height:28px; height:auto;
+}
+#rankings .dc-heat-badge { cursor:pointer; appearance:none }
+#rankings .dc-heat-score {
+  flex:none; min-width:3ch; text-align:right;
+  font-weight:700; font-variant-numeric:tabular-nums;
+}
+#rankings .dc-heat-score {
+  color:hsl(358, calc(44% + .52% * var(--heat-score)), calc(50% - .13% * var(--heat-score)));
+}
+#rankings .dc-heat-badge:hover .dc-heat-name { text-decoration:underline; text-underline-offset:3px }
+#rankTable tbody tr.dc-heat-match td {
+  background:#fff2d7; box-shadow:inset 0 1px #efd2a2,inset 0 -1px #efd2a2;
+}
+body:has(#heatDialog[open]) { overflow:hidden }
+#heatDialog::backdrop { background:rgba(14,23,23,.58); backdrop-filter:blur(3px) }
+#heatDialog {
+  margin:auto; padding:0; border:none; border-radius:16px; background:#fff; color:#171f1d;
+  width:min(888px,96vw); max-width:96vw; max-height:94vh; max-height:94dvh;
+  overflow:auto; overscroll-behavior:contain; box-shadow:0 14px 85px #07151042;
+  font:14px/1.4 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft Yahei",sans-serif;
+  font-variant-numeric:tabular-nums; text-align:left;
+}
+#heatDialog *, #heatDialog *::before, #heatDialog *::after { box-sizing:border-box }
+#heatDialog button {
+  background:none; color:inherit; font:inherit; text-align:center; cursor:pointer;
+  min-width:0; min-height:0; border:none; padding:0; margin:0; border-radius:0;
+}
+#heatDialog button:focus-visible, #rankings .dc-heat-badge:focus-visible { outline:2px solid #006047; outline-offset:2px }
+#heatDialog .dh-top, #heatDialog .dh-line, #heatDialog .dh-tabs, #heatDialog .dh-pages, #heatDialog .dh-detail {
+  display:flex; align-items:center; gap:10px;
+}
+#heatDialog .dh-top {
+  padding:15px 24px; position:sticky; z-index:2; top:0;
+  background:white; font-size:20px; white-space:nowrap;
+}
+#heatDialog .dh-date {
+  border-left:1px solid #d9e2df; margin-left:4px; padding-left:14px; font-size:14px; color:#62716b;
+}
+#heatDialog .dh-close { font:24px/32px system-ui; width:32px; margin-left:auto; border-radius:50%; color:#56655e; background:#f3f6f5 }
+#heatDialog .dh-close:hover, #heatDialog .dh-pages button:enabled:hover { background:#e9f0ed }
+#heatDialog .dh-body { padding:0 24px 14px }
+#heatDialog .dh-stats {
+  display:grid; grid-template-columns:repeat(3,1fr); padding:17px 0;
+  background:#f5f8f7; border:1px solid #e7eeeb; border-radius:12px; color:#43554f;
+}
+#heatDialog .dh-stats:empty, #heatDialog .dh-pages:empty { display:none }
+#heatDialog .dh-stats div { display:flex; align-items:baseline; justify-content:center; gap:5px; white-space:nowrap }
+#heatDialog .dh-stats div+div { border-left:1px solid #dbe4e1 }
+#heatDialog .dh-stats b { margin-left:8px; font-size:30px; line-height:1.1; color:#162c25; letter-spacing:-.03em }
+#heatDialog .dh-stats div:first-child b { color:#c31824 }
+#heatDialog .dh-stats small { font-size:13px }
+#heatDialog .dh-line { padding:18px 0 12px; color:#62726b; font-size:13px }
+#heatDialog .dh-line strong { font-size:16px; color:#182420 }
+#heatDialog .dh-tabs {
+  background:#f3f6f5; padding:3px; gap:1px; border-radius:8px;
+  color:#4c615a; font-size:13px; font-weight:600; margin-left:6px;
+}
+#heatDialog .dh-tabs button { padding:5px 13px; border-radius:6px }
+#heatDialog .dh-tabs [aria-pressed=true] { background:#09674f; color:white }
+#heatDialog .dh-range { margin-left:auto }
+#heatDialog .dh-pages { gap:8px; color:#273b34 }
+#heatDialog .dh-pages button { width:30px; font:21px/28px system-ui; border:1px solid #d4dedb; border-radius:7px }
+#heatDialog .dh-pages button:disabled { opacity:.4; cursor:default }
+#heatDialog .dh-map { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:7px }
+#heatDialog .dc-heat-tile {
+  position:relative; display:flex; flex-direction:column; justify-content:center; align-items:center;
+  min-height:clamp(78px,10vh,94px); gap:5px; padding:10px 5px; border-radius:9px; line-height:1.25;
+  background:var(--heat-bg); color:var(--heat-ink); overflow-wrap:anywhere;
+}
+#heatDialog .dc-heat-tile strong { font-size:16px; font-weight:650 }
+#heatDialog .dh-up { font-size:13px; font-weight:500 }
+#heatDialog .dh-up b { font-size:28px; font-weight:720; line-height:1.1 }
+#heatDialog .dc-heat-tile:hover { box-shadow:inset 0 0 0 2px #9810203b }
+#heatDialog .dc-heat-tile[aria-pressed=true]::after {
+  content:""; position:absolute; inset:3px; border-radius:7px; border:2px solid currentColor; opacity:.8;
+}
+#heatDialog .dh-empty { grid-column:1/-1; display:grid; place-items:center; min-height:130px; color:#61716c; background:#f6f9f8 }
+#heatDialog .dh-detail { margin-top:18px; padding:15px 0 9px; border-top:1px solid #e1e9e5; gap:20px; color:#55635f; font-size:13px }
+#heatDialog .dh-detail:empty { display:none }
+#heatDialog .dh-desc { max-width:215px }
+#heatDialog .dh-desc strong {
+  display:flex; flex-wrap:wrap; align-items:center; gap:9px; color:#18231f; font-size:17px; margin-bottom:5px;
+}
+#heatDialog .dh-points { font-size:13px; font-weight:500; color:#bd1823; white-space:nowrap }
+#heatDialog .dh-points b { font-weight:700; font-size:16px }
+#heatDialog .dh-trend { width:18%; text-align:center; font-size:12px }
+#heatDialog .dh-trend svg { display:block; max-height:46px; width:100% }
+#heatDialog .dh-stocks { flex:1; min-width:0; border-left:1px solid #dce3e1; padding:4px 0 4px 22px }
+#heatDialog .dh-names { overflow:auto; max-height:138px }
+#heatDialog .dh-names div { display:flex; gap:6px; align-items:center; color:#17211c; font-size:14px; margin-top:3px; flex-wrap:wrap; font-weight:650 }
+#heatDialog .dh-names small { font-size:13px; color:#60706b; font-weight:450 }
+#heatDialog .dh-names b { font-size:12px; color:#904000; border:1px solid #ffb559; border-radius:4px; background:#fff5e4; padding:0 4px }
+#heatDialog .dh-goto { color:#006147; border:1px solid #156949; background:#eff8f4; padding:7px 13px; font-size:14px; font-weight:650; border-radius:7px }
+#heatDialog .dh-goto:hover { background:#daeee4 }
+#heatDialog .dh-info { margin:6px 4px 0; color:#5a6e66; font-size:12px; background:none; border:none; padding:0 }
+#heatDialog .dh-info summary { width:max-content; cursor:pointer; font:inherit; color:inherit; padding:0 }
+#heatDialog .dh-info[open] summary { margin-bottom:5px }
+@media(max-width:740px) {
+  #heatDialog .dh-top { font-size:17px; padding:10px 13px; gap:7px }
+  #heatDialog .dh-body { padding:0 12px 11px }
+  #heatDialog .dh-stats { padding:10px 0; font-size:13px }
+  #heatDialog .dh-stats b { font-size:24px; margin-left:2px }
+  #heatDialog .dh-line { gap:6px; padding:12px 0 9px }
+  #heatDialog .dh-line strong { font-size:15px }
+  #heatDialog .dh-map { grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px }
+  #heatDialog .dc-heat-tile { min-height:75px; gap:4px }
+  #heatDialog .dc-heat-tile strong { font-size:15px }
+  #heatDialog .dh-up b { font-size:24px }
+  #heatDialog .dh-tabs button { padding:6px 10px }
+  #heatDialog .dh-detail { flex-wrap:wrap; gap:10px; margin-top:12px; padding:10px 0 4px }
+  #heatDialog .dh-trend { width:36%; margin-left:auto }
+  #heatDialog .dh-desc { max-width:62%; font-size:12px }
+  #heatDialog .dh-desc strong { font-size:16px; margin-bottom:4px; gap:6px }
+  #heatDialog .dh-stocks { flex:1 1 60%; border:0; padding:0 }
+  #heatDialog .dh-goto { font-size:13px; padding:7px 9px }
+  #heatDialog .dh-names div { gap:4px }
+  #heatDialog .dh-names small { font-size:12px }
+}
+@media(max-width:525px) {
+  #rankings .dc-heat-open { margin-left:0; gap:4px }
+  #rankings .dc-heat-open::before { display:none }
+  #heatDialog .dh-date { font-size:12px; margin-left:2px; padding-left:9px }
+  #heatDialog .dh-stats div { flex-wrap:wrap; gap:3px }
+  #heatDialog .dh-stats span { flex-basis:100%; text-align:center; font-size:12px }
+  #heatDialog .dh-line strong { display:none }
+  #heatDialog .dh-tabs { margin:0; font-size:12px }
+  #heatDialog .dh-range { font-size:12px }
+  #heatDialog .dh-pages { gap:6px; font-size:12px }
+  #heatDialog .dh-pages:not(:empty) { margin-left:auto }
+  #heatDialog .dh-line:has(.dh-pages:not([hidden])) .dh-range { display:none }
+  #heatDialog .dc-heat-tile { min-height:clamp(54px,7.5dvh,74px); padding:4px; gap:2px; border-radius:7px }
+  #heatDialog .dc-heat-tile strong { font-size:clamp(12px,3.7vw,15px) }
+  #heatDialog .dh-up { font-size:12px }
+  #heatDialog .dh-up::before { content:"涨停 " }
+  #heatDialog .dh-up b { font-size:22px }
+  #heatDialog .dc-heat-tile[aria-pressed=true]::after { inset:2px; border-radius:5px; border-width:1.5px }
+}
+
+#heatPending { margin:8px 0 0; font-size:12px; color:var(--warn) }
+#heatDialog .dh-names .dh-promo { background:#edf5ff; border-color:#b2cfea; color:#205e9a }
+#heatDialog .dh-goto { flex:none }
+#heatDialog .dh-trend { flex:none }
+#heatDialog .dh-desc { flex:none }
+#heatDialog .dh-pages span { min-width:3ch; text-align:center }
+#heatDialog .dh-info { line-height:1.65 }
+#heatDialog .dh-body { min-width:0 }
+@media(max-width:740px) {
+  #heatDialog .dh-names { max-height:134px }
+  #heatDialog .dh-names div { font-size:13px }
+}
+@media(max-width:525px) {
+  .rankTools .filters { margin-left:auto }
+  #heatDialog .dh-tabs button { min-height:32px }
+  #heatDialog .dh-stocks { flex-basis:100% }
+  #heatDialog .dh-goto { width:100% }
+}

@@ -71,7 +71,7 @@ async function checkIndustryColumn(page, row, expectedStock) {
   assert.ok(await nameHeader.isVisible());
   assert.doesNotMatch(await nameHeader.innerText(), /行业/);
   assert.ok(await industryHeader.isVisible());
-  assert.equal((await industryHeader.innerText()).trim(), "行业");
+  assert.equal((await industryHeader.innerText()).trim(), "行业热度分值");
   assert.equal(await row.locator("td.nameCol .stock").innerText(), expectedStock.name);
   const industry = row.locator("td.nameCol + td.industryCol");
   assert.ok(await industry.isVisible());
