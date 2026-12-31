@@ -1,0 +1,562 @@
+{
+  "schema": "dc30.forward-loss.freeze.v1",
+  "D": "20261231",
+  "T": "20270104",
+  "U": "20270105",
+  "calendar_status": "CONFIRMED_SOURCE_TRADE_CAL",
+  "created_at": "2027-01-01T05:30:35+08:00",
+  "source_repo": "njedu2023-prog/a-share-top3-data",
+  "source_head": "9827db59d17961479aa920d81b8cc6599ac8e2d5",
+  "archive_head": "fa5425640ed27a635f8f1b59ea5c5bbdeef42c2b",
+  "pool_size": 54,
+  "timing": "PRE_ENTRY",
+  "model": "dc30-vwap-residual-v1",
+  "model_sha256": "87d59eef1c393959b2376de25fed6177b133bf1a8732d216b49f5d7add0941ae",
+  "baseline_folds_sha256": "e0382291eb28dc6c0d7b896d8db09552133c243fae0a2b3d27bfca4b02962742",
+  "cost": 0.0045,
+  "planned_exit_clock": "10:19",
+  "exit_timezone": "Asia/Shanghai",
+  "first_exit_bar_end": "10:20",
+  "rows": [
+    {
+      "ts_code": "600131.SH",
+      "name": "国网信通",
+      "new_rank": 1,
+      "new_score": 0.0036113102205313228,
+      "old_rank": 1,
+      "old_score": 0.11114752241803008,
+      "promotion_rank": 54,
+      "promotion_score": 0.08605404017554515
+    },
+    {
+      "ts_code": "603993.SH",
+      "name": "洛阳钼业",
+      "new_rank": 2,
+      "new_score": 0.00356958422687083,
+      "old_rank": 13,
+      "old_score": 0.08940454239135494,
+      "promotion_rank": 46,
+      "promotion_score": 0.12722921409733245
+    },
+    {
+      "ts_code": "000737.SZ",
+      "name": "北方铜业",
+      "new_rank": 3,
+      "new_score": 0.0029974236607480044,
+      "old_rank": 8,
+      "old_score": 0.09185339352450263,
+      "promotion_rank": 39,
+      "promotion_score": 0.14105070305002865
+    },
+    {
+      "ts_code": "601168.SH",
+      "name": "西部矿业",
+      "new_rank": 4,
+      "new_score": 0.0024615179921976937,
+      "old_rank": 14,
+      "old_score": 0.08863495519325638,
+      "promotion_rank": 42,
+      "promotion_score": 0.13584844699859666
+    },
+    {
+      "ts_code": "000700.SZ",
+      "name": "模塑科技",
+      "new_rank": 5,
+      "new_score": 0.0024047318204928796,
+      "old_rank": 50,
+      "old_score": 0.058240364943157236,
+      "promotion_rank": 44,
+      "promotion_score": 0.12919829335112593
+    },
+    {
+      "ts_code": "000408.SZ",
+      "name": "藏格矿业",
+      "new_rank": 6,
+      "new_score": 0.0018511217273602994,
+      "old_rank": 5,
+      "old_score": 0.09816145808723974,
+      "promotion_rank": 49,
+      "promotion_score": 0.11537943630676584
+    },
+    {
+      "ts_code": "600135.SH",
+      "name": "乐凯胶片",
+      "new_rank": 7,
+      "new_score": 0.0017258333501124785,
+      "old_rank": 17,
+      "old_score": 0.0859230333741029,
+      "promotion_rank": 53,
+      "promotion_score": 0.09513063192274322
+    },
+    {
+      "ts_code": "603040.SH",
+      "name": "新坐标",
+      "new_rank": 8,
+      "new_score": 0.001584346850379073,
+      "old_rank": 21,
+      "old_score": 0.08153194153111434,
+      "promotion_rank": 52,
+      "promotion_score": 0.10405832783452809
+    },
+    {
+      "ts_code": "603496.SH",
+      "name": "恒为科技",
+      "new_rank": 9,
+      "new_score": 0.001457161948287526,
+      "old_rank": 9,
+      "old_score": 0.0918316886052217,
+      "promotion_rank": 37,
+      "promotion_score": 0.14285303220990486
+    },
+    {
+      "ts_code": "000573.SZ",
+      "name": "粤宏远Ａ",
+      "new_rank": 10,
+      "new_score": 0.0012736708701282708,
+      "old_rank": 53,
+      "old_score": 0.04364857237452023,
+      "promotion_rank": 35,
+      "promotion_score": 0.15171603322284594
+    },
+    {
+      "ts_code": "002292.SZ",
+      "name": "奥飞娱乐",
+      "new_rank": 11,
+      "new_score": 0.0010452044964712722,
+      "old_rank": 36,
+      "old_score": 0.07168271796037302,
+      "promotion_rank": 30,
+      "promotion_score": 0.163832666648104
+    },
+    {
+      "ts_code": "002380.SZ",
+      "name": "科远智慧",
+      "new_rank": 12,
+      "new_score": 0.0008040341575842082,
+      "old_rank": 29,
+      "old_score": 0.07662466555720926,
+      "promotion_rank": 33,
+      "promotion_score": 0.16055995280196023
+    },
+    {
+      "ts_code": "001311.SZ",
+      "name": "多利科技",
+      "new_rank": 13,
+      "new_score": 7.06683180446404e-05,
+      "old_rank": 31,
+      "old_score": 0.07579960685463748,
+      "promotion_rank": 28,
+      "promotion_score": 0.1699332059998298
+    },
+    {
+      "ts_code": "603803.SH",
+      "name": "瑞斯康达",
+      "new_rank": 14,
+      "new_score": -0.0001687388940457557,
+      "old_rank": 35,
+      "old_score": 0.07395672264895961,
+      "promotion_rank": 26,
+      "promotion_score": 0.1760761824298637
+    },
+    {
+      "ts_code": "603039.SH",
+      "name": "泛微网络",
+      "new_rank": 15,
+      "new_score": -0.00027890579015306047,
+      "old_rank": 15,
+      "old_score": 0.08810823121008307,
+      "promotion_rank": 43,
+      "promotion_score": 0.13407819441339308
+    },
+    {
+      "ts_code": "000158.SZ",
+      "name": "常山北明",
+      "new_rank": 16,
+      "new_score": -0.00028595554887519536,
+      "old_rank": 54,
+      "old_score": 0.038710046079354146,
+      "promotion_rank": 25,
+      "promotion_score": 0.17921740903695133
+    },
+    {
+      "ts_code": "002212.SZ",
+      "name": "天融信",
+      "new_rank": 17,
+      "new_score": -0.0003087197319333185,
+      "old_rank": 38,
+      "old_score": 0.07140323849534554,
+      "promotion_rank": 27,
+      "promotion_score": 0.17248819892861905
+    },
+    {
+      "ts_code": "603232.SH",
+      "name": "格尔软件",
+      "new_rank": 18,
+      "new_score": -0.0010226122469337096,
+      "old_rank": 41,
+      "old_score": 0.06812709761762983,
+      "promotion_rank": 36,
+      "promotion_score": 0.14845973605359022
+    },
+    {
+      "ts_code": "603859.SH",
+      "name": "能科科技",
+      "new_rank": 19,
+      "new_score": -0.0011184619313553907,
+      "old_rank": 18,
+      "old_score": 0.08499539586258865,
+      "promotion_rank": 50,
+      "promotion_score": 0.11244940984739507
+    },
+    {
+      "ts_code": "003033.SZ",
+      "name": "征和工业",
+      "new_rank": 20,
+      "new_score": -0.0011937174233581128,
+      "old_rank": 23,
+      "old_score": 0.07947908920993896,
+      "promotion_rank": 47,
+      "promotion_score": 0.12585442739752856
+    },
+    {
+      "ts_code": "002164.SZ",
+      "name": "宁波东力",
+      "new_rank": 21,
+      "new_score": -0.0013279032735302385,
+      "old_rank": 40,
+      "old_score": 0.06982037323157021,
+      "promotion_rank": 41,
+      "promotion_score": 0.13831964708309621
+    },
+    {
+      "ts_code": "605566.SH",
+      "name": "福莱蒽特",
+      "new_rank": 22,
+      "new_score": -0.0015316653766557446,
+      "old_rank": 3,
+      "old_score": 0.1066474169826756,
+      "promotion_rank": 51,
+      "promotion_score": 0.1052665779642897
+    },
+    {
+      "ts_code": "000547.SZ",
+      "name": "航天发展",
+      "new_rank": 23,
+      "new_score": -0.0016419401083277536,
+      "old_rank": 37,
+      "old_score": 0.07162121293501139,
+      "promotion_rank": 17,
+      "promotion_score": 0.19055482584860936
+    },
+    {
+      "ts_code": "002853.SZ",
+      "name": "皮阿诺",
+      "new_rank": 24,
+      "new_score": -0.0016521455558972152,
+      "old_rank": 2,
+      "old_score": 0.1108767121329667,
+      "promotion_rank": 32,
+      "promotion_score": 0.1623977835264603
+    },
+    {
+      "ts_code": "002827.SZ",
+      "name": "高争民爆",
+      "new_rank": 25,
+      "new_score": -0.0017671601254779937,
+      "old_rank": 11,
+      "old_score": 0.09163810524949076,
+      "promotion_rank": 40,
+      "promotion_score": 0.14008774387075645
+    },
+    {
+      "ts_code": "002253.SZ",
+      "name": "川大智胜",
+      "new_rank": 26,
+      "new_score": -0.0018278063583282884,
+      "old_rank": 19,
+      "old_score": 0.08475852362757513,
+      "promotion_rank": 34,
+      "promotion_score": 0.1554308745336673
+    },
+    {
+      "ts_code": "001326.SZ",
+      "name": "联域股份",
+      "new_rank": 27,
+      "new_score": -0.0028371081983856183,
+      "old_rank": 24,
+      "old_score": 0.0785802506498098,
+      "promotion_rank": 38,
+      "promotion_score": 0.1425779728079183
+    },
+    {
+      "ts_code": "603956.SH",
+      "name": "威派格",
+      "new_rank": 28,
+      "new_score": -0.003295111917832056,
+      "old_rank": 22,
+      "old_score": 0.08139781883988785,
+      "promotion_rank": 45,
+      "promotion_score": 0.12884298430085067
+    },
+    {
+      "ts_code": "002048.SZ",
+      "name": "宁波华翔",
+      "new_rank": 29,
+      "new_score": -0.003336412862725917,
+      "old_rank": 46,
+      "old_score": 0.06281892050511538,
+      "promotion_rank": 20,
+      "promotion_score": 0.18322350831192508
+    },
+    {
+      "ts_code": "600588.SH",
+      "name": "用友网络",
+      "new_rank": 30,
+      "new_score": -0.0037561066705984227,
+      "old_rank": 33,
+      "old_score": 0.07499506271611965,
+      "promotion_rank": 29,
+      "promotion_score": 0.16946588710339355
+    },
+    {
+      "ts_code": "603626.SH",
+      "name": "科森科技",
+      "new_rank": 31,
+      "new_score": -0.0038426521659802055,
+      "old_rank": 51,
+      "old_score": 0.05465637016258853,
+      "promotion_rank": 23,
+      "promotion_score": 0.18087159735457056
+    },
+    {
+      "ts_code": "605398.SH",
+      "name": "新炬网络",
+      "new_rank": 32,
+      "new_score": -0.0039032745137416074,
+      "old_rank": 12,
+      "old_score": 0.09025756339025176,
+      "promotion_rank": 48,
+      "promotion_score": 0.11740282885420938
+    },
+    {
+      "ts_code": "002178.SZ",
+      "name": "延华智能",
+      "new_rank": 33,
+      "new_score": -0.004297338899030712,
+      "old_rank": 6,
+      "old_score": 0.0944177617572705,
+      "promotion_rank": 22,
+      "promotion_score": 0.18115894409740851
+    },
+    {
+      "ts_code": "603063.SH",
+      "name": "禾望电气",
+      "new_rank": 34,
+      "new_score": -0.004413699451932314,
+      "old_rank": 25,
+      "old_score": 0.0776370590854205,
+      "promotion_rank": 13,
+      "promotion_score": 0.21495353712937568
+    },
+    {
+      "ts_code": "603373.SH",
+      "name": "安邦护卫",
+      "new_rank": 35,
+      "new_score": -0.004946489407541145,
+      "old_rank": 16,
+      "old_score": 0.08670246143040569,
+      "promotion_rank": 21,
+      "promotion_score": 0.18167045108296737
+    },
+    {
+      "ts_code": "601360.SH",
+      "name": "三六零",
+      "new_rank": 36,
+      "new_score": -0.0050321701708599025,
+      "old_rank": 32,
+      "old_score": 0.07579488025598165,
+      "promotion_rank": 24,
+      "promotion_score": 0.1805909871832529
+    },
+    {
+      "ts_code": "000938.SZ",
+      "name": "紫光股份",
+      "new_rank": 37,
+      "new_score": -0.0050487011380929425,
+      "old_rank": 27,
+      "old_score": 0.07727446304743013,
+      "promotion_rank": 16,
+      "promotion_score": 0.19633056178105107
+    },
+    {
+      "ts_code": "002338.SZ",
+      "name": "奥普光电",
+      "new_rank": 38,
+      "new_score": -0.0051733658650595735,
+      "old_rank": 45,
+      "old_score": 0.06314876480992174,
+      "promotion_rank": 18,
+      "promotion_score": 0.19013747612331627
+    },
+    {
+      "ts_code": "603979.SH",
+      "name": "金诚信",
+      "new_rank": 39,
+      "new_score": -0.005648925510092559,
+      "old_rank": 7,
+      "old_score": 0.0939222222439601,
+      "promotion_rank": 31,
+      "promotion_score": 0.16243206124911197
+    },
+    {
+      "ts_code": "603912.SH",
+      "name": "佳力图",
+      "new_rank": 40,
+      "new_score": -0.006405627083484697,
+      "old_rank": 10,
+      "old_score": 0.09172967941806527,
+      "promotion_rank": 15,
+      "promotion_score": 0.20177919036308353
+    },
+    {
+      "ts_code": "001208.SZ",
+      "name": "华菱线缆",
+      "new_rank": 41,
+      "new_score": -0.006570472490084849,
+      "old_rank": 42,
+      "old_score": 0.06544854329962041,
+      "promotion_rank": 9,
+      "promotion_score": 0.22566715780755764
+    },
+    {
+      "ts_code": "002869.SZ",
+      "name": "金溢科技",
+      "new_rank": 42,
+      "new_score": -0.006633592666513899,
+      "old_rank": 4,
+      "old_score": 0.1027265804531575,
+      "promotion_rank": 19,
+      "promotion_score": 0.18781374064431092
+    },
+    {
+      "ts_code": "003040.SZ",
+      "name": "楚天龙",
+      "new_rank": 43,
+      "new_score": -0.006882419483803208,
+      "old_rank": 47,
+      "old_score": 0.062450539945797585,
+      "promotion_rank": 14,
+      "promotion_score": 0.20193731420114822
+    },
+    {
+      "ts_code": "002343.SZ",
+      "name": "慈文传媒",
+      "new_rank": 44,
+      "new_score": -0.00786775940115158,
+      "old_rank": 43,
+      "old_score": 0.06478218436317262,
+      "promotion_rank": 10,
+      "promotion_score": 0.22470932558331655
+    },
+    {
+      "ts_code": "002197.SZ",
+      "name": "证通电子",
+      "new_rank": 45,
+      "new_score": -0.008294153322644125,
+      "old_rank": 52,
+      "old_score": 0.044853933953228065,
+      "promotion_rank": 5,
+      "promotion_score": 0.23812339927356185
+    },
+    {
+      "ts_code": "603052.SH",
+      "name": "可川科技",
+      "new_rank": 46,
+      "new_score": -0.009269820207159139,
+      "old_rank": 30,
+      "old_score": 0.07598562916829181,
+      "promotion_rank": 7,
+      "promotion_score": 0.23172621849546884
+    },
+    {
+      "ts_code": "605133.SH",
+      "name": "嵘泰股份",
+      "new_rank": 47,
+      "new_score": -0.00943066924141158,
+      "old_rank": 49,
+      "old_score": 0.059267348334886956,
+      "promotion_rank": 12,
+      "promotion_score": 0.21596492296336117
+    },
+    {
+      "ts_code": "600857.SH",
+      "name": "宁波中百",
+      "new_rank": 48,
+      "new_score": -0.009618485280212669,
+      "old_rank": 20,
+      "old_score": 0.0819776819721564,
+      "promotion_rank": 11,
+      "promotion_score": 0.21604440533853236
+    },
+    {
+      "ts_code": "000017.SZ",
+      "name": "深中华A",
+      "new_rank": 49,
+      "new_score": -0.00974392538166179,
+      "old_rank": 26,
+      "old_score": 0.07758897639930773,
+      "promotion_rank": 6,
+      "promotion_score": 0.2325161581022518
+    },
+    {
+      "ts_code": "000948.SZ",
+      "name": "南天信息",
+      "new_rank": 50,
+      "new_score": -0.010978738931081804,
+      "old_rank": 39,
+      "old_score": 0.07031973955562518,
+      "promotion_rank": 8,
+      "promotion_score": 0.22860394366282494
+    },
+    {
+      "ts_code": "600571.SH",
+      "name": "信雅达",
+      "new_rank": 51,
+      "new_score": -0.011791694212841292,
+      "old_rank": 48,
+      "old_score": 0.06068969093201038,
+      "promotion_rank": 4,
+      "promotion_score": 0.23887927385613306
+    },
+    {
+      "ts_code": "000890.SZ",
+      "name": "法尔胜",
+      "new_rank": 52,
+      "new_score": -0.013240569987262652,
+      "old_rank": 44,
+      "old_score": 0.06419351735174025,
+      "promotion_rank": 1,
+      "promotion_score": 0.25105681874988417
+    },
+    {
+      "ts_code": "603138.SH",
+      "name": "海量数据",
+      "new_rank": 53,
+      "new_score": -0.015351943658731933,
+      "old_rank": 28,
+      "old_score": 0.07670408960679913,
+      "promotion_rank": 2,
+      "promotion_score": 0.24983713042510342
+    },
+    {
+      "ts_code": "002987.SZ",
+      "name": "京北方",
+      "new_rank": 54,
+      "new_score": -0.015974679993466176,
+      "old_rank": 34,
+      "old_score": 0.07471485303609184,
+      "promotion_rank": 3,
+      "promotion_score": 0.2473581170318326
+    }
+  ]
+}
