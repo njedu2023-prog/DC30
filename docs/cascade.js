@@ -292,7 +292,7 @@ function paint(d=null){
  set("status",label);$("status").className="badge"+(day?.status==="READY"||day?.status==="EMPTY"?"":" warn");
  set("summaryTitle",day?{READY:"晋级榜与盈利排序已生成",EMPTY:"当日无合格首板",DATA_PENDING:"当日数据待核实",BACKTEST:"历史研究回放 · 全首板名单"}[day.status]:"尚未取得当日榜单");
  set("summaryNote",[day?.note||"",day?.status==="BACKTEST"?"回放不计入正式影子账户。":""].filter(Boolean).join(" ")||"每个名次对应当日排序。盈亏按账本实际结算状态显示。");
- $("modelLink").href="./models.html"+(datere.test(curr)?"?d="+curr:"");nav(curr);drawRank();
+ $("modelLink").href="./models.html"+(datere.test(curr)?"?d="+curr:"");if($("riskLink"))$("riskLink").href="./risk.html"+(datere.test(curr)?"?d="+curr:"");nav(curr);drawRank();
 }
 async function loadDay(d,wantLatest){
  heat=null;window.DC30Heat?.reset();

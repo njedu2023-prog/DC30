@@ -20,7 +20,7 @@
    if(!datere.test(x.D)||(d&&d!==x.D))throw Error();
    set("selectedDate","所选名单 D "+date(x.D));
    set("selected","D "+date(x.D)+" · "+(x.model_version||"版本待核验")+" · 名单数据截至 "+(x.as_of||"待核验"));
-   $("back").href="./index.html?d="+x.D;
+   if($("riskLink"))$("riskLink").href="./risk.html?d="+x.D;$("back").href="./index.html?d="+x.D;
    if([sd01,mx04s].includes(x.model_version)&&Number.isInteger(x.sd01_minute_count)&&x.rows?.length){
     $("selected").append(" · D 日分钟完整 "+x.sd01_minute_count+" / "+x.rows.length+" 只");
    }

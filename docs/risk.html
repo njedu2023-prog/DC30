@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light"><meta name="theme-color" content="#172421">
+<title>DC30 · 首板风险管理</title>
+<link rel="stylesheet" href="./cascade.css?v=split1">
+<link rel="stylesheet" href="./risk.css?v=fb1">
+<script defer src="./cascade-common.js?v=mx04s-20261230"></script>
+<script defer src="./risk.js?v=fb1"></script>
+</head>
+<body>
+<a class="skip" href="#risk">跳到风险记录</a>
+<header><div class="wrap head">
+  <h1>DC30 <span>/</span> 首板风险管理</h1>
+  <a class="backHome" id="back" href="./index.html">← 返回双榜</a>
+</div></header>
+<main class="wrap" id="risk">
+<nav class="workspace" aria-label="页面导航">
+  <a href="./index.html#rankings" id="rankLink">名单与两项排序</a>
+  <a href="./risk.html" aria-current="page" class="active">风险管理</a>
+  <a href="./accounts.html">盈利累计统计</a><a href="./promotion.html">晋级累计统计</a>
+  <a href="./ledger.html">模拟账本</a><a href="./models.html" id="models">模型与数据</a>
+  <a href="./outputs/decision/profit_research/">盈利模型研究台 ↗</a>
+</nav>
+<noscript>请启用 JavaScript 查看逐股风险，或查看<a href="./data/risk/latest.json">研究摘要</a>。</noscript>
+<div id="transport" class="notice" role="status" hidden></div>
+<div id="sync" class="notice" role="status" hidden></div>
+<div class="switch">
+  <div class="buttons" role="group" aria-label="风险视图">
+    <button id="daily" aria-pressed="true" aria-controls="day">全榜风险</button>
+    <button id="verify" aria-pressed="false" aria-controls="validation">模型验证</button>
+  </div>
+  <small id="asof">正在核对风险账本…</small>
+</div>
+<section id="day" aria-label="全榜风险">
+  <div class="period">
+    <div class="buttons">
+      <button id="prev" aria-label="上一信号日" disabled>←</button>
+      <select id="picker" aria-label="选择信号日" disabled><option>信号日</option></select>
+      <button id="next" aria-label="下一信号日" disabled>→</button>
+      <button id="latest" disabled>最新</button>
+    </div>
+    <span id="dates"></span>
+  </div>
+  <div id="loading" class="empty" role="status">正在读取全榜记录…</div>
+  <div id="result" hidden>
+    <div class="overview">
+      <div><h2 id="title"></h2><p id="basis"></p></div>
+      <dl id="counts"></dl>
+    </div>
+    <div class="panel">
+      <div class="toolbar">
+        <input type="search" id="search" aria-label="搜索股票名称或代码" placeholder="名称或代码" maxlength="36" autocomplete="off">
+        <select id="event" aria-label="按风险事件筛选"></select>
+        <select id="mode" aria-label="按提示或核验结果筛选">
+          <option value="all">全部记录</option>
+          <option value="active">研究提示</option>
+          <option value="candidate">候选提示</option>
+          <option value="base">对照提示</option>
+          <option value="occurred">已发生</option>
+          <option value="pending">待核验</option>
+        </select>
+        <button id="reset">重置</button>
+        <small id="total" role="status"></small>
+      </div>
+      <div class="scroll">
+        <table id="list"><caption class="sr">按盈利名次排列，点击股票查看逐项风险</caption>
+          <thead><tr>
+            <th>股票 <span class="ticker">· 盈 / 晋</span></th>
+            <th>D 日特征</th>
+            <th class="forecast">D 日提示</th>
+            <th class="outcome">竞价</th><th class="outcome">买后日内</th>
+            <th class="outcome">收盘至退出</th><th class="outcome">扣费收益</th>
+            <th class="brief">模拟结果</th>
+          </tr></thead><tbody id="stocks"></tbody>
+        </table>
+      </div>
+      <div id="empty" class="empty" role="status" hidden></div>
+      <div class="tableNote">点击股票展开逐项核验。特征只描述信号日行情，未发提示不能认定风险低。</div>
+    </div>
+  </div>
+</section>
+<section id="validation" aria-label="模型验证" hidden>
+  <div class="sectionHead"><h2>独立验证进度</h2><small id="sealed"></small></div>
+  <p class="guide">按全池和 MX04-S 各席单独统计。进度条按已核笔数和信号日分别计算。点击任务查看样本门槛、漏报和模拟跳过结果。</p>
+  <p class="caution">对照仅用于检验，历史复算不能作为拦截依据。</p>
+  <div id="checks"></div>
+</section>
+<details class="panel" id="guide">
+  <summary>风险定义与核验口径</summary>
+  <div class="method">
+    <div><h3>全池任务</h3><div id="definitions"></div></div>
+    <div><h3>分席与模拟结算</h3>
+      <p>每股按独立 10 万元预算模拟。X3 分别跟踪 MX04-S 盈1、盈2、盈3 的扣费净亏。确认未买不计盈亏。退出受限时跟踪至实际可卖的模拟退出日，缺少证据保留待核。</p>
+      <p>按计划退出日执行，2026-12-07 至 12-11 用 13:01，12-14 起用 10:19，核验结束于 10:20 的分钟线。往返成本 0.45%。</p>
+    </div>
+    <div><h3>如何读提示</h3>
+      <p>简易规则作对照。候选模型先记录后续表现，通过验证后才作为研究版本跟踪。风险分只用于比较同一任务，不能当作事件概率。</p>
+      <p>只评估当时已冻结、后来取得可核结果的记录。历史结果可供训练，不能补记为当晚预测。提示不参与双榜排序和模拟买卖。</p>
+      <p><a href="./data/risk/latest.json">研究摘要</a> · <a href="https://github.com/njedu2023-prog/DC30/blob/main/risk30/README.md">验证标准</a> · <a href="https://github.com/njedu2023-prog/a-share-top3-data">唯一行情上游</a></p>
+    </div>
+  </div>
+</details>
+<footer>DC30 首板研究 · 北京时间 · 仅供模拟核验，不代表实际成交。</footer>
+</main></body></html>

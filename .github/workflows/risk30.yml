@@ -1,0 +1,83 @@
+name: DC30 first-board risk research
+on:
+  workflow_run:
+    workflows: ['DC30 daily rankings and paper ledger']
+    branches: [main]
+    types: [completed]
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'risk30/**'
+      - 'tests/test_risk30*.py'
+      - '.github/workflows/risk30.yml'
+permissions:
+  contents: read
+concurrency:
+  group: dc30-risk-research
+  cancel-in-progress: false
+jobs:
+  test:
+    if: github.repository == 'njedu2023-prog/DC30' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -B -m unittest discover -s tests -p 'test_risk30*.py'
+      - run: python -B -m risk30.run --verify
+  follow:
+    if: >-
+      github.repository == 'njedu2023-prog/DC30' && github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' ||
+       (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.head_repository.full_name == github.repository &&
+        github.event.workflow_run.display_title != 'DC30 receipt check' &&
+        (github.event.workflow_run.event == 'schedule' || github.event.workflow_run.event == 'workflow_dispatch' ||
+         startsWith(github.event.workflow_run.display_title, 'dc30-recover: '))))
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Skip closed days and already sealed schedule retries
+        id: due
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          python -B - <<'PY'
+          import os, datetime as dt
+          from risk30.run import PATH, BJ, ft, require
+          b = ft.read(PATH/'latest.json')
+          prior = ft.read(PATH/'risk/latest.json')
+          d = b['D']
+          manual = os.environ['EVENT'] == 'workflow_dispatch'
+          today = dt.datetime.now(BJ).strftime('%Y%m%d')
+          due = manual or d > prior['asof'] or (d == today and prior['latest_frozen'] != d)
+          if due:
+              require(ft.read(PATH/'exit-study/index.json')['as_of'] == d, 'exit evidence not ready')
+              with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
+                  print('due=true', file=output)
+          print('DC30', d, 'risk refresh', due)
+          PY
+      - if: steps.due.outputs.due == 'true'
+        run: |
+          python -B -m unittest discover -s tests -p 'test_risk30*.py'
+          python -B -m risk30.run --refresh
+          python -B -m risk30.run --verify
+      - if: steps.due.outputs.due == 'true'
+        name: Publish only the risk ledger
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python -B -m risk30.publish
